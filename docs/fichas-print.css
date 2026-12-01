@@ -1,0 +1,164 @@
+/* Impressão da ficha (só se usa ao imprimir): A4, preto e branco, a frente numa página e o verso noutra.
+   As cores do ecrã passam a preto e cinzento através das variáveis; aqui só se acertam tamanhos. */
+@page { size: A4; margin: 9mm; }
+html, body { background: #fff !important; }
+body { color: #000; min-height: 0; }
+.site-header, .site-footer, .no-print, .barra-ficha { display: none !important; }
+main.wrap { display: block; max-width: none; padding: 0; margin: 0; }
+.ficha-area { display: block; }
+
+.folha {
+  --fg: #000; --muted: #3a3a3a; --line: #8a8a8a; --indigo: #000; --ochre: #000; --vermilion: #000;
+  --surface: #fff; --bg: #fff; --indigo-soft: #e4e4e4;
+  color-scheme: light;
+  background: #fff; border: 0; border-radius: 0; padding: 0; gap: 2.6mm;
+  font-size: 8.6pt; line-height: 1.3; color: #000;
+  break-after: page; page-break-after: always;
+}
+.folha.verso { break-after: auto; page-break-after: auto; }
+.folha, .folha * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.folha section { gap: 1.2mm; }
+.folha input[type="text"], .folha select { font-size: 8.6pt; }
+.folha input[type="text"] { padding: .2mm .6mm; border-bottom: .5pt solid #8a8a8a; }
+.folha ::placeholder { color: transparent !important; opacity: 0; }
+.folha textarea { display: none !important; }
+.espelho {
+  display: block; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 4.6mm;
+  border-bottom: .5pt solid #8a8a8a; padding: .3mm .6mm; line-height: 1.3;
+}
+
+/* Topo */
+.f-topo { grid-template-columns: 46mm 1fr auto; gap: 1.5mm 3mm; }
+.f-classe, .f-topo-verso { background: #fff; border: 1pt solid #000; border-radius: 2mm; padding: 1.2mm 2.5mm; }
+.f-classe select { -webkit-appearance: none; appearance: none; font-size: 15pt; }
+.f-dominios { font-size: 7.5pt; }
+.f-classe { padding-right: 17mm; }
+.f-icones { right: 2.5mm; gap: 1mm; }
+.dom-icone { width: 6.5mm; height: 6.5mm; }
+.f-ident { gap: 1mm 3mm; }
+.f-campo span, .f-arma label span, .f-ouro small, .f-traco small, .f-caixa small, .f-check { font-size: 5.8pt; }
+.f-caixa > span, .f-traco-topo span { font-size: 6.2pt; background: #000; color: #fff; border-radius: 1mm; }
+.f-traco-topo { gap: .8mm; }
+.f-traco-topo span { font-size: 5.6pt; letter-spacing: .03em; padding: .1mm 1mm; }
+
+/* Caixas e traits */
+.folha .f-caixa input[type="text"] { width: 14mm; height: 11.5mm; font-size: 14pt; border: 1pt solid #000; border-radius: 2mm; }
+.folha .f-traco input[type="text"] { width: 12mm; height: 10mm; font-size: 13pt; border: 1pt solid #000; border-radius: 2mm; }
+.f-traco small { font-size: 6.4pt; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.f-linha2 { gap: 3mm; }
+.f-defesa { gap: 2.5mm; padding-right: 3mm; border-right: .5pt solid #8a8a8a; }
+.f-tracos { gap: 1.5mm; }
+.marca { width: 2.8mm; height: 2.8mm; border-width: .8pt; }
+
+/* A folha enche a página, como a ficha em papel: as caixas que crescem (Class Feature, Inventory, Notes) esticam até ao fundo */
+.folha { min-height: 272mm; }
+.folha.frente { grid-template-rows: auto auto 1fr; }
+.folha.verso { grid-template-rows: auto auto auto auto 1fr auto; }
+.f-colunas { align-items: stretch; }
+.f-col { display: flex; flex-direction: column; }
+.f-col > .f-bloco { flex: none; }
+.folha .f-cresce { display: flex; flex-direction: column; }
+.f-col > .f-cresce { flex: 1; }
+.f-cresce > .espelho { flex: 1; }
+
+/* Blocos */
+.f-colunas { gap: 3mm; }
+.f-col { gap: 2.6mm; }
+.f-bloco { border: .8pt solid #000; border-radius: 2mm; padding: 1.4mm 2.4mm 2.2mm; }
+.f-titulo { font-size: 9pt; gap: 2mm; }
+.f-titulo::before, .f-titulo::after { background: #000; }
+.f-ajuda { font-size: 6.8pt; }
+.f-rotulo { font-size: 7.6pt; }
+.f-sub { font-size: 8pt; margin-top: 1mm; }
+
+/* Damage & Health */
+.f-limiares { grid-template-columns: minmax(0, 1fr) 9mm minmax(0, 1fr) 9mm minmax(0, 1fr); gap: 1mm; }
+.f-dano { padding: .8mm .4mm; border-radius: 1mm; }
+.f-dano strong { font-size: 6.4pt; }
+.f-dano small { font-size: 5.8pt; }
+.folha .f-limiares input[type="text"] { font-size: 10pt; border: 1pt solid #000; border-radius: 1mm; padding: .6mm 0; }
+.f-trilha-linha { grid-template-columns: 13mm minmax(0, 1fr); gap: 1.5mm; }
+
+/* Marcadores: caixas a cheio quando marcadas, tracejadas quando não estão disponíveis */
+.trilha { gap: 1mm; }
+.trilha button { width: 4.4mm; height: 4.4mm; border: .8pt solid #000; border-radius: .8mm; }
+.trilha button.marcado { background: #000; border-color: #000; }
+.trilha button.indisponivel { border-style: dashed; border-color: #9a9a9a; }
+.t-caixa { gap: .8mm; }
+.t-caixa button { width: 4.4mm; height: 3.6mm; }
+.t-losango { gap: 4.5mm; padding: 1.2mm 0; }
+.t-losango button { width: 4mm; height: 4mm; }
+.t-circulo button { width: 3.8mm; height: 3.8mm; border-radius: 50%; }
+.t-saco button { width: 3.8mm; height: 4.4mm; border-radius: 1.5mm 1.5mm 2.4mm 2.4mm; }
+.t-bau button { width: 6mm; height: 5mm; }
+.t-armor { grid-template-columns: repeat(3, 3.8mm); gap: .9mm; }
+.t-armor button { width: 3.8mm; height: 3.8mm; }
+
+/* Experience, gold, armas */
+.f-exps { gap: 1mm; }
+.f-exp { grid-template-columns: minmax(0, 1fr) 10mm; gap: 2mm; }
+.folha .f-exp .f-bonus { border: .8pt solid #000; border-radius: 1mm; padding: .2mm 0; }
+.f-ouro { gap: 1.5mm 2.5mm; flex-wrap: nowrap; }
+.f-ouro .trilha { gap: .6mm; }
+.f-ouro .t-circulo button { width: 3.1mm; height: 3.1mm; }
+.f-ouro .t-saco button { width: 3.1mm; height: 3.7mm; }
+.f-ouro .t-bau button { width: 5mm; height: 4.2mm; }
+.f-prof { gap: 2mm; }
+.f-arma { gap: .6mm 3mm; }
+.f-cresce .espelho { min-height: 34mm; }
+.f-linhas + .espelho {
+  min-height: 27mm; line-height: 5.4mm; border-bottom: 0; padding-top: 0;
+  background-image: repeating-linear-gradient(transparent 0 calc(5.4mm - .5pt), #8a8a8a calc(5.4mm - .5pt) 5.4mm);
+}
+.f-arma .f-feature .espelho { min-height: 4.6mm; }
+.f-arma-inv { margin-top: 1.2mm; gap: .8mm; }
+.f-check input { width: 3.2mm; height: 3.2mm; }
+
+/* Verso: o texto das cartas da personagem (no lugar dos tiers 2–4 da ficha oficial, porque a campanha é toda de nível 1) */
+.so-impressao { display: grid; }
+.so-impressao[hidden] { display: none !important; }
+.f-cartas-grelha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2mm; align-items: start; }
+.f-cartas-grelha .carta {
+  aspect-ratio: auto; box-shadow: none; background: #fff; color: #000; border: .7pt solid #000; border-radius: 1.6mm;
+  padding: 1.1mm 1.7mm .9mm; gap: .5mm; font-size: 6.1pt; line-height: 1.22; break-inside: avoid; --cor: #000;
+}
+.f-cartas-grelha .c-topo { margin: -1.2mm -1.8mm 0; }
+.f-cartas-grelha .c-faixa { min-width: 7mm; min-height: 5.5mm; padding: .4mm 1.4mm; border-radius: 1.2mm 0 1.6mm 0; gap: .8mm; }
+.f-cartas-grelha .c-faixa b { font-size: 9pt; }
+.f-cartas-grelha .dom-icone { width: 3.6mm; height: 3.6mm; }
+.f-cartas-grelha .c-recall { width: 4.6mm; height: 4.6mm; margin: .8mm .9mm 0 0; border-width: .7pt; font-size: 7pt; }
+.f-cartas-grelha .c-tipo { font-size: 5.4pt; padding: 0 1.6mm; }
+.f-cartas-grelha .c-nome { font-size: 7.4pt; }
+.f-cartas-grelha .c-sub, .f-cartas-grelha .c-rodape { font-size: 5.6pt; color: #333; }
+.f-cartas-grelha .c-texto { gap: .5mm; }
+
+.texto-longo > .espelho { font-size: 7.3pt; line-height: 1.22; }
+.f-cx { gap: 1mm; padding-top: 1mm; border-top: .5pt dashed #8a8a8a; }
+.folha .f-dados input[type="text"] { width: 7mm; height: 7mm; font-size: 9pt; border: .8pt solid #000; }
+
+/* Folhas extra: cada uma numa página, depois do verso; só as que a personagem usa */
+.extras { display: block; }
+.folha.verso { break-after: auto; page-break-after: auto; }
+.folha.extra { break-before: page; page-break-before: always; break-after: auto; min-height: 0; grid-template-rows: none; align-content: start; }
+.folha.extra .f-colunas { align-items: start; }
+.folha.extra .f-col > .f-bloco { flex: none; }
+.f-comp-topo { gap: 3mm; }
+.f-comp-ataque { gap: 2mm; }
+.folha .f-campo select { -webkit-appearance: none; appearance: none; border: 0; border-bottom: .5pt solid #8a8a8a; border-radius: 0; padding: .2mm .6mm; font-size: 8.6pt; background: #fff; }
+.f-regras .a-texto { border: 0; padding: 0; font-size: 7.4pt; }
+.f-regras .a-texto h4 { font-size: 7.6pt; color: #000; }
+.f-stance { padding: 1mm 2mm; border: .6pt solid #000; border-radius: 1.5mm; }
+.f-stance.ativa { box-shadow: none; border-width: 1.2pt; }
+.f-beastforms { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2mm; }
+.f-beast { font-size: 7.6pt; }
+.f-beast.ativa { box-shadow: none; border-width: 1.4pt; }
+
+/* Verso */
+.f-verso-classe { font-size: 15pt; }
+.f-verso-nome { font-size: 13pt; }
+.f-pergunta { gap: .6mm; margin-bottom: 1.5mm; }
+.f-pergunta .f-a + .espelho { min-height: 13mm; }
+.f-pergunta .f-q + .espelho { min-height: 0; font-weight: 700; border-bottom: .5pt dashed #8a8a8a; }
+.verso .f-bloco:not(.f-cresce) > .espelho { min-height: 14mm; }
+.verso .f-cresce .espelho { min-height: 14mm; }
+.f-licenca { font-size: 6pt; color: #3a3a3a; }

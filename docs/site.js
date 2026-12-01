@@ -1,8 +1,26 @@
+// Guarda o site para funcionar sem rede e poder ser instalado como app (sw.js, gerado pelo site.py).
+// Só funciona em https ou em localhost; aberto como ficheiro, o site trabalha como antes.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+
 // Mapa clicável: tocar num lugar mostra a descrição por baixo do mapa.
 (function () {
   var map = document.querySelector(".map");
   var panel = document.getElementById("painel");
   if (!map || !panel) return;
+  var PERTO = 32; // px: pinos mais próximos do que isto tapam-se uns aos outros ao toque
+
+  function centro(p) { var b = p.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }
+  function visiveis() {
+    return Array.prototype.filter.call(map.querySelectorAll(".pin"), function (p) { return !p.hidden; });
+  }
+  function nome(id) {
+    var s = document.querySelector("#" + id + " .card-top strong");
+    return s ? s.textContent : "";
+  }
 
   function show(id, scroll) {
     var card = document.getElementById(id);
@@ -17,12 +35,38 @@
     var title = copy.querySelector(".card-top strong");
     var h = document.createElement("h3");
     h.textContent = title ? title.textContent : "";
-    panel.innerHTML = "";
+    panel.textContent = "";
     panel.appendChild(h);
     Array.prototype.slice.call(copy.children, 1).forEach(function (el) { panel.appendChild(el); });
+    // Lugares tão perto deste que os pinos se tapam: um botão para cada um.
+    if (pin && !pin.hidden) {
+      var c = centro(pin);
+      var perto = visiveis().filter(function (o) {
+        var d = centro(o);
+        return o !== pin && Math.hypot(d[0] - c[0], d[1] - c[1]) < PERTO;
+      });
+      if (perto.length) {
+        var linha = document.createElement("p");
+        linha.className = "perto";
+        var rotulo = document.createElement("span");
+        rotulo.textContent = "Aqui perto";
+        linha.appendChild(rotulo);
+        perto.forEach(function (o) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("data-lugar", o.getAttribute("data-lugar"));
+          b.textContent = nome(o.getAttribute("data-lugar"));
+          linha.appendChild(b);
+        });
+        panel.appendChild(linha);
+      }
+    }
     var more = document.createElement("p");
     more.className = "note";
-    more.innerHTML = '<a href="#' + id + '">Ver na lista de lugares</a>';
+    var ver = document.createElement("a");
+    ver.href = "#" + id;
+    ver.textContent = "Ver na lista de lugares";
+    more.appendChild(ver);
     panel.appendChild(more);
     panel.hidden = false;
     try { history.replaceState(null, "", "#" + id); } catch (e) {}
@@ -31,13 +75,43 @@
 
   map.addEventListener("click", function (e) {
     var pin = e.target.closest(".pin");
-    if (pin) show(pin.getAttribute("data-lugar"), false);
+    if (!pin) return;
+    // Ao toque (não pelo teclado), o pino de cima pode tapar outro: fica o lugar mais perto do dedo.
+    if (e.detail) {
+      var dm = Infinity;
+      visiveis().forEach(function (o) {
+        var c = centro(o), d = Math.hypot(c[0] - e.clientX, c[1] - e.clientY);
+        if (d < dm) { dm = d; pin = o; }
+      });
+    }
+    show(pin.getAttribute("data-lugar"), false);
+    // No telemóvel o painel pode ficar abaixo do ecrã: traz-se para a vista.
+    if (panel.getBoundingClientRect().top > window.innerHeight - 80) panel.scrollIntoView({ block: "nearest" });
+  });
+  panel.addEventListener("click", function (e) {
+    var b = e.target.closest(".perto button");
+    if (!b) return;
+    var id = b.getAttribute("data-lugar");
+    show(id, false);
+    // O botão desaparece com o painel: o foco passa para o pino do lugar novo.
+    var p = map.querySelector('.pin[data-lugar="' + id + '"]');
+    if (p) p.focus({ preventScroll: true });
   });
   document.querySelectorAll(".ver-no-mapa").forEach(function (a) {
     a.addEventListener("click", function (e) {
       e.preventDefault();
       show(a.getAttribute("data-lugar"), true);
     });
+  });
+  // Quando muda o filtro: se o lugar aberto ficou escondido, fecha-se o painel; se não, atualiza-se o "Aqui perto".
+  document.addEventListener("ducado:filtro", function () {
+    var ativo = map.querySelector(".pin.active");
+    if (!ativo) return;
+    if (!ativo.hidden) { show(ativo.getAttribute("data-lugar"), false); return; }
+    document.querySelectorAll(".pin.active, .place.active").forEach(function (el) { el.classList.remove("active"); });
+    panel.hidden = true;
+    panel.textContent = "";
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   });
   if (location.hash.indexOf("#lugar-") === 0) show(location.hash.slice(1), false);
 })();
@@ -65,6 +139,7 @@
           if (visivel && !alvo) alvo = head;
         }
       });
+      document.dispatchEvent(new Event("ducado:filtro"));
       // Um tipo escolhido leva à sua secção em Lugares; "Todos" deixa a página onde está.
       if (f !== "todos" && alvo) alvo.scrollIntoView({ block: "start", behavior: "instant" });
       else window.scrollTo(x, y);

@@ -2,7 +2,7 @@
 
 **Um Portugal que nunca existiu, no ano 950.** Um cenário de campanha original para um RPG de mesa (Daggerheart™ Compatible), feito a partir das lendas portuguesas: mouras encantadas nas fontes, olharapos nas serras, afogados nas noites de cheia. Este repositório é o **site para os jogadores**: tudo o que precisam de saber para criar uma personagem e entrar no mundo, sem spoilers.
 
-🔗 **Site:** https://ruirodrigues-lab.github.io/Conspiracao-do-ducado/
+🔗 **Site:** https://conspiracao-do-ducado.netlify.app/
 
 ![O mapa do Ducado, desenhado a partir de coordenadas reais](docs/img/mapa-ducado.png)
 
@@ -10,7 +10,7 @@
 
 ## O projeto
 
-O Ducado de Portucale é uma campanha caseira que se joga sobretudo em **one-shots com grupos que mudam de sessão para sessão**. Por isso o material para jogadores tem de se explicar sozinho: quem chega pela primeira vez abre o site, escolhe uma classe, lê as lendas da terra de onde vem e está pronto para jogar.
+O Ducado de Portucale é uma campanha caseira que se joga como **campanha seguida**, com **one-shots** de vez em quando para trazer jogadores novos. Por isso o material para jogadores tem de se explicar sozinho: quem chega pela primeira vez abre o site, escolhe uma classe, lê as lendas da terra de onde vem e está pronto para jogar.
 
 O projeto completo tem duas partes:
 
@@ -21,7 +21,7 @@ O projeto completo tem duas partes:
 
 A separação é uma regra do projeto: nada do material do mestre entra aqui.
 
-## O site (6 páginas)
+## O site (7 páginas)
 
 | Página | O que tem |
 |---|---|
@@ -29,30 +29,52 @@ A separação é uma regra do projeto: nada do material do mestre entra aqui.
 | **Mapa** (`mapa.html`) | Mapa clicável com 34 lugares: cada pino abre a descrição e as distâncias a pé. Filtros por tipo de lugar que levam à secção certa da lista. Tabela de distâncias e lugares fora do Ducado |
 | **Regras** (`regras.html`) | Resumo das regras do SRD 2.0 para ter à mão durante o jogo, com as duas regras da casa da campanha |
 | **Personagem** (`personagem.html`) | Criação de personagem passo a passo: as classes com a cara do Ducado, as ancestralidades, as comunidades com perguntas de background ligadas a lugares reais |
+| **Fichas** (`fichas.html`) | Fichas de personagem guardadas no browser: a mesma organização da ficha de cada classe, para preencher, marcar durante o jogo (HP, Stress, Hope, Armor Slots, gold) e imprimir em A4. Assistente de criação em 8 passos, com as ideias do Ducado. Folhas extra quando a personagem as usa: o companheiro do Ranger Beastbound, as Martial Stances do Brawler e as Beastforms do Druid. Mesa de cartas (ancestralidade, comunidade, subclasse e cartas de domínio, refeitas a partir do SRD) para virar de lado, pôr tokens e fazer descansos. Lista de personagens, exportar e importar |
 | **Lendas** (`lendas.html`) | As lendas do povo, arrumadas por onde se encontram: fontes e águas, serras, encruzilhadas, adros e castros, a casa à noite |
 | **À mesa** (`mesa.html`) | Princípios de jogador, perguntas para a sessão zero e ferramentas de segurança |
 
 ## Destaques técnicos
 
-- **Site estático, sem frameworks.** HTML, CSS e JavaScript simples, servidos pelo GitHub Pages. Não há dependências nem passo de build no browser.
+- **Site estático, sem frameworks.** HTML, CSS e JavaScript simples, publicados pelo Netlify a partir deste repositório no GitHub. Não há dependências nem passo de build no browser.
 - **Gerador em Python (só biblioteca padrão).** `fonte/site.py` junta o texto de cada página com o cabeçalho, o menu e o rodapé comuns. Também constrói a página do mapa: os pinos, os cartões de cada lugar e as distâncias, calculadas a partir de uma só lista de rotas.
 - **Mapa desenhado por código a partir de coordenadas reais.** Cada lugar é guardado em latitude e longitude. Um script com Pillow converte as coordenadas para píxeis sobre um mapa-base da região. A conversão usa uma transformação afim ajustada por mínimos quadrados a seis cidades de controlo, mais uma correção por distância inversa para os pontos de controlo baterem certo. O mesmo script desenha as estradas romanas e as serras, e exporta a posição de cada lugar em percentagem (`fonte/posicoes.json`) para os pinos do site ficarem sempre alinhados com a imagem.
-- **Mapa interativo em JavaScript simples.** Tocar num pino mostra o lugar por baixo do mapa e guarda-o no endereço (`#lugar-…`), para se poder partilhar a ligação. Os filtros mostram só um tipo de lugar no mapa e na lista e levam à secção respetiva.
+- **Mapa interativo em JavaScript simples.** Tocar num pino mostra o lugar por baixo do mapa e guarda-o no endereço (`#lugar-…`), para se poder partilhar a ligação. Quando os pinos estão tão perto que se tapam (Portucale e Cale, Braga e Dume, e muitos mais no telemóvel), o toque escolhe o lugar mais perto do dedo e o painel mostra os vizinhos em “Aqui perto”. Os filtros mostram só um tipo de lugar no mapa e na lista e levam à secção respetiva.
+- **Funciona sem rede (PWA).** Na primeira visita, um service worker (`sw.js`) guarda o site todo no telemóvel ou no computador: as 7 páginas, o mapa, o estilo e as letras. À mesa, sem rede, o site abre na mesma, e pode ser instalado como app (“Adicionar ao ecrã principal”). Com rede, tudo vem da versão mais recente do servidor; se a rede falhar, demorar mais de 3 segundos ou o servidor estiver em baixo, abre a cópia guardada. O `sw.js` é gerado pelo `site.py` com uma versão calculada a partir de todos os ficheiros de `docs/`: quando algum muda, os browsers vão buscar tudo de novo e apagam a cópia antiga.
+- **Fichas de personagem no browser.** A página de fichas segue a organização da ficha oficial de cada classe, com desenho próprio: a licença da comunidade não deixa copiar o design da Darrington Press. Guarda as personagens no `localStorage` a cada mudança. Exporta e importa ficheiros JSON, para fazer cópias ou passar a ficha ao GM. Os ficheiros importados são validados campo a campo e nunca entram como HTML. Dois separadores abertos não apagam as alterações um do outro. A impressão usa uma folha de estilo própria (`fichas-print.css`): frente e verso em duas páginas A4, a preto e branco, com o texto das cartas no verso. A mesa de cartas simula o jogo à mesa: cada carta usada vira-se de lado, e o Short rest, o Long rest e o Fim de sessão endireitam as cartas e limpam os tokens conforme o que cada carta diz (“once per rest”, “once per long rest”, “at the end of each session”). Os dados vêm do SRD 2.0 por um script que lê o PDF coluna a coluna, e as tabelas pela posição das colunas. Os testes confirmam cada frase e cada linha das tabelas com uma segunda leitura, feita com outra ferramenta.
+- **Assistente de criação.** Oito passos, os do guia de personagem: classe, subclasse, ancestralidade e comunidade, traits, equipamento, cartas, Experiences e background. Cada escolha vai logo para a ficha, com as regras do SRD já aplicadas:
+  - os traits distribuem-se como +2, +1, +1, +0, +0, −1;
+  - Giant dá +1 HP e Human dá +1 Stress, também na ancestralidade mista;
+  - as armas mágicas só ficam disponíveis com spellcast trait;
+  - Evasion, Armor Score e thresholds já contam as features das armas e da armadura, e as regras especiais (sem armadura, Bare Bones, Untouchable, o Brawler's Strike, o Warrior que ignora o burden, os slots e bónus de algumas subclasses);
+  - os valores escritos à mão ficam: só se recalcula um campo que ainda tem o último valor calculado;
+  - o dano leva a Proficiency 1, e o inventário leva a poção com o nome do Ducado.
+  - As ideias de Experiences e as perguntas da comunidade vêm do guia do Ducado.
 - **Tema escuro em violeta e ouro.** Cores definidas como variáveis CSS, tipografia de iluminura (Uncial Antiqua) com Alegreya Sans.
 - **Acessível e responsivo.** Funciona em telemóvel (sem scroll horizontal; as tabelas largas deslizam dentro de uma caixa). Botões com `aria-pressed`, foco visível, `prefers-reduced-motion` respeitado e uma folha de estilo para imprimir.
 - **Base histórica.** Os lugares que não vêm do texto original têm base documental do século X: *civitates* e castelos de fronteira (segundo o estudo de Mário Jorge Barroca), mosteiros, testemunhos moçárabes e salinas.
-- **Verificado por testes.** No projeto completo, uma bateria de 474 testes automáticos confirma que o site, os mapas e o material do mestre dizem o mesmo. Por exemplo, cada lugar do mapa tem pino, cartão e secção. Os testes confirmam também que as distâncias batem certo em todo o lado, que o site não tem spoilers e que a licença está cumprida. Esses testes ficam no repositório privado.
+- **Verificado por testes.** No projeto completo, uma bateria de 689 testes automáticos confirma que o site, os mapas e o material do mestre dizem o mesmo. Por exemplo, cada lugar do mapa tem pino, cartão e secção. Os testes confirmam também que as distâncias batem certo em todo o lado, que o site não tem spoilers e que a licença está cumprida. Esses testes ficam no repositório privado.
 
 ## Estrutura
 
 ```
-docs/                    o site publicado (GitHub Pages)
-  index.html, mapa.html, regras.html, personagem.html, lendas.html, mesa.html
+docs/                    o site publicado (Netlify)
+  index.html, mapa.html, regras.html, personagem.html, fichas.html, lendas.html, mesa.html
   estilo.css             tema e layout (editado diretamente)
-  site.js                mapa clicável e filtros (editado diretamente)
+  site.js                mapa clicável, filtros e registo do service worker (editado diretamente)
+  manifest.json          nome, cores e ícones da app (editado diretamente)
+  fichas.js              página de fichas: guardar, lista, exportar, importar, marcar (editado diretamente)
+  fichas-dados.js        dados do SRD para as fichas (classes, subclasses, ancestralidades, comunidades, cartas de nível 1,
+                         armas e armaduras de tier 1, Beastforms, stances), gerado por um script privado a partir do SRD
+  img/dominios/*.png     ícones dos dez domínios (conteúdo livre do SRD), gerados pelo mesmo script
+  fichas.css             a ficha no ecrã; fichas-print.css: a ficha impressa em A4 (editados diretamente)
+  sw.js                  service worker: guarda o site para funcionar sem rede (gerado pelo site.py)
+  _headers               cabeçalhos de segurança que o Netlify envia (Content-Security-Policy e outros; editado diretamente)
   img/mapa-ducado.png    o mapa, gerado por código
+  favicon.ico            ícone do separador, gerado pelo icones.py
+  img/icone-*.png        ícones da app (192, 512 e 180 para o iPhone), gerados pelo icones.py
 fonte/
-  site.py                gera as 6 páginas de docs/
+  site.py                gera as 7 páginas de docs/ e o sw.js
+  icones.py              gera os ícones da app (precisa do Pillow)
   posicoes.json          posição de cada lugar no mapa, em percentagem
   paginas/               o texto de cada página
 ```
@@ -69,17 +91,27 @@ Depois abre `http://localhost:8765`.
 
 1. Edita o texto em `fonte/paginas/`. As descrições dos lugares estão no dicionário `L` de `fonte/site.py`, e as rotas na lista `DIST`, que serve para a tabela e para as distâncias de cada lugar.
 2. Gera as páginas: `python -I fonte/site.py`.
-3. Vê no computador (acima) e envia para o GitHub.
+3. Vê no computador (acima) e envia para o GitHub; o Netlify publica sozinho.
 
-`estilo.css` e `site.js` editam-se diretamente em `docs/`.
+`estilo.css`, `site.js`, `manifest.json` e os ficheiros `fichas*` (menos o `fichas.html` e o `fichas-dados.js`) editam-se diretamente em `docs/`; o corpo da página de fichas está em `fonte/paginas/fichas.body.html`. Depois de os mudar, corre-se também o `site.py`: é ele que muda a versão do `sw.js`, e sem isso quem tem o site guardado continua a ver a cópia antiga.
+
+**Sem rede:** o service worker só funciona em `https` (o Netlify) ou em `localhost`; aberto como ficheiro, o site trabalha como antes, mas sem cópia guardada. Para testar, abre o site no computador (acima), recarrega uma vez e, nas ferramentas do browser, põe a rede em “Offline”.
 
 **Mapa:** a imagem e o `posicoes.json` são gerados por scripts que ficam fora deste repositório, porque também desenham os mapas do mestre. Quando um lugar muda, gera-se o mapa outra vez e depois as páginas.
 
-## Publicar no GitHub Pages
+## Publicar (Netlify)
 
-1. Envia esta pasta como raiz do repositório.
-2. No GitHub: **Settings → Pages → Build and deployment → Deploy from a branch**, ramo `main`, pasta **`/docs`**.
-3. O site fica em https://ruirodrigues-lab.github.io/Conspiracao-do-ducado/.
+O site está no ar em https://conspiracao-do-ducado.netlify.app/. O Netlify publica de novo sempre que o repositório no GitHub muda. As definições (Site configuration → Build & deploy) são:
+
+| Campo | Valor |
+|---|---|
+| Branch to deploy | `Locker` |
+| Build command | *(vazio: as páginas já vêm geradas)* |
+| Publish directory | `site-jogadores/docs` |
+
+O site não precisa de build no servidor: as páginas geram-se no computador com `fonte/site.py` e envia-se a pasta `docs/` já pronta.
+
+**Segurança:** o `docs/_headers` diz ao Netlify que cabeçalhos enviar: uma Content-Security-Policy que só deixa correr os scripts do próprio site (nada de scripts inline nem de outros sites) e só aceita letras e folhas de estilo do Google Fonts, `nosniff`, nenhuma moldura (iframe) e uma Referrer-Policy. O site não tem formulários que enviem dados, nem contas, nem cookies: as fichas ficam só no browser de cada jogador.
 
 ## Licença (DPCGL 2.0)
 

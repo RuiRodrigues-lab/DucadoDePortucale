@@ -1,8 +1,11 @@
-# Gera as páginas do site dos jogadores (../docs/) a partir de paginas/ e de posicoes.json.
+# Gera as páginas do site dos jogadores (../docs/) a partir de paginas/ e de posicoes.json,
+# e o service worker (../docs/sw.js) que guarda o site para funcionar sem rede (PWA).
 # Uso: python -I site.py        (sem argumentos; os caminhos são relativos a esta pasta)
 # SÓ material para jogadores: nada de segredos aqui.
-# estilo.css, site.js e img/ ficam em ../docs/ e não são gerados aqui.
-import sys, os, json, re, html
+# estilo.css, site.js, manifest.json, _headers (os cabeçalhos de segurança do Netlify) e img/ ficam em ../docs/
+# e não são gerados aqui; mas, quando mudam, corre-se este script outra vez para o sw.js mudar de versão
+# e os browsers os irem buscar.
+import sys, os, json, re, html, hashlib
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "paginas")
@@ -11,12 +14,19 @@ guia_html = os.path.join(SRC, "guia-personagem.html")
 OUT = os.path.normpath(os.path.join(HERE, "..", "docs"))
 
 MENU = [("index.html", "Início"), ("mapa.html", "Mapa"), ("regras.html", "Regras"),
-        ("personagem.html", "Personagem"), ("lendas.html", "Lendas"), ("mesa.html", "À mesa")]
+        ("personagem.html", "Personagem"), ("fichas.html", "Fichas"), ("lendas.html", "Lendas"), ("mesa.html", "À mesa")]
+# Ficheiros que só uma página usa: (no <head>, no fim do <body>)
+EXTRA = {
+    "fichas.html": ('<link rel="stylesheet" href="fichas.css">\n<link rel="stylesheet" href="fichas-print.css" media="print">\n',
+                    '<script src="fichas-dados.js" defer></script>\n<script src="fichas.js" defer></script>\n'),
+}
+FONTES_URL = "https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap"
 
 def page(fname, title, desc, body, wide=False):
     cur = ' aria-current="page"'
     nav = "".join('<li><a href="%s"%s>%s</a></li>' % (h, cur if h == fname else "", t) for h, t in MENU)
     full_title = "Ducado de Portucale" if fname == "index.html" else f"{title} · Ducado de Portucale"
+    head_extra, body_extra = EXTRA.get(fname, ("", ""))
     return f"""<!doctype html>
 <html lang="pt-PT">
 <head>
@@ -24,11 +34,15 @@ def page(fname, title, desc, body, wide=False):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{full_title}</title>
 <meta name="description" content="{html.escape(desc)}">
+<meta name="theme-color" content="#0b0716">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap">
+<link rel="stylesheet" href="{FONTES_URL}">
 <link rel="stylesheet" href="estilo.css">
-</head>
+{head_extra}</head>
 <body>
 <header class="site-header">
   <div class="inner">
@@ -47,7 +61,7 @@ def page(fname, title, desc, body, wide=False):
   </div>
 </footer>
 <script src="site.js" defer></script>
-</body>
+{body_extra}</body>
 </html>
 """
 
@@ -88,7 +102,7 @@ L = {
  "Sernancelhe": ("Sernancelhe", "Castelo da fronteira leste, com restos de construções mais antigas."),
  "Longroiva": ("Longroiva", "Castelo da fronteira leste, entre o Douro e o Côa."),
  "Numão": ("Numão", "Castelo da fronteira leste, perto do Douro."),
- "Souto dos Magos": ("Penha (Guimarães)", "Um souto de castanheiros na serra a leste de Vimaranes, perto da Penha. Ali vivem os magos de Vimara, o Ruivo."),
+ "Souto dos Magos": ("Vila Nova de Cerveira", "Um souto de castanheiros nos montes sobre o Minho, perto de Cerveira, nas terras a que o povo chama do Rei Cervo. Fica já fora do Ducado, na Galiza: a fronteira é o Lima. Ali vivem os magos de Vimara, o Ruivo."),
  "Alavário": ("Aveiro", "Aldeia de salineiros e pescadores na margem da laguna, junto à foz do Vouga. As salinas são da Duquesa Mumadona. Daqui para sul, pelas dunas, vive a gente das salinas; nas rochas da barra há hirãs, e nas noites de maré viva os afogados saem da água."),
  "Casconha": ("Vale do Alva, perto de Arganil", "Senhorio de fronteira no vale do Alva, a leste de Eminio, vassalo do conde. Mandam Egas Moniz e a mulher, Doria, fartos dos raides que vêm do sul."),
 }
@@ -100,12 +114,12 @@ DIST = [
     ('Portucale → Vimaranes', 55, '2 dias', 'caminho'),
     ('Braga → Vimaranes', 25, '1 dia', 'caminho'),
     ('Braga → Vieira do Minho', 35, '1–2 dias', 'estrada romana, pela serra'),
-    ('Braga → Chaves', 85, '3–4 dias', 'estrada romana, pela serra'),
+    ('Braga → Chaves', 120, '5 dias', 'estrada romana, pela serra'),
     ('Portucale → Lamego', 100, '4 dias', 'caminho, ao longo do Douro'),
     ('Lamego → Viseu', 65, '2–3 dias', 'caminho incerto, pela serra'),
     ('Viseu → Eminio', 90, '3–4 dias', 'caminho incerto, pela fronteira'),
     ('Portucale → Eminio', 120, '5 dias', 'estrada romana'),
-    ('Vimaranes → Souto dos Magos', 10, 'meio dia', 'caminho de serra'),
+    ('Braga → Souto dos Magos', 60, '2–3 dias', 'estrada romana (via XIX) até Ponte de Lima, depois caminho pelos montes'),
     ('Eminio → Casconha', 40, '1½–2 dias', 'caminho, pelo Mondego e pelo Alva'),
     ('Terra de Santa Maria → Alavário', 40, '1½–2 dias', 'caminho, pela laguna'),
 ]
@@ -212,7 +226,7 @@ mapa_body = f'''  <header class="page-head">
         <tbody>
           <tr><td>Santiago de Compostela</td><td>Destino dos peregrinos que atravessam o Ducado</td></tr>
           <tr><td>Celanova</td><td>Mosteiro na Galiza, ligado ao bispo Rosendo</td></tr>
-          <tr><td>Tui</td><td>Bispado logo a norte do Minho</td></tr>
+          <tr><td>Tui</td><td>Bispado logo a norte do Minho; as terras do bispo descem até ao Lima, e o Souto dos Magos fica nelas</td></tr>
           <tr><td>León</td><td>A corte do rei Ramiro II e de Ordonho III</td></tr>
           <tr><td>Salamanca</td><td>Onde se estuda</td></tr>
           <tr><td>Córdoba</td><td>Capital do Califado; a melhor escola da Península</td></tr>
@@ -232,6 +246,7 @@ pages = [
     ("mapa.html", "Mapa", "Mapa clicável do Ducado de Portucale por volta de 950, com os lugares e as distâncias.", mapa_body, True),
     ("regras.html", "Regras", "Resumo das regras do SRD 2.0 (Daggerheart™ Compatible) para os jogadores do Ducado de Portucale.", read("regras.body.html"), False),
     ("personagem.html", "Personagem", "Guia para criar personagens no Ducado de Portucale (Daggerheart™ Compatible).", body, False),
+    ("fichas.html", "Fichas", "Fichas de personagem do Ducado de Portucale: criar, guardar, marcar durante o jogo e imprimir. Funciona sem rede.", read("fichas.body.html"), True),
     ("lendas.html", "Lendas", "O que o povo do Ducado conta sobre as criaturas das lendas.", read("lendas.body.html"), False),
     ("mesa.html", "À mesa", "Princípios de jogador, notas de mesa, sessão zero e segurança.", read("mesa.body.html"), False),
 ]
@@ -239,3 +254,128 @@ os.makedirs(OUT, exist_ok=True)
 for fname, title, desc, b, wide in pages:
     open(os.path.join(OUT, fname), "w", encoding="utf-8", newline="\n").write(page(fname, title, desc, b, wide))
     print("escrito", fname)
+
+# ---------- service worker (PWA): guarda tudo o que está em docs/ para funcionar sem rede ----------
+SW = r'''// Service worker do site dos jogadores: guarda o site no telemóvel ou no computador para funcionar sem rede.
+// GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro de docs/;
+// então o browser vai buscar tudo de novo e apaga a cópia antiga.
+"use strict";
+const VERSAO = "ducado-__VERSAO__";
+const FONTES = "ducado-fontes";       // as letras do Google Fonts ficam à parte: não mudam com o site
+const FONTES_URL = "__FONTES_URL__";
+const FICHEIROS = __FICHEIROS__;
+const PAGINAS = FICHEIROS.filter(f => f.endsWith(".html"));
+const BASE = self.registration.scope;
+const INICIO = new URL("index.html", BASE).href;
+const ESPERA = 3000;                  // ms: com rede lenta, ao fim deste tempo abre-se a cópia guardada
+
+// A cópia de cada pedido. No Netlify a mesma página abre como "/", "/mapa" ou "/mapa.html":
+// todas usam a mesma cópia. O "?…" e o "#…" do endereço não contam.
+function chave(req) {
+  const u = new URL(req.url);
+  let p = (u.origin + u.pathname).slice(BASE.length);
+  if (req.mode === "navigate") {
+    if (p === "" || p === "index") p = "index.html";
+    else if (!p.includes(".") && PAGINAS.includes(p + ".html")) p += ".html";
+  }
+  return new URL(p, BASE).href;
+}
+
+// Uma resposta que veio por redirecionamento não pode servir uma página: copia-se para uma nova.
+async function limpa(r) {
+  return r.redirected ? new Response(await r.blob(), { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
+}
+
+// A folha do Google Fonts e os ficheiros de letra latinos que ela pede (só da primeira vez).
+async function guardaFontes() {
+  const cache = await caches.open(FONTES);
+  if (await cache.match(FONTES_URL, { ignoreVary: true })) return;
+  const r = await fetch(FONTES_URL, { mode: "cors" });
+  if (!r.ok) return;
+  const css = await r.clone().text(), urls = [];
+  for (const bloco of css.split("/* ").slice(1))
+    if (/^latin(-ext)? \*\//.test(bloco)) urls.push(...(bloco.match(/https:\/\/fonts\.gstatic\.com\/[^)'"\s]+/g) || []));
+  await Promise.all(urls.map(async u => { const f = await fetch(u, { mode: "cors" }); if (f.ok) await cache.put(u, f); }));
+  await cache.put(FONTES_URL, r);
+}
+
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(VERSAO);
+    await Promise.all(FICHEIROS.map(async f => {
+      const r = await fetch(new Request(f, { cache: "reload" }));
+      if (!r.ok) throw new Error(f + ": " + r.status);
+      await cache.put(new URL(f, BASE).href, await limpa(r));
+    }));
+    await guardaFontes().catch(() => {});
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    for (const k of await caches.keys())
+      if (k.startsWith("ducado-") && k !== VERSAO && k !== FONTES) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+// Ficheiros do site (páginas, estilo, script, imagens): primeiro a rede, para estar sempre como no
+// servidor; sem rede, com o servidor em baixo ou se a rede demorar, a cópia guardada. O que chega
+// da rede fica guardado (se não mudou, pela etag, não se escreve outra vez).
+async function local(event) {
+  const req = event.request, k = chave(req), cache = await caches.open(VERSAO);
+  const copia = await cache.match(k);
+  let guardar = Promise.resolve();
+  // "no-cache": o browser pergunta sempre ao servidor se o ficheiro mudou (um 304 é barato), em vez de usar uma cópia
+  // da sua cache HTTP que um servidor sem Cache-Control deixa ficar velha durante horas.
+  const pedido = req.mode === "navigate" ? new Request(req.url, { cache: "no-cache", credentials: "same-origin" }) : new Request(req, { cache: "no-cache" });
+  const rede = fetch(pedido).then(r => {
+    const tag = r.headers.get("etag");
+    if (r.ok && r.type === "basic" && !r.redirected && !(tag && copia && copia.headers.get("etag") === tag))
+      guardar = cache.put(k, r.clone());
+    return copia && r.status >= 500 ? copia : r;
+  });
+  event.waitUntil(rede.then(() => guardar, () => {}));
+  if (copia) return Promise.race([rede.catch(() => copia), new Promise(ok => setTimeout(() => ok(copia), ESPERA))]);
+  return rede.catch(() => semCopia(req));
+}
+
+// Sem rede e sem cópia: "/mapa/" passa a "/mapa"; outra página qualquer vai para o início.
+function semCopia(req) {
+  if (req.mode !== "navigate") return Response.error();
+  const u = new URL(req.url);
+  if (u.pathname.length > 1 && u.pathname.endsWith("/")) return Response.redirect(u.origin + u.pathname.slice(0, -1), 302);
+  return chave(req) === INICIO ? Response.error() : Response.redirect(BASE, 302);
+}
+
+// Letras do Google Fonts: a cópia guardada (os ficheiros não mudam); o que falta vem da rede.
+// A folha pede-se em modo cors para se saber se veio bem: uma resposta com erro nunca fica guardada.
+async function fonte(event) {
+  const req = event.request, cache = await caches.open(FONTES);
+  const copia = await cache.match(req, { ignoreVary: true });
+  if (copia) return copia;
+  const r = await fetch(req.mode === "no-cors" ? new Request(req.url, { mode: "cors", credentials: "omit" }) : req).catch(() => fetch(req));
+  if (r.ok) event.waitUntil(cache.put(req.url, r.clone()));
+  return r;
+}
+
+self.addEventListener("fetch", event => {
+  const req = event.request;
+  if (req.method !== "GET" || (req.cache === "only-if-cached" && req.mode !== "same-origin")) return;
+  const u = new URL(req.url);
+  if (u.origin === location.origin) event.respondWith(local(event));
+  else if (u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com") event.respondWith(fonte(event));
+});
+'''
+# o sw.js não se guarda a si próprio; o _headers e o _redirects são do Netlify, que os lê e não os publica
+NAO_GUARDAR = ("sw.js", "_headers", "_redirects")
+ficheiros = sorted(os.path.relpath(os.path.join(d, f), OUT).replace(os.sep, "/")
+                   for d, _, fs in os.walk(OUT) for f in fs if not f.startswith(".") and f not in NAO_GUARDAR)
+h = hashlib.sha256()
+for f in ficheiros:
+    h.update(f.encode() + b"\0" + open(os.path.join(OUT, f), "rb").read() + b"\0")
+lista = "[\n" + ",\n".join(f'  "{f}"' for f in ficheiros) + "\n]"
+sw = SW.replace("__VERSAO__", h.hexdigest()[:12]).replace("__FONTES_URL__", FONTES_URL).replace("__FICHEIROS__", lista)
+open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8", newline="\n").write(sw)
+print("escrito sw.js", f"({len(ficheiros)} ficheiros, versão {h.hexdigest()[:12]})")

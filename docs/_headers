@@ -1,0 +1,12 @@
+# Cabeçalhos de segurança que o Netlify envia com todas as páginas e ficheiros do site.
+# O Netlify lê este ficheiro e não o publica; o service worker também não o guarda.
+# Content-Security-Policy: só scripts do próprio site (nada de scripts inline nem de outros sites),
+# folhas de estilo do site e do Google Fonts (e os atributos style dos pinos do mapa), letras do Google Fonts,
+# imagens do site, nenhuma página o pode pôr numa moldura (iframe).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
