@@ -2,7 +2,7 @@
 
 **Um Portugal que nunca existiu, no ano 950.** Um cenário de campanha original para um RPG de mesa (Daggerheart™ Compatible), feito a partir das lendas portuguesas: mouras encantadas nas fontes, olharapos nas serras, afogados nas noites de cheia. Este repositório é o **site para os jogadores**: tudo o que precisam de saber para criar uma personagem e entrar no mundo, sem spoilers.
 
-🔗 **Site:** https://conspiracao-do-ducado.netlify.app/
+🔗 **Site:** https://ducado.netlify.app/
 
 ![O mapa do Ducado, desenhado a partir de coordenadas reais](docs/img/mapa-ducado.png)
 
@@ -101,7 +101,7 @@ Depois abre `http://localhost:8765`.
 
 ## Publicar (Netlify)
 
-O site está no ar em https://conspiracao-do-ducado.netlify.app/. O Netlify publica de novo sempre que o repositório no GitHub muda. As definições (Site configuration → Build & deploy) são:
+O site está no ar em https://ducado.netlify.app/. O Netlify publica de novo sempre que o repositório no GitHub muda. As definições (Site configuration → Build & deploy) são:
 
 | Campo | Valor |
 |---|---|
