@@ -22,7 +22,6 @@ EXTRA = {
     "gm.html": ('<link rel="stylesheet" href="gm.css">\n',
                 '<script src="gm-dados.js" defer></script>\n<script src="gm.js" defer></script>\n'),
 }
-FONTES_URL = "https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap"
 
 def page(fname, title, desc, body, wide=False):
     cur = ' aria-current="page"'
@@ -40,9 +39,6 @@ def page(fname, title, desc, body, wide=False):
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icone-192.png">
 <link rel="apple-touch-icon" href="img/icone-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{FONTES_URL}">
 <link rel="stylesheet" href="estilo.css">
 {head_extra}</head>
 <body>
@@ -264,8 +260,6 @@ SW = r'''// Service worker do site dos jogadores: guarda o site no telemóvel ou
 // então o browser vai buscar tudo de novo e apaga a cópia antiga.
 "use strict";
 const VERSAO = "ducado-__VERSAO__";
-const FONTES = "ducado-fontes";       // as letras do Google Fonts ficam à parte: não mudam com o site
-const FONTES_URL = "__FONTES_URL__";
 const FICHEIROS = __FICHEIROS__;
 const PAGINAS = FICHEIROS.filter(f => f.endsWith(".html"));
 const BASE = self.registration.scope;
@@ -289,19 +283,6 @@ async function limpa(r) {
   return r.redirected ? new Response(await r.blob(), { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
 }
 
-// A folha do Google Fonts e os ficheiros de letra latinos que ela pede (só da primeira vez).
-async function guardaFontes() {
-  const cache = await caches.open(FONTES);
-  if (await cache.match(FONTES_URL, { ignoreVary: true })) return;
-  const r = await fetch(FONTES_URL, { mode: "cors" });
-  if (!r.ok) return;
-  const css = await r.clone().text(), urls = [];
-  for (const bloco of css.split("/* ").slice(1))
-    if (/^latin(-ext)? \*\//.test(bloco)) urls.push(...(bloco.match(/https:\/\/fonts\.gstatic\.com\/[^)'"\s]+/g) || []));
-  await Promise.all(urls.map(async u => { const f = await fetch(u, { mode: "cors" }); if (f.ok) await cache.put(u, f); }));
-  await cache.put(FONTES_URL, r);
-}
-
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSAO);
@@ -310,15 +291,15 @@ self.addEventListener("install", event => {
       if (!r.ok) throw new Error(f + ": " + r.status);
       await cache.put(new URL(f, BASE).href, await limpa(r));
     }));
-    await guardaFontes().catch(() => {});
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
+    // apaga as cópias de versões antigas (e a "ducado-fontes", do tempo em que as letras vinham do Google Fonts)
     for (const k of await caches.keys())
-      if (k.startsWith("ducado-") && k !== VERSAO && k !== FONTES) await caches.delete(k);
+      if (k.startsWith("ducado-") && k !== VERSAO) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -352,23 +333,11 @@ function semCopia(req) {
   return chave(req) === INICIO ? Response.error() : Response.redirect(BASE, 302);
 }
 
-// Letras do Google Fonts: a cópia guardada (os ficheiros não mudam); o que falta vem da rede.
-// A folha pede-se em modo cors para se saber se veio bem: uma resposta com erro nunca fica guardada.
-async function fonte(event) {
-  const req = event.request, cache = await caches.open(FONTES);
-  const copia = await cache.match(req, { ignoreVary: true });
-  if (copia) return copia;
-  const r = await fetch(req.mode === "no-cors" ? new Request(req.url, { mode: "cors", credentials: "omit" }) : req).catch(() => fetch(req));
-  if (r.ok) event.waitUntil(cache.put(req.url, r.clone()));
-  return r;
-}
-
+// Tudo o que o site usa é do próprio site (as letras incluídas): o que é de fora não passa por aqui.
 self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET" || (req.cache === "only-if-cached" && req.mode !== "same-origin")) return;
-  const u = new URL(req.url);
-  if (u.origin === location.origin) event.respondWith(local(event));
-  else if (u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com") event.respondWith(fonte(event));
+  if (new URL(req.url).origin === location.origin) event.respondWith(local(event));
 });
 '''
 # o sw.js não se guarda a si próprio; o _headers e o _redirects são do Netlify, que os lê e não os publica
@@ -379,6 +348,6 @@ h = hashlib.sha256()
 for f in ficheiros:
     h.update(f.encode() + b"\0" + open(os.path.join(OUT, f), "rb").read() + b"\0")
 lista = "[\n" + ",\n".join(f'  "{f}"' for f in ficheiros) + "\n]"
-sw = SW.replace("__VERSAO__", h.hexdigest()[:12]).replace("__FONTES_URL__", FONTES_URL).replace("__FICHEIROS__", lista)
+sw = SW.replace("__VERSAO__", h.hexdigest()[:12]).replace("__FICHEIROS__", lista)
 open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8", newline="\n").write(sw)
 print("escrito sw.js", f"({len(ficheiros)} ficheiros, versão {h.hexdigest()[:12]})")

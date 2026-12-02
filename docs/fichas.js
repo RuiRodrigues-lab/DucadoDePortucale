@@ -286,6 +286,8 @@
       r.readAsText(f);
     });
   }
+  // Um ficheiro pequeno com milhares de fichas vazias encravava a página e ficava guardado: há um máximo.
+  var MAX_FICHAS = 100;
   function importa(ficheiros) {
     var n = 0, erros = [];
     return ficheiros.reduce(function (cadeia, f) {
@@ -296,6 +298,8 @@
         var o;
         try { o = JSON.parse(texto); } catch (e) { throw new Error("não é um ficheiro de fichas do Ducado"); }
         if (!o || o.formato !== FORMATO || !Array.isArray(o.personagens)) throw new Error("não é um ficheiro de fichas do Ducado");
+        if (o.personagens.length > MAX_FICHAS) throw new Error("tem " + o.personagens.length + " fichas, e o máximo é " + MAX_FICHAS);
+        if (estado.personagens.length >= MAX_FICHAS) throw new Error("já tens " + estado.personagens.length + " fichas neste browser; apaga algumas primeiro");
         o.personagens.forEach(function (bruto) {
           var p = normaliza(bruto), i = -1;
           estado.personagens.forEach(function (x, j) { if (x.id === p.id) i = j; });

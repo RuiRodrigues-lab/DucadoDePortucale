@@ -4,9 +4,11 @@
 
 /* A barra de cima tapa o topo do ecrã: os saltos e o foco do teclado param abaixo dela (a altura vem do gm.js) */
 html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
+/* Cores só deste ecrã: o fundo dos campos, a borda roxa da barra de cima e a Fear em canais (para as transparências) */
+:root { --gm-campo: #150f26; --gm-borda: #5b3fa0; --gm-fear: 242 122 140; }
 [hidden] { display: none !important; }
 .gm-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.gm-hud svg, .gm-procura svg { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none; }
+.gm-hud svg, .gm-procura svg, .gm-fear svg { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none; }
 
 /* Cabeçalho mais curto: o ecrã é uma ferramenta */
 .gm-cabeca { gap: .6rem; }
@@ -15,9 +17,9 @@ html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
 /* ---------------------------------------------------------------- barra de cima */
 .gm-hud { position: sticky; top: 0; z-index: 20; margin-top: -1.6rem; }
 .gm-hud-in {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tabs fear" "rol cd";
-  align-items: center; gap: .5rem 1rem; padding: .55rem .8rem;
-  background: rgba(11, 7, 22, .97); border: 1px solid #5b3fa0; border-top: 0; border-radius: 0 0 14px 14px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tabs undo" "fear fear" "rol cd";
+  align-items: center; gap: .55rem 1rem; padding: .55rem .8rem;
+  background: rgba(11, 7, 22, .97); border: 1px solid var(--gm-borda); border-top: 0; border-radius: 0 0 14px 14px;
   box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
 }
 
@@ -31,13 +33,22 @@ html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
 .gm-tab:hover { color: var(--fg); background: rgba(255, 255, 255, .06); }
 .gm-tab[aria-selected="true"] { color: var(--surface); background: var(--indigo); }
 
-.gm-hud-fear { grid-area: fear; display: flex; align-items: center; gap: .4rem; justify-self: end; }
-.gm-hud-rotulo { font-family: var(--caps); font-weight: 700; letter-spacing: .06em; color: var(--vermilion); }
-.gm-hud-valor { font-weight: 700; font-size: 1.75rem; line-height: 1; color: var(--vermilion); min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
-.gm-hud-fear .gm-redondo { font-size: 1.3rem; border-color: rgba(242, 122, 140, .55); }
-.gm-hud-pips { display: inline-grid; grid-template-columns: repeat(6, .6rem); gap: .22rem; margin-left: .35rem; }
-.gm-hud-pips i { width: .6rem; height: .6rem; border-radius: 50%; border: 1.5px solid var(--vermilion); }
-.gm-hud-pips i.gm-on { background: var(--vermilion); box-shadow: 0 0 6px rgba(242, 122, 140, .5); }
+/* A Fear na barra de cima: no telemóvel, uma pílula «− Fear N +»; no computador, uma faixa (ver «computador») */
+.gm-hud-fear {
+  grid-area: fear; justify-self: start; display: flex; align-items: center; gap: .1rem; padding: 0 .1rem;
+  border-radius: 999px; background: rgb(var(--gm-fear) / .08); border: 1px solid rgb(var(--gm-fear) / .25);
+  animation: gm-entra .24s cubic-bezier(.2, .9, .3, 1.25);
+}
+.gm-hud-fear .gm-passo { background: transparent; }
+.gm-hud-fear .gm-passo:hover { background: rgb(var(--gm-fear) / .16); }
+.gm-hud-num {
+  font: inherit; cursor: pointer; position: relative; display: inline-flex; align-items: center; gap: .5rem;
+  min-height: 2.5rem; padding: 0 .4rem; color: var(--vermilion); background: none; border: 0; border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+}
+.gm-hud-rotulo { font-family: var(--caps); font-weight: 700; font-size: .92rem; letter-spacing: .06em; }
+.gm-hud-num output { display: inline-block; font-weight: 700; font-size: 1.55rem; line-height: 1; min-width: 1.3ch; text-align: center; font-variant-numeric: tabular-nums; }
+.gm-hud-fear.gm-zero output { color: var(--muted); }
 
 .gm-rolagem { grid-area: rol; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
 .gm-rolagem-rotulo { font-family: var(--caps); font-weight: 700; font-size: .85rem; letter-spacing: .05em; color: var(--muted); margin-right: .25rem; }
@@ -48,7 +59,7 @@ html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
 }
 .gm-res b { font-size: .95rem; }
 .gm-res span { font-size: .8rem; font-weight: 700; }
-.gm-res-fear { border-color: rgba(242, 122, 140, .6); }
+.gm-res-fear { border-color: rgb(var(--gm-fear) / .6); }
 .gm-res-fear span { color: var(--vermilion); }
 .gm-res-hope { border-color: rgba(166, 212, 140, .55); }
 .gm-res-hope span { color: var(--olive); }
@@ -63,14 +74,6 @@ html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
   color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 999px;
 }
 .gm-hud-cd svg { width: 1rem; height: 1rem; color: var(--ochre); }
-@media (min-width: 48rem) { .gm-hud-cd { max-width: 20rem; } }
-/* larguras de tablet: a barra de cima continua com duas linhas */
-@media (min-width: 48rem) and (max-width: 64rem) {
-  .gm-rolagem-rotulo { display: none; }
-  .gm-res { min-width: 4.6rem; padding-inline: .45rem; }
-  .gm-hud-cd { max-width: 13rem; }
-  .gm-tab { padding-inline: .6rem .75rem; }
-}
 .gm-hud-cd [data-barra-cd] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gm-hud-cd:hover { border-color: var(--indigo); }
 .gm-desfazer { flex: none; }
@@ -102,8 +105,6 @@ html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
 .gm-redondo { width: 2.5rem; padding: 0; border-radius: 50%; font-weight: 700; display: inline-grid; place-items: center; }
 .gm-pequeno { width: 2.2rem; min-height: 2.2rem; height: 2.2rem; }
 .gm-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.gm-acoes-grelha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-.gm-acoes-grelha .gm-btn { border-radius: 10px; }
 .gm-duas-col { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
 .gm-duas-col > * { min-width: 0; }
 .gm-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
@@ -112,7 +113,7 @@ html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
 .gm-campo { display: grid; gap: .2rem; font-size: .9rem; color: var(--muted); min-width: 0; }
 .gm-campo input, .gm-campo select, .gm-dano input {
   font: inherit; font-size: 1rem; color: var(--fg); width: 100%; min-height: 2.5rem;
-  background: #150f26; border: 1px solid var(--line); border-radius: 8px; padding: .35rem .6rem;
+  background: var(--gm-campo); border: 1px solid var(--line); border-radius: 8px; padding: .35rem .6rem;
 }
 .gm-campo input:focus, .gm-campo select:focus, .gm-dano input:focus { border-color: var(--indigo); }
 .gm-campo input::placeholder, .gm-dano input::placeholder { color: var(--muted); opacity: 1; }
@@ -136,26 +137,107 @@ html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
 .gm-pcs-rotulo { color: var(--muted); font-size: .92rem; margin-right: .15rem; }
 .gm-pcs input {
   font: inherit; font-weight: 700; text-align: center; width: 2.8rem; min-height: 2.2rem; color: var(--fg);
-  background: #150f26; border: 1px solid var(--line); border-radius: 8px; padding: 0; -moz-appearance: textfield; appearance: textfield;
+  background: var(--gm-campo); border: 1px solid var(--line); border-radius: 8px; padding: 0; -moz-appearance: textfield; appearance: textfield;
 }
 .gm-pcs input::-webkit-inner-spin-button, .gm-pcs input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
 /* ---------------------------------------------------------------- Fear */
-.gm-fear-num { font-weight: 700; font-size: 2.3rem; line-height: 1; color: var(--vermilion); font-variant-numeric: tabular-nums; }
-.gm-fear-num span { font-weight: 400; font-size: 1rem; color: var(--muted); }
-.gm-pips { display: grid; grid-template-columns: repeat(6, minmax(0, 2.8rem)); gap: .55rem; }
-.gm-pip {
-  width: 100%; aspect-ratio: 1; border-radius: 50%; cursor: pointer; padding: 0;
-  border: 2px solid var(--vermilion); background: transparent;
+/* − e + redondos (no quadro e na pílula): sem borda, na cor da Fear, encolhem ao carregar */
+.gm-passo {
+  font: inherit; cursor: pointer; flex: none; display: inline-grid; place-items: center; padding: 0;
+  width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%; color: var(--vermilion); background: rgb(var(--gm-fear) / .12);
+  transition: transform .14s cubic-bezier(.3, 1.4, .5, 1), background-color .15s;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
-.gm-pip[aria-pressed="true"] { background: radial-gradient(circle at 35% 35%, #ffb3be, var(--vermilion) 60%, #a83246); box-shadow: 0 0 10px rgba(242, 122, 140, .45); }
+.gm-passo svg { width: 1.2rem; height: 1.2rem; stroke-width: 2.4; }
+.gm-passo:hover { background: rgb(var(--gm-fear) / .22); }
+.gm-passo:active { transform: scale(.88); background: rgb(var(--gm-fear) / .32); }
+.gm-passo-grande { width: 3.5rem; height: 3.5rem; }
+.gm-passo-grande svg { width: 1.55rem; height: 1.55rem; }
+
+/* O quadro aquece com a Fear: o brilho de cima cresce de 0 a 12 (--f vem do gm.js) */
+.gm-fear {
+  --f: 0; display: grid; gap: 1rem; overflow: hidden;
+  background: radial-gradient(120% 85% at 50% -15%, rgb(var(--gm-fear) / calc(var(--f) * .2)), transparent 70%), var(--surface);
+}
+.gm-fear-cabeca { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.gm-fear-dica { font-size: .85rem; color: var(--muted); }
+.gm-fear-ctl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; }
+.gm-fear-num { position: relative; margin: 0; text-align: center; line-height: 1; color: var(--vermilion); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gm-fear-num output { display: inline-block; font-weight: 700; font-size: 3.6rem; letter-spacing: -.02em; }
+.gm-fear-de { font-size: 1.1rem; color: var(--muted); margin-left: .15rem; }
+.gm-fear.gm-zero .gm-fear-num output { color: var(--muted); }
+
+/* A barra de 12 segmentos (dois grupos de 6): toca-se ou arrasta-se o dedo */
+.gm-fear-barra {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) 3px repeat(6, minmax(0, 1fr)); gap: 4px; height: 2.75rem;
+  cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  border-radius: 14px;
+}
+.gm-fear-barra i {
+  border-radius: 5px; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05);
+  transition: background-color .2s ease, box-shadow .2s ease;
+}
+.gm-fear-barra i:nth-child(7) { grid-column: 8; }
+.gm-fear-barra i:first-child { border-radius: 14px 5px 5px 14px; }
+.gm-fear-barra i:last-child { border-radius: 5px 14px 14px 5px; }
+.gm-fear-barra:hover i:not(.gm-on) { background: rgba(255, 255, 255, .1); }
+.gm-fear-barra i.gm-on {
+  background: linear-gradient(180deg, #ffa3b1, #e2586f);
+  box-shadow: 0 0 14px rgb(var(--gm-fear) / .35), inset 0 1px 0 rgba(255, 255, 255, .35);
+  animation: gm-acende .32s cubic-bezier(.3, 1.5, .5, 1);
+}
+.gm-fear-barra:focus-visible { outline: 2px solid var(--ochre); outline-offset: 4px; }
+/* com o rato por cima: os segmentos que o clique acende (ou apaga) */
+.gm-fear-barra i.gm-mira:not(.gm-on) { background: rgb(var(--gm-fear) / .3); }
+.gm-fear-barra i.gm-on.gm-mira { opacity: .4; }
+.gm-fear-log { margin: -.4rem 0 0; font-size: .88rem; line-height: 1.4; color: var(--muted); text-align: center; }
+.gm-fear-log:empty { display: none; }
+
+/* Descansos: dois «chips», abaixo do ± (usam-se menos) */
+.gm-fear-rest { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.gm-fear-chip {
+  font: inherit; cursor: pointer; display: grid; justify-items: center; gap: .05rem; text-align: center; line-height: 1.25;
+  padding: .55rem .5rem; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--fg);
+  transition: transform .14s cubic-bezier(.3, 1.4, .5, 1), background-color .15s, border-color .15s;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.gm-fear-chip b { font-size: .98rem; }
+.gm-fear-chip small { font-size: .82rem; color: var(--muted); }
+.gm-fear-chip:hover { border-color: rgb(var(--gm-fear) / .5); background: rgb(var(--gm-fear) / .06); }
+.gm-fear-chip:active { transform: scale(.96); }
+
+/* Rodapé: o que se acerta uma vez (PCs na mesa, início da campanha) */
+.gm-fear-pe {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
+  padding-top: .8rem; border-top: 1px solid rgba(255, 255, 255, .07);
+}
+.gm-fear-pe .gm-pcs-rotulo { font-size: .88rem; }
+.gm-fear-link { font: inherit; font-size: .9rem; cursor: pointer; color: var(--indigo); background: none; border: 0; padding: .45rem .25rem; border-radius: 6px; }
+.gm-fear-link:hover { text-decoration: underline; }
+
+/* Movimento: o número salta, o «+3» sobe e apaga-se, os segmentos acendem-se, a barra abana nos limites */
+.gm-pulso { animation: gm-pulso .34s cubic-bezier(.3, 1.6, .5, 1); }
+.gm-nao { animation: gm-nao .34s ease; }
+.gm-delta {
+  position: absolute; left: calc(50% + 2.3rem); top: .1rem; font-weight: 700; font-size: 1.1rem; line-height: 1;
+  color: var(--vermilion); pointer-events: none; white-space: nowrap; animation: gm-sobe .95s ease-out forwards;
+}
+.gm-delta-menos { color: var(--fg); }
+.gm-hud-num .gm-delta { left: auto; right: -.35rem; top: -.45rem; font-size: .85rem; }
+@keyframes gm-pulso { 35% { transform: scale(1.16); } }
+@keyframes gm-acende { 0% { transform: scaleY(.75); } 60% { transform: scaleY(1.1); } 100% { transform: none; } }
+@keyframes gm-nao { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+@keyframes gm-sobe { 0% { opacity: 0; transform: translateY(.4rem) scale(.8); } 20% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-1.4rem); } }
+@keyframes gm-entra { from { opacity: 0; transform: scale(.9); } }
+@keyframes gm-abre { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
 
 /* ---------------------------------------------------------------- countdowns */
 .gm-cds { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
 .gm-cds:empty { display: none; }
 .gm-cd {
   display: grid; gap: .5rem; padding: .65rem .8rem; min-width: 0;
-  background: #150f26; border: 1px solid var(--line); border-left: 4px solid var(--indigo); border-radius: 10px;
+  background: var(--gm-campo); border: 1px solid var(--line); border-left: 4px solid var(--indigo); border-radius: 10px;
 }
 .gm-cd-mau { border-left-color: var(--vermilion); }
 .gm-cd-bom { border-left-color: var(--olive); }
@@ -175,7 +257,7 @@ html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
 /* ---------------------------------------------------------------- luta */
 .gm-bp-total { font-size: 1.1rem; }
 .gm-bp-total strong { font-weight: 700; font-size: 1.7rem; color: var(--ochre); font-variant-numeric: tabular-nums; }
-.gm-medidor { height: .65rem; border-radius: 999px; background: #150f26; border: 1px solid var(--line); overflow: hidden; }
+.gm-medidor { height: .65rem; border-radius: 999px; background: var(--gm-campo); border: 1px solid var(--line); overflow: hidden; }
 .gm-medidor span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a9853a, var(--ochre)); transition: width .25s; }
 .gm-medidor.gm-passou span { background: var(--vermilion); }
 .gm-bp-ajustes { display: grid; gap: .65rem; }
@@ -184,7 +266,7 @@ html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
 .gm-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .gm-toggle span, .gm-auto {
   display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; line-height: 1.3;
-  border: 1px solid var(--line); border-radius: 999px; padding: .3rem .75rem; background: #150f26; color: var(--fg);
+  border: 1px solid var(--line); border-radius: 999px; padding: .3rem .75rem; background: var(--gm-campo); color: var(--fg);
 }
 .gm-toggle span::before { content: ""; width: .8rem; height: .8rem; flex: none; border: 1.5px solid var(--muted); border-radius: 3px; }
 .gm-toggle input:checked + span { background: var(--indigo-soft); border-color: var(--indigo); color: var(--indigo); font-weight: 700; }
@@ -207,10 +289,10 @@ html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
 .gm-adv-topo strong { flex: 1 1 auto; min-width: 0; font-size: 1.12rem; overflow-wrap: anywhere; }
 .gm-adv-topo .chip { flex: none; }
 .gm-x { flex: none; font-size: 1.2rem; }
-.gm-chip-morto { color: var(--vermilion); background: rgba(242, 122, 140, .14); }
-.gm-chip-fear { color: var(--vermilion); background: rgba(242, 122, 140, .14); margin-left: .4rem; }
+.gm-chip-morto, .gm-chip-fear { color: var(--vermilion); background: rgb(var(--gm-fear) / .14); }
+.gm-chip-fear { margin-left: .4rem; }
 .gm-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
-.gm-tile { display: grid; text-align: center; background: #150f26; border: 1px solid var(--line); border-radius: 8px; padding: .2rem .25rem .25rem; line-height: 1.2; }
+.gm-tile { display: grid; text-align: center; background: var(--gm-campo); border: 1px solid var(--line); border-radius: 8px; padding: .2rem .25rem .25rem; line-height: 1.2; }
 .gm-tile small { font-family: var(--caps); font-weight: 700; font-size: .72rem; letter-spacing: .04em; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gm-tile b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .gm-ataque { font-size: .95rem; }
@@ -246,7 +328,7 @@ html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
 .painel > summary:hover { color: #d9c6ff; }
 .painel h4 { font-family: var(--caps); font-weight: 700; font-size: 1.05rem; letter-spacing: .03em; color: var(--indigo); margin: 0; }
 .painel > * + * { margin-top: .75rem; }
-.painel .table-scroll { background: #150f26; }
+.painel .table-scroll { background: var(--gm-campo); }
 .gm-duas { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .gm-duas h4 { margin-bottom: .4rem; }
 .gm-colunas { columns: 2 12rem; column-gap: 1.6rem; display: block; }
@@ -256,7 +338,7 @@ html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
 .gm-procura svg { position: absolute; left: .8rem; top: 50%; width: 1.05rem; height: 1.05rem; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .gm-procura input {
   font: inherit; font-size: 1rem; width: 100%; min-height: 2.6rem; padding: .35rem .9rem .35rem 2.4rem;
-  color: var(--fg); background: #150f26; border: 1px solid var(--line); border-radius: 999px;
+  color: var(--fg); background: var(--gm-campo); border: 1px solid var(--line); border-radius: 999px;
 }
 .gm-procura input:focus { border-color: var(--indigo); }
 .gm-procura input::placeholder { color: var(--muted); opacity: 1; }
@@ -302,7 +384,7 @@ table.gm-dif td:first-child { color: var(--ochre); }
 .gm-dados-linha { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
 .gm-dado {
   display: grid; place-items: center; min-width: 3.3rem; padding: .3rem .45rem .25rem; line-height: 1.05;
-  background: #150f26; border: 2px solid var(--line); border-radius: 10px;
+  background: var(--gm-campo); border: 2px solid var(--line); border-radius: 10px;
 }
 .gm-dado b { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .gm-dado small { font-family: var(--caps); font-weight: 700; font-size: .72rem; letter-spacing: .04em; color: var(--muted); }
@@ -320,6 +402,54 @@ table.gm-dif td:first-child { color: var(--ochre); }
 .gm-novo-nome strong { color: var(--ochre); }
 .gm-livro { color: var(--vermilion); font-weight: 700; cursor: help; }
 
+/* ---------------------------------------------------------------- computador */
+/* No computador, a Fear é uma faixa de lado a lado, sempre à vista: «Fear 5 ⌄ − [12 segmentos] +».
+   O «Fear 5 ⌄» abre um painel com os descansos, os PCs e o início; o quadro da Fear (separador Sessão) não aparece. */
+@media (min-width: 48rem) {
+  .gm-hud-cdarea { display: contents; }
+  .gm-hud-cd { grid-area: cd; justify-self: end; max-width: 20rem; }
+  .gm-desfazer { grid-area: undo; justify-self: end; }
+  .gm-hud-fear {
+    --f: 0; position: relative; justify-self: stretch; gap: .3rem; padding: .2rem .3rem; animation: none;
+    background: linear-gradient(90deg, rgb(var(--gm-fear) / calc(.06 + var(--f) * .16)), rgb(var(--gm-fear) / .03) 75%);
+    border-color: rgb(var(--gm-fear) / calc(.2 + var(--f) * .25));
+    transition: border-color .3s;
+  }
+  .gm-hud-fear.gm-nao { animation: gm-nao .34s ease; }
+  /* «Fear 7 ⌄» abre o painel dos descansos, dos PCs e do início */
+  .gm-hud-num { order: -1; gap: .45rem; padding: 0 .55rem 0 .75rem; transition: background-color .15s; }
+  .gm-hud-num:hover, .gm-hud-fear.gm-aberto .gm-hud-num { background: rgb(var(--gm-fear) / .12); }
+  .gm-hud-seta { width: 1rem; height: 1rem; margin-left: -.15rem; color: var(--muted); transition: transform .22s cubic-bezier(.3, 1.4, .5, 1), color .15s; }
+  .gm-hud-num:hover .gm-hud-seta, .gm-hud-fear.gm-aberto .gm-hud-seta { color: var(--vermilion); }
+  .gm-hud-fear.gm-aberto .gm-hud-seta { transform: rotate(180deg); }
+  .gm-hud-num output { min-width: 2ch; }
+  .gm-fear-faixa {
+    flex: 1 1 auto; min-width: 0; height: 2.5rem; align-items: center;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) 8px repeat(6, minmax(0, 1fr)); gap: 3px; padding: 0 .35rem; border-radius: 999px;
+  }
+  .gm-fear-faixa i { height: .95rem; border-radius: 3px; transition: background-color .2s ease, box-shadow .2s ease, opacity .15s, height .2s cubic-bezier(.3, 1.4, .5, 1); }
+  .gm-fear-faixa i:first-child { border-radius: 999px 3px 3px 999px; }
+  .gm-fear-faixa i:last-child { border-radius: 3px 999px 999px 3px; }
+  .gm-fear-faixa:hover i, .gm-fear-faixa.gm-a-arrastar i, .gm-fear-faixa:focus-visible i { height: 1.4rem; }
+  .gm-fear-faixa:focus-visible { outline-offset: 2px; }
+  .gm-duas-col > .gm-fear { display: none; }
+  .gm-fear-mais {
+    position: absolute; z-index: 5; top: calc(100% + .5rem); left: 0; width: min(25rem, 100%);
+    display: grid; gap: .85rem; padding: 1rem 1rem .85rem;
+    background: rgba(22, 15, 40, .97); border: 1px solid var(--gm-borda); border-radius: 18px;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, .6); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    transform-origin: 3rem -.5rem; animation: gm-abre .2s cubic-bezier(.2, .9, .3, 1.15);
+  }
+  .gm-fear-log { margin: 0; text-align: left; }
+}
+/* larguras de tablet: a barra de cima fica mais apertada */
+@media (min-width: 48rem) and (max-width: 64rem) {
+  .gm-rolagem-rotulo { display: none; }
+  .gm-res { min-width: 4.6rem; padding-inline: .45rem; }
+  .gm-hud-cd { max-width: 13rem; }
+  .gm-tab { padding-inline: .6rem .75rem; }
+}
+
 /* ---------------------------------------------------------------- telemóvel */
 @media (max-width: 47.99rem) {
   body { padding-bottom: calc(4.4rem + env(safe-area-inset-bottom, 0px)); }
@@ -328,9 +458,7 @@ table.gm-dif td:first-child { color: var(--ochre); }
   .gm-cabeca .lead { font-size: .95rem; line-height: 1.5; }
   .gm-hud { margin-inline: -.35rem; }
   .gm-hud-in { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "fear cd" "rol rol"; gap: .45rem .5rem; padding: .45rem .55rem .55rem; }
-  .gm-hud-fear { justify-self: start; gap: .3rem; }
-  .gm-hud-pips { display: none; }
-  .gm-hud-fear .gm-redondo { width: 2.4rem; min-height: 2.4rem; height: 2.4rem; }
+  .gm-hud.gm-fear-a-vista .gm-hud-fear, .gm-fear-faixa, .gm-hud-seta { display: none; }
   .gm-rolagem { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; }
   .gm-rolagem-rotulo { display: none; }
   .gm-res { min-width: 0; min-height: 2.9rem; padding: .2rem .1rem; }
@@ -343,15 +471,16 @@ table.gm-dif td:first-child { color: var(--ochre); }
     position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .2rem;
     padding: .3rem max(.3rem, env(safe-area-inset-right, 0px)) calc(.3rem + env(safe-area-inset-bottom, 0px)) max(.3rem, env(safe-area-inset-left, 0px));
-    background: #0b0716; border-top: 1px solid #5b3fa0; box-shadow: 0 -6px 18px rgba(0, 0, 0, .45);
+    background: var(--header); border-top: 1px solid var(--gm-borda); box-shadow: 0 -6px 18px rgba(0, 0, 0, .45);
   }
   .gm-tab { flex-direction: column; justify-content: center; gap: .1rem; min-height: 3.4rem; padding: .25rem .2rem; border-radius: 10px; font-size: .8rem; }
   .gm-tab svg { width: 1.4rem; height: 1.4rem; }
   .gm-tab[aria-selected="true"] { color: var(--indigo); background: var(--indigo-soft); }
   .gm-toast { bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px)); }
 
-  .gm-acoes-grelha .gm-btn { padding-inline: .5rem; }
-  .gm-pips { gap: .45rem; }
+  /* Fear ao alcance do polegar: ± maiores e a barra mais alta */
+  .gm-passo-grande { width: 3.75rem; height: 3.75rem; }
+  .gm-fear-barra { height: 3rem; gap: 3px; }
   .gm-juntar-form { grid-template-columns: 5rem minmax(0, 1fr); }
   .gm-juntar-ficha { grid-column: 1 / -1; }
   .painel { padding: 0 .9rem; }
@@ -363,7 +492,8 @@ table.gm-dif td:first-child { color: var(--ochre); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gm-toast, .gm-medidor span { transition: none; }
+  .gm-toast, .gm-medidor span, .gm-passo, .gm-fear-chip, .gm-fear-barra i, .gm-hud-seta, .gm-hud-num { transition: none; }
+  .gm-hud-fear, .gm-fear-barra i.gm-on, .gm-pulso, .gm-nao, .gm-fear-mais { animation: none; }
 }
 
 @media print {

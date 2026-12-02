@@ -9,9 +9,6 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icone-192.png">
 <link rel="apple-touch-icon" href="img/icone-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap">
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="gm.css">
 </head>
@@ -50,12 +47,17 @@
         </button>
       </nav>
 
-      <div class="gm-hud-fear" role="group" aria-label="Fear do GM">
-        <span class="gm-hud-rotulo">Fear</span>
-        <button type="button" class="gm-btn gm-redondo" data-fear="-1" aria-label="Gastar 1 Fear">−</button>
-        <output class="gm-hud-valor" data-fear-valor>0</output>
-        <button type="button" class="gm-btn gm-redondo" data-fear="1" aria-label="Ganhar 1 Fear">+</button>
-        <span class="gm-hud-pips" data-fear-mini aria-hidden="true"></span>
+      <div class="gm-hud-fear" id="hud-fear" role="group" aria-label="Fear do GM">
+        <button type="button" class="gm-passo" data-fear="-1" aria-label="Gastar 1 Fear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+        <button type="button" class="gm-hud-num" data-ir="fear" title="Descansos, PCs na mesa e início da campanha">
+          <span class="gm-hud-rotulo">Fear</span>
+          <output data-fear-valor>0</output>
+          <svg class="gm-hud-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+        </button>
+        <div class="gm-fear-barra gm-fear-faixa" id="hud-fear-barra" role="slider" tabindex="0" aria-label="Fear" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" aria-valuetext="0 de 12"></div>
+        <button type="button" class="gm-passo" data-fear="1" aria-label="Ganhar 1 Fear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+        <!-- no computador, o gm.js põe aqui o último registo, os descansos, os PCs na mesa e o início da campanha -->
+        <div class="gm-fear-mais" id="fear-mais" role="dialog" aria-label="Descansos, PCs na mesa e início da campanha" hidden></div>
       </div>
 
       <div class="gm-rolagem" role="group" aria-label="Resultado de uma action roll">
@@ -84,27 +86,30 @@
     <h2 class="gm-sr">Sessão: Fear e countdowns</h2>
     <div class="gm-duas-col">
       <div class="box gm-fear" id="fear">
-        <div class="gm-topo">
+        <div class="gm-fear-cabeca">
           <h3>Fear</h3>
-          <p class="gm-fear-num"><output data-fear-valor>0</output> <span>de 12</span></p>
+          <span class="gm-fear-dica">Toca ou arrasta na barra</span>
         </div>
-        <div class="gm-pips" id="fear-pips" role="group" aria-label="Fear: toca numa marca para ficar com esse valor"></div>
-        <div class="gm-acoes-grelha">
-          <button type="button" class="gm-btn" data-fear="-1">Gastar 1</button>
-          <button type="button" class="gm-btn" data-fear="1">Ganhar 1</button>
-          <button type="button" class="gm-btn" id="fear-short">Short rest <small>+1d4</small></button>
-          <button type="button" class="gm-btn" id="fear-long">Long rest <small>+1d4 + PCs</small></button>
+        <div class="gm-fear-ctl" id="fear-ctl">
+          <button type="button" class="gm-passo gm-passo-grande" data-fear="-1" aria-label="Gastar 1 Fear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+          <p class="gm-fear-num"><output data-fear-valor>0</output><span class="gm-fear-de">/12</span></p>
+          <button type="button" class="gm-passo gm-passo-grande" data-fear="1" aria-label="Ganhar 1 Fear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
         </div>
-        <div class="gm-topo">
+        <div class="gm-fear-barra" id="fear-pips" role="slider" tabindex="0" aria-label="Fear" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" aria-valuetext="0 de 12"></div>
+        <p class="gm-fear-log" id="fear-log" aria-hidden="true"></p>
+        <div class="gm-fear-rest">
+          <button type="button" class="gm-fear-chip" id="fear-short"><b>Short rest</b><small>+1d4</small></button>
+          <button type="button" class="gm-fear-chip" id="fear-long"><b>Long rest</b><small>+1d4 + <span data-pcs-txt>4</span> PCs</small></button>
+        </div>
+        <div class="gm-fear-pe">
           <div class="gm-pcs" role="group" aria-label="PCs na mesa">
             <span class="gm-pcs-rotulo">PCs na mesa</span>
             <button type="button" class="gm-btn gm-redondo gm-pequeno" data-pcs-passo="-1" aria-label="Menos 1 PC">−</button>
             <input type="number" data-pcs min="1" max="8" value="4" inputmode="numeric" aria-label="Número de PCs na mesa">
             <button type="button" class="gm-btn gm-redondo gm-pequeno" data-pcs-passo="1" aria-label="Mais 1 PC">+</button>
           </div>
-          <button type="button" class="gm-btn gm-btn-sm" id="fear-inicio">Início da campanha</button>
+          <button type="button" class="gm-fear-link" id="fear-inicio">Início da campanha</button>
         </div>
-        <p class="note gm-log" id="fear-log"></p>
       </div>
 
       <div class="box gm-cdbox" id="countdowns">
