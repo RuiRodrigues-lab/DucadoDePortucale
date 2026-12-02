@@ -1,0 +1,4 @@
+# O site estático está em docs/ (gerado por fonte/site.py); não há build no Netlify.
+[build]
+  publish = "docs"
+  command = ""
