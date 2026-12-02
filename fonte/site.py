@@ -14,11 +14,13 @@ guia_html = os.path.join(SRC, "guia-personagem.html")
 OUT = os.path.normpath(os.path.join(HERE, "..", "docs"))
 
 MENU = [("index.html", "Início"), ("mapa.html", "Mapa"), ("regras.html", "Regras"),
-        ("personagem.html", "Personagem"), ("fichas.html", "Fichas"), ("lendas.html", "Lendas"), ("mesa.html", "À mesa")]
+        ("personagem.html", "Personagem"), ("fichas.html", "Fichas"), ("lendas.html", "Lendas"), ("mesa.html", "À mesa"), ("gm.html", "GM")]
 # Ficheiros que só uma página usa: (no <head>, no fim do <body>)
 EXTRA = {
     "fichas.html": ('<link rel="stylesheet" href="fichas.css">\n<link rel="stylesheet" href="fichas-print.css" media="print">\n',
                     '<script src="fichas-dados.js" defer></script>\n<script src="fichas.js" defer></script>\n'),
+    "gm.html": ('<link rel="stylesheet" href="gm.css">\n',
+                '<script src="gm-dados.js" defer></script>\n<script src="gm.js" defer></script>\n'),
 }
 FONTES_URL = "https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap"
 
@@ -249,6 +251,7 @@ pages = [
     ("fichas.html", "Fichas", "Fichas de personagem do Ducado de Portucale: criar, guardar, marcar durante o jogo e imprimir. Funciona sem rede.", read("fichas.body.html"), True),
     ("lendas.html", "Lendas", "O que o povo do Ducado conta sobre as criaturas das lendas.", read("lendas.body.html"), False),
     ("mesa.html", "À mesa", "Princípios de jogador, notas de mesa, sessão zero e segurança.", read("mesa.body.html"), False),
+    ("gm.html", "Ecrã do GM", "Ecrã do GM do Ducado de Portucale: Fear, countdowns, Battle Points, adversários de tier 1 do SRD, regras e geradores. Funciona sem rede.", read("gm.body.html"), True),
 ]
 os.makedirs(OUT, exist_ok=True)
 for fname, title, desc, b, wide in pages:

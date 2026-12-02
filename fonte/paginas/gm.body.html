@@ -1,0 +1,659 @@
+  <header class="page-head">
+    <p class="eyebrow">SRD 2.0 · para o GM ter aberto durante a sessão</p>
+    <h1>Ecrã do GM</h1>
+    <p class="lead">A Fear, os countdowns e a luta ficam guardados neste browser, também sem rede. As regras são as do SRD 2.0 com as duas regras da casa do Ducado. Esta página não tem nada da história da campanha: os jogadores podem vê-la à vontade.</p>
+    <nav class="steps plain-links" aria-label="Nesta página">
+      <a href="#fear">Fear</a>
+      <a href="#countdowns">Countdowns</a>
+      <a href="#luta">Luta</a>
+      <a href="#regras-gm">Regras</a>
+      <a href="#dados">Dados e nomes</a>
+    </nav>
+  </header>
+
+  <div class="gm-barra" role="group" aria-label="Fear do GM, sempre à mão">
+    <span class="gm-barra-rotulo">Fear</span>
+    <button type="button" class="gm-btn" data-fear="-1" aria-label="Gastar 1 Fear">−1</button>
+    <output class="gm-barra-valor" data-fear-valor>0</output>
+    <button type="button" class="gm-btn" data-fear="1" aria-label="Ganhar 1 Fear">+1</button>
+    <span class="gm-barra-cd" data-barra-cd></span>
+  </div>
+
+  <section id="fear" class="gm-sec">
+    <h2 class="section-head">Fear</h2>
+    <div class="gm-grid">
+      <div class="box gm-fear">
+        <div class="gm-pips" id="fear-pips" role="group" aria-label="Fear: toca numa marca para ficar com esse valor"></div>
+        <p class="gm-fear-num"><output data-fear-valor>0</output> <span>de 12</span></p>
+        <div class="gm-acoes">
+          <button type="button" class="gm-btn" data-fear="-1">Gastar 1</button>
+          <button type="button" class="gm-btn" data-fear="1">+1 (rolaram com Fear)</button>
+          <button type="button" class="gm-btn" id="fear-short">Short rest: +1d4</button>
+          <button type="button" class="gm-btn" id="fear-long">Long rest: +1d4 + PCs</button>
+          <button type="button" class="gm-btn" id="fear-inicio">Início da campanha</button>
+        </div>
+        <label class="gm-campo">PCs na mesa <input type="number" id="pcs" min="1" max="8" value="4" inputmode="numeric"></label>
+        <p class="note gm-log" id="fear-log" aria-live="polite"></p>
+      </div>
+      <div class="box">
+        <h3>Gastar Fear</h3>
+        <ul class="plain">
+          <li>Interromper os jogadores para lhes tirar o spotlight e fazer uma GM move.</li>
+          <li>Fazer mais uma GM move.</li>
+          <li>Pôr mais um adversário no spotlight (1 Fear por cada adversário a mais).</li>
+          <li>Usar uma Fear Feature de um adversário ou de um ambiente. Paga-se à parte: soma-se à Fear que já gastaste para teres o spotlight.</li>
+          <li>Somar uma Experience do adversário a uma rolagem dele, ou à Difficulty de uma rolagem contra ele.</li>
+          <li>Acabar um efeito temporário de uma magia de um PC.</li>
+        </ul>
+        <p class="callout"><strong>Regra da casa:</strong> o GM pode gastar 1 Fear para dar <strong>desvantagem</strong> a uma rolagem de um PC, ou <strong>vantagem</strong> a uma rolagem de um adversário. Diz-se antes de rolar.</p>
+        <h3>Ganhar Fear</h3>
+        <ul class="plain">
+          <li>+1 cada vez que um PC faz uma action roll com Fear (num Tag Team com Fear, +1 por cada PC envolvido). As reaction rolls não dão Fear.</li>
+          <li>Short rest: +1d4. Long rest: +1d4 + o número de PCs, e podes avançar um countdown long-term à tua escolha.</li>
+          <li>Quando uma feature ou um efeito o diz.</li>
+        </ul>
+        <p class="note">Começas a campanha com 1 Fear por PC. Nunca tens mais de 12. A Fear passa de uma sessão para a outra.</p>
+      </div>
+      <div class="box">
+        <h3>Quanto gastar numa cena</h3>
+        <div class="table-scroll">
+          <table class="compact">
+            <thead><tr><th>Cena</th><th>Exemplos</th><th class="num">Fear</th></tr></thead>
+            <tbody>
+              <tr><td>Incidental</td><td>Conversa entre PCs depois de uma cena forte, recolher informação, comprar mantimentos, descansar.</td><td class="num">0–1</td></tr>
+              <tr><td>Minor</td><td>Uma viagem; uma escaramuça pequena que apresenta inimigos novos ou anuncia sarilhos.</td><td class="num">1–3</td></tr>
+              <tr><td>Standard</td><td>Uma batalha a sério com um objetivo; uma viagem perigosa; um encontro social tenso em que se procura ajuda ou informação crucial.</td><td class="num">2–4</td></tr>
+              <tr><td>Major</td><td>Uma batalha grande com um Solo ou um Leader; uma cena que muda a história de uma personagem (revelação, crescimento, traição).</td><td class="num">4–8</td></tr>
+              <tr><td>Climactic</td><td>O confronto com o vilão de um arco; uma grande batalha épica; um duelo judicial que decide o destino de um NPC importante.</td><td class="num">6–12</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Com muita Fear: gasta <strong>depressa</strong> (antes de os jogadores reagirem), <strong>muitas vezes</strong> (sempre que o spotlight vem para ti) e <strong>em grande</strong> (várias jogadas seguidas). Guardar Fear é um dos erros a evitar: os jogadores geram sempre mais.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="countdowns" class="gm-sec">
+    <h2 class="section-head">Countdowns</h2>
+    <div class="gm-grid">
+      <div class="box">
+        <form id="cd-novo" class="gm-form">
+          <label class="gm-campo gm-largo">Nome <input type="text" id="cd-nome" maxlength="60" placeholder="Ex.: os reforços chegam" required></label>
+          <label class="gm-campo">Começa em <input type="number" id="cd-inicio" min="1" max="20" value="4" inputmode="numeric" required></label>
+          <label class="gm-campo">Tipo
+            <select id="cd-tipo">
+              <option value="standard">Standard</option>
+              <option value="consequence">Consequence</option>
+              <option value="progress">Progress</option>
+              <option value="long">Long-term</option>
+            </select>
+          </label>
+          <label class="gm-campo">Loop
+            <select id="cd-loop">
+              <option value="">Não</option>
+              <option value="igual">Sim</option>
+              <option value="mais">Increasing (+1)</option>
+              <option value="menos">Decreasing (−1)</option>
+            </select>
+          </label>
+          <div class="gm-acoes">
+            <button type="submit" class="gm-btn gm-forte">Criar</button>
+            <button type="button" class="gm-btn" id="cd-aleatorio">Início aleatório (d6)</button>
+          </div>
+        </form>
+        <div class="gm-acoes gm-resultados" role="group" aria-label="Avançar os countdowns depois de uma action roll">
+          <span class="gm-mini">Depois de uma action roll:</span>
+          <button type="button" class="gm-btn gm-fear-cor" data-res="ff">Falha com Fear</button>
+          <button type="button" class="gm-btn gm-fear-cor" data-res="fh">Falha com Hope</button>
+          <button type="button" class="gm-btn gm-hope-cor" data-res="sf">Sucesso com Fear</button>
+          <button type="button" class="gm-btn gm-hope-cor" data-res="sh">Sucesso com Hope</button>
+          <button type="button" class="gm-btn gm-crit-cor" data-res="cr">Crítico</button>
+          <button type="button" class="gm-btn" data-res="descanso">Descanso</button>
+        </div>
+        <p class="note gm-log" id="cd-log" aria-live="polite"></p>
+        <ul class="gm-cds" id="cd-lista"></ul>
+        <p class="note" id="cd-vazio">Ainda não há countdowns.</p>
+      </div>
+      <div class="box">
+        <h3>Como avançam</h3>
+        <p>Um countdown começa num número e desce 1 de cada vez que avança. Quando chega a 0, acontece o efeito.</p>
+        <ul class="plain">
+          <li><strong>Standard:</strong> desce 1 em cada action roll, seja qual for o resultado. Uma feature que diz “Countdown (4)” é um standard que começa em 4.</li>
+          <li><strong>Dinâmicos:</strong> descem até 3, conforme o resultado (tabela). Consequence leva a uma coisa má; progress leva a uma coisa boa.</li>
+          <li><strong>Loop:</strong> quando dispara, volta ao início. Increasing: o início sobe 1 em cada volta. Decreasing: desce 1.</li>
+          <li><strong>Long-term:</strong> avança depois dos descansos, não nas rolagens.</li>
+          <li><strong>Ligados:</strong> um progress e um consequence que avançam com a mesma rolagem. Os botões acima avançam todos os countdowns ao mesmo tempo.</li>
+          <li><strong>Início aleatório:</strong> rola-se um dado para o valor inicial.</li>
+        </ul>
+        <div class="table-scroll">
+          <table class="compact">
+            <thead><tr><th>Resultado</th><th class="num">Progress</th><th class="num">Consequence</th></tr></thead>
+            <tbody>
+              <tr><td>Falha com Fear</td><td class="num">—</td><td class="num gm-mau">−3</td></tr>
+              <tr><td>Falha com Hope</td><td class="num">—</td><td class="num gm-mau">−2</td></tr>
+              <tr><td>Sucesso com Fear</td><td class="num gm-bom">−1</td><td class="num gm-mau">−1</td></tr>
+              <tr><td>Sucesso com Hope</td><td class="num gm-bom">−2</td><td class="num">—</td></tr>
+              <tr><td>Crítico</td><td class="num gm-bom">−3</td><td class="num">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Um Tag Team conta como uma só action roll.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="luta" class="gm-sec">
+    <h2 class="section-head">Luta</h2>
+    <div class="gm-grid">
+      <div class="box gm-bp">
+        <h3>Battle Points</h3>
+        <p class="gm-bp-total"><strong id="bp-gasto">0</strong> gastos de <strong id="bp-orcamento">14</strong> <span id="bp-resto" class="gm-mini"></span></p>
+        <p class="note">Orçamento: (3 × PCs) + 2. Os PCs são os do quadro da Fear. Ajustes:</p>
+        <label class="gm-check"><input type="checkbox" id="bp-facil"> −1 para uma luta mais fácil ou mais curta</label>
+        <label class="gm-check"><input type="checkbox" id="bp-dificil"> +2 para uma luta mais difícil ou mais longa</label>
+        <label class="gm-check"><input type="checkbox" id="bp-dano"> −2 se somas +1d4 (ou +2) ao dano de todos os adversários</label>
+        <p class="gm-auto" id="bp-solos">−2 com 2 ou mais Solos <span class="gm-mini">(conta sozinho)</span></p>
+        <p class="gm-auto" id="bp-sem">+1 sem Bruisers, Hordes, Leaders nem Solos <span class="gm-mini">(conta sozinho)</span></p>
+        <div class="table-scroll">
+          <table class="compact">
+            <thead><tr><th>Adversário</th><th class="num">Custa</th></tr></thead>
+            <tbody>
+              <tr><td>Minions: cada grupo do tamanho do grupo de PCs</td><td class="num">1</td></tr>
+              <tr><td>Social, Support</td><td class="num">1</td></tr>
+              <tr><td>Horde, Ranged, Skulk, Standard</td><td class="num">2</td></tr>
+              <tr><td>Leader</td><td class="num">3</td></tr>
+              <tr><td>Bruiser</td><td class="num">4</td></tr>
+              <tr><td>Solo</td><td class="num">5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">O +1 por usar um adversário de um tier mais baixo não se aplica: a campanha é toda de tier 1.</p>
+      </div>
+      <div class="box">
+        <h3>Juntar adversários</h3>
+        <form id="adv-srd" class="gm-form">
+          <label class="gm-campo gm-largo">Ficha do SRD (tier 1)
+            <select id="adv-escolha" required><option value="">Escolhe…</option></select>
+          </label>
+          <label class="gm-campo">Quantos <input type="number" id="adv-qtd" min="1" max="20" value="1" inputmode="numeric"></label>
+          <div class="gm-acoes"><button type="submit" class="gm-btn gm-forte">Juntar à luta</button></div>
+        </form>
+        <details class="gm-mao">
+          <summary>Criar à mão (valores de referência de tier 1)</summary>
+          <form id="adv-mao" class="gm-form">
+            <label class="gm-campo gm-largo">Nome <input type="text" id="mao-nome" maxlength="60" required></label>
+            <label class="gm-campo">Tipo
+              <select id="mao-tipo">
+                <option>Standard</option><option>Bruiser</option><option>Horde</option><option>Leader</option><option>Minion</option>
+                <option>Ranged</option><option>Skulk</option><option>Social</option><option>Solo</option><option>Support</option>
+              </select>
+            </label>
+            <label class="gm-campo">Difficulty <input type="number" id="mao-dif" min="1" max="30" value="11" inputmode="numeric"></label>
+            <label class="gm-campo">Major <input type="number" id="mao-major" min="1" max="60" value="7" inputmode="numeric"></label>
+            <label class="gm-campo">Severe <input type="number" id="mao-severe" min="1" max="99" value="12" inputmode="numeric"></label>
+            <label class="gm-campo">HP <input type="number" id="mao-hp" min="1" max="20" value="5" inputmode="numeric"></label>
+            <label class="gm-campo">Stress <input type="number" id="mao-stress" min="0" max="12" value="3" inputmode="numeric"></label>
+            <label class="gm-campo">ATK <input type="text" id="mao-atk" maxlength="4" value="+1"></label>
+            <label class="gm-campo gm-largo">Ataque <input type="text" id="mao-ataque" maxlength="80" value="Melee | 1d8+3 phy"></label>
+            <div class="gm-acoes"><button type="submit" class="gm-btn gm-forte">Juntar à luta</button></div>
+          </form>
+        </details>
+        <div class="gm-acoes">
+          <button type="button" class="gm-btn" id="luta-curar">Limpar HP e Stress de todos</button>
+          <button type="button" class="gm-btn" id="luta-limpar">Acabar a luta (tirar todos)</button>
+        </div>
+        <p class="note">Toca nas marcas de HP e de Stress para as marcar. Em “Dano”, escreve o dano final (depois de resistências) e o ecrã marca 1, 2 ou 3 HP pelos thresholds.</p>
+      </div>
+    </div>
+    <div class="gm-advs" id="luta-lista"></div>
+    <p class="note" id="luta-vazia">Ainda não há adversários nesta luta.</p>
+  </section>
+
+  <section id="regras-gm" class="gm-sec">
+    <h2 class="section-head">Regras para o GM</h2>
+    <p class="note">Toca no título de um quadro para o fechar ou abrir; o ecrã lembra-se. As regras para os jogadores estão também na página <a href="regras.html">Regras</a>.</p>
+    <div class="gm-paineis">
+
+      <details class="painel" id="p-rolagem" open>
+        <summary><h3>Rolagem de ação</h3></summary>
+        <ol class="plain">
+          <li><strong>É preciso rolar?</strong> Se falhar não tiver graça, ou se for fácil, simplesmente acontece. Podes oferecer: não rola, mas aceita um custo ou uma complicação interessante.</li>
+          <li><strong>Trait:</strong> dizes qual se aplica. Se servirem dois, escolhes tu ou deixas o jogador escolher.</li>
+          <li><strong>Difficulty:</strong> decides (podes não a dizer), mas dizes sempre o que está em jogo e as consequências que não se podem evitar.</li>
+          <li><strong>Extras:</strong> o jogador declara Experiences, vantagem e outras ajudas <strong>antes</strong> de rolar.</li>
+          <li><strong>Rola e anuncia:</strong> “13 com Fear”, “17 com Hope”, “Crítico!”.</li>
+        </ol>
+        <div class="table-scroll">
+          <table class="compact">
+            <thead><tr><th>Resultado</th><th>O que fazes</th></tr></thead>
+            <tbody>
+              <tr><td class="gm-crit-txt">Crítico</td><td>O jogador descreve o sucesso; dás-lhe mais uma oportunidade ou uma vantagem. Ganha 1 Hope e limpa 1 Stress; num ataque, dano crítico.</td></tr>
+              <tr><td class="gm-hope-txt">Sucesso com Hope<br><span class="gm-mini">Sim, e…</span></td><td>O jogador descreve o sucesso; mostras como o mundo reage. Ganha 1 Hope.</td></tr>
+              <tr><td class="gm-fear-txt">Sucesso com Fear<br><span class="gm-mini">Sim, mas…</span></td><td>Descrevem juntos o sucesso; ganhas 1 Fear e fazes uma GM move com uma consequência <strong>pequena</strong>: um adversário ataca, o PC marca 1 Stress, aparece uma ameaça nova, sobe a parada.</td></tr>
+              <tr><td class="gm-hope-txt">Falha com Hope<br><span class="gm-mini">Não, mas…</span></td><td>Descreves como falha; GM move com uma consequência <strong>pequena</strong> (a mesma lista). Ganha 1 Hope.</td></tr>
+              <tr><td class="gm-fear-txt">Falha com Fear<br><span class="gm-mini">Não, e…</span></td><td>Descreves como corre mal; ganhas 1 Fear e fazes uma GM move com uma consequência <strong>grande</strong>: perigo imediato, vários adversários em cima dele, fica separado do grupo, perde de vez uma boa oportunidade.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Jogadas suaves nas rolagens com Hope, duras nas rolagens com Fear. Num crítico, os dois dados são iguais; conta como “com Hope”.</p>
+      </details>
+
+      <details class="painel" id="p-moves" open>
+        <summary><h3>GM moves</h3></summary>
+        <p><strong>Quando:</strong> quando um PC rola com Fear, falha, faz algo com consequências que não se evitam, te dá uma oportunidade de ouro, ou olha para ti à espera do que acontece.</p>
+        <p><strong>Suave:</strong> dá informação nova e deixa os PCs reagir. <strong>Dura:</strong> acontece sem que a possam interromper, mudar ou prever.</p>
+        <ul class="plain gm-colunas">
+          <li>Mostrar como o mundo reage.</li>
+          <li>Fazer uma pergunta e construir com a resposta.</li>
+          <li>Pôr um NPC a agir pelos seus motivos.</li>
+          <li>Acenar a um PC com o que ele quer, para o fazer agir.</li>
+          <li>Anunciar uma ameaça que vem aí, fora de cena.</li>
+          <li>Revelar uma verdade incómoda ou um perigo inesperado.</li>
+          <li>Obrigar o grupo a separar-se.</li>
+          <li>Fazer um PC marcar Stress.</li>
+          <li>Fazer uma jogada que as personagens não veem.</li>
+          <li>Mostrar os danos colaterais.</li>
+          <li>Limpar uma condição de um adversário.</li>
+          <li>Mudar o ambiente.</li>
+          <li>Pôr um adversário no spotlight.</li>
+          <li>Capturar alguém ou algo importante.</li>
+          <li>Usar o passado de um PC contra ele.</li>
+          <li>Tirar uma oportunidade para sempre.</li>
+        </ul>
+        <p class="note">Sem ideias: um obstáculo ou inimigo novo; pergunta ao jogador o que acontece; faz o PC marcar Stress; diz “está tudo bem… por agora”. Usar o ataque normal de um adversário também é uma GM move.</p>
+      </details>
+
+      <details class="painel" id="p-spotlight" open>
+        <summary><h3>Spotlight e turnos</h3></summary>
+        <p>Não há iniciativa nem número fixo de ações. Quem tem o spotlight diz o que faz. O spotlight passa para quem uma mecânica o mande, para quem a história naturalmente se vira ou para quem não o tem há algum tempo. Numa falha ou numa rolagem com Fear, o GM toma-o.</p>
+        <div class="gm-duas">
+          <div>
+            <h4>Os PCs</h4>
+            <ul class="plain">
+              <li>Numa action roll em perigo, podem mexer-se até Close como parte dela.</li>
+              <li>Para ir mais longe, ou para se mexerem sem outra ação: Agility Roll.</li>
+              <li>Fora de perigo, mexem-se sem rolar.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Cada adversário no spotlight</h4>
+            <ul class="plain">
+              <li>Mexe-se até Close e faz o ataque normal, ou</li>
+              <li>mexe-se até Close e usa uma Action, ou</li>
+              <li>limpa uma condição temporária, ou</li>
+              <li>corre até Far ou Very Far, ou</li>
+              <li>faz o que a história pedir.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note">Mais adversários no mesmo turno do GM: 1 Fear por cada um. Quando acabas, o spotlight volta aos PCs.</p>
+      </details>
+
+      <details class="painel" id="p-difficulty" open>
+        <summary><h3>Difficulty</h3></summary>
+        <p>Contra um adversário: a <strong>Difficulty</strong> dele (nos ataques) ou a Difficulty mais uma Experience relevante (nas outras rolagens). Tier 1: adversários perto de 11, ambientes 11. Para o resto, as referências do SRD:</p>
+        <div class="gm-abas" role="group" aria-label="Escolher o trait">
+          <button type="button" class="filter" data-aba="agility" aria-pressed="true">Agility</button>
+          <button type="button" class="filter" data-aba="strength" aria-pressed="false">Strength</button>
+          <button type="button" class="filter" data-aba="finesse" aria-pressed="false">Finesse</button>
+          <button type="button" class="filter" data-aba="instinct" aria-pressed="false">Instinct</button>
+          <button type="button" class="filter" data-aba="presence" aria-pressed="false">Presence</button>
+          <button type="button" class="filter" data-aba="knowledge" aria-pressed="false">Knowledge</button>
+        </div>
+        <div class="table-scroll gm-aba" data-trait="agility">
+          <table class="compact gm-dif">
+            <thead><tr><th class="num">Dif.</th><th>Sprint</th><th>Leap</th><th>Maneuver</th></tr></thead>
+            <tbody>
+              <tr><td class="num">5</td><td>Correr até Close num campo aberto com um inimigo presente.</td><td>Salto com balanço de metade da tua altura (≈1 m).</td><td>Andar devagar numa trave estreita.</td></tr>
+              <tr><td class="num">10</td><td>Correr até Far num campo aberto com um inimigo presente.</td><td>Salto da tua altura (≈1,8 m).</td><td>Andar depressa numa trave estreita.</td></tr>
+              <tr><td class="num">15</td><td>Correr até Close em terreno difícil com um inimigo presente.</td><td>Salto do dobro da tua altura (≈3,6 m).</td><td>Correr numa trave estreita.</td></tr>
+              <tr><td class="num">20</td><td>Correr até Close no meio de uma batalha com vários inimigos.</td><td>Salto de três vezes a tua altura (≈5,5 m).</td><td>Correr numa trave estreita com vento forte.</td></tr>
+              <tr><td class="num">25</td><td>Correr até Far numa batalha campal em terreno difícil.</td><td>Salto de cinco vezes a tua altura (≈9 m).</td><td>Correr numa trave muito estreita durante uma tempestade.</td></tr>
+              <tr><td class="num">30</td><td>Correr por cima das cabeças dos inimigos numa batalha campal.</td><td>Salto de dez vezes a tua altura (≈18 m).</td><td>Correr numa trave da largura de um dedo, oleada, durante uma tempestade.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll gm-aba" data-trait="strength">
+          <table class="compact gm-dif">
+            <thead><tr><th class="num">Dif.</th><th>Lift</th><th>Smash</th><th>Grapple</th></tr></thead>
+            <tbody>
+              <tr><td class="num">5</td><td>Levantar uma cadeira.</td><td>Partir um copo de vidro.</td><td>Dominar uma criança.</td></tr>
+              <tr><td class="num">10</td><td>Levantar uma mesa ou uma arca pequena.</td><td>Partir uma mesa pequena de madeira.</td><td>Dominar um adulto fraco.</td></tr>
+              <tr><td class="num">15</td><td>Levantar uma pessoa adulta ou uma arca grande.</td><td>Arrombar uma porta de madeira.</td><td>Dominar um adulto comum.</td></tr>
+              <tr><td class="num">20</td><td>Levantar o lado de uma carroça carregada, ou levar uma arca grande escada acima.</td><td>Deitar abaixo uma parede de pedra.</td><td>Dominar um lutador treinado.</td></tr>
+              <tr><td class="num">25</td><td>Levantar um cavalo, um boi ou um monstro grande.</td><td>Partir os dentes de um dragão.</td><td>Dominar uma fera grande.</td></tr>
+              <tr><td class="num">30</td><td>Segurar uma grade de castelo a cair.</td><td>Soltar-se das mãos de um deus.</td><td>Dominar uma fera lendária.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll gm-aba" data-trait="finesse">
+          <table class="compact gm-dif">
+            <thead><tr><th class="num">Dif.</th><th>Control</th><th>Hide</th><th>Tinker</th></tr></thead>
+            <tbody>
+              <tr><td class="num">5</td><td>Montar a cavalo em terreno fácil.</td><td>Passar despercebido bem tapado, numa noite sem lua.</td><td>Abrir uma fechadura perra com a chave certa.</td></tr>
+              <tr><td class="num">10</td><td>Conduzir um carro de bois.</td><td>Passar despercebido mal tapado, numa noite sem lua.</td><td>Abrir uma caixa-enigma simples.</td></tr>
+              <tr><td class="num">15</td><td>Montar a cavalo em terreno difícil.</td><td>Passar despercebido mal tapado, numa noite normal.</td><td>Desarmar uma armadilha comum.</td></tr>
+              <tr><td class="num">20</td><td>Conduzir uma carroça em terreno difícil.</td><td>Passar despercebido nas sombras, numa noite normal.</td><td>Desarmar uma armadilha complicada.</td></tr>
+              <tr><td class="num">25</td><td>Montar um cavalo bravo em terreno perigoso.</td><td>Passar despercebido quase sem abrigo, com muita luz.</td><td>Abrir uma porta fechada por uma série de fechaduras elaboradas.</td></tr>
+              <tr><td class="num">30</td><td>Montar uma fera enraivecida em terreno perigoso.</td><td>Passar despercebido sem abrigo nenhum, em pleno dia.</td><td>Desarmar uma armadilha mortal e muito sensível.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll gm-aba" data-trait="instinct">
+          <table class="compact gm-dif">
+            <thead><tr><th class="num">Dif.</th><th>Perceive</th><th>Sense</th><th>Navigate</th></tr></thead>
+            <tbody>
+              <tr><td class="num">5</td><td>Ouvir um barulho forte a vinte passos.</td><td>Dar por uma emboscada ou uma mentira óbvias.</td><td>Seguir um caminho batido, com boa luz e bom tempo.</td></tr>
+              <tr><td class="num">10</td><td>Ouvir uma voz a falar a cinquenta passos.</td><td>Dar por uma ameaça iminente ou pelas mentiras de uma pessoa comum.</td><td>Seguir um caminho comum, com boa luz e bom tempo.</td></tr>
+              <tr><td class="num">15</td><td>Ouvir alguém a andar no bosque a cinquenta passos.</td><td>Dar pela intenção hostil de um inimigo ou pelas mentiras de um mercador.</td><td>Seguir um trilho ténue em más condições.</td></tr>
+              <tr><td class="num">20</td><td>Ouvir alguém a esgueirar-se no bosque a cinquenta passos.</td><td>Dar pela hostilidade velada de um político, ou por um assassino ali perto.</td><td>Seguir um trilho ténue em condições duras.</td></tr>
+              <tr><td class="num">25</td><td>Ouvir um animal à espreita a cinquenta passos.</td><td>Descobrir o plano de um mestre espião, ou o que um político quer de verdade.</td><td>Achar o caminho sem trilho, em condições perigosas.</td></tr>
+              <tr><td class="num">30</td><td>Ouvir uma ave a mergulhar a cem passos.</td><td>Sentir um fio de dúvida na palavra de um deus.</td><td>Achar o caminho no labirinto de um deus trapaceiro.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll gm-aba" data-trait="presence">
+          <table class="compact gm-dif">
+            <thead><tr><th class="num">Dif.</th><th>Charm</th><th>Perform</th><th>Deceive</th></tr></thead>
+            <tbody>
+              <tr><td class="num">5</td><td>Ganhar a confiança de um vizinho amigo.</td><td>Ganhar uma refeição de uma assistência amiga.</td><td>Enganar um conhecido confiado.</td></tr>
+              <tr><td class="num">10</td><td>Ganhar a confiança de um estranho amigável.</td><td>Ganhar cama e mesa numa vila, ou impressionar uma assistência pequena.</td><td>Enganar um estranho comum.</td></tr>
+              <tr><td class="num">15</td><td>Ganhar a confiança de um estranho desconfiado, ou entrar à conversa na festa de um nobre.</td><td>Ganhar cama e mesa numa taberna reles, ou impressionar uma assistência grande.</td><td>Enganar um mercador comum.</td></tr>
+              <tr><td class="num">20</td><td>Ganhar a confiança de um inimigo com simpatia por ti, ou entrar à conversa na festa de um inimigo.</td><td>Ganhar dormida numa estalagem fina, ou impressionar um teatro cheio.</td><td>Enganar um cortesão treinado.</td></tr>
+              <tr><td class="num">25</td><td>Virar um inimigo contra o seu senhor, ou entrar à conversa numa corte das fadas.</td><td>Ganhar o sustento numa corte real, ou impressionar um coliseu cheio.</td><td>Enganar um mestre espião.</td></tr>
+              <tr><td class="num">30</td><td>Convencer um deus hostil a conceder-te uma graça.</td><td>Salvar-se da execução depois de ofender a rainha.</td><td>Enganar um deus.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll gm-aba" data-trait="knowledge">
+          <table class="compact gm-dif">
+            <thead><tr><th class="num">Dif.</th><th>Recall</th><th>Analyze</th><th>Comprehend</th></tr></thead>
+            <tbody>
+              <tr><td class="num">5</td><td>Lembrar factos pouco conhecidos da tua terra.</td><td>Perceber uma metáfora óbvia num texto simples.</td><td>Aprender coisas simples com um ótimo mestre.</td></tr>
+              <tr><td class="num">10</td><td>Lembrar factos pouco conhecidos de uma terra vizinha.</td><td>Perceber o que fica por dizer numa conversa, quando é óbvio.</td><td>Aprender coisas simples com um mestre comum.</td></tr>
+              <tr><td class="num">15</td><td>Lembrar factos pouco conhecidos de uma terra distante.</td><td>Decifrar uma mensagem com uma cifra comum.</td><td>Aprender coisas complicadas com um ótimo mestre.</td></tr>
+              <tr><td class="num">20</td><td>Lembrar factos especializados de uma terra distante.</td><td>Achar o ponto fraco de um plano de batalha complicado.</td><td>Aprender coisas complicadas em más condições.</td></tr>
+              <tr><td class="num">25</td><td>Lembrar factos especializados de um reino caído.</td><td>Prever a queda de um reino pelos crimes que ele esconde.</td><td>Aprender coisas complicadas depressa, em perigo.</td></tr>
+              <tr><td class="num">30</td><td>Lembrar informação escondida sobre um grupo antigo e obscuro.</td><td>Achar o ponto fraco no estilo de luta de um campeão divino.</td><td>Aprender coisas complicadas depressa, com informação incompleta.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Para mostrar como as circunstâncias ajudam ou atrapalham, dá vantagem ou desvantagem em vez de mexer na Difficulty.</p>
+      </details>
+
+      <details class="painel" id="p-traits">
+        <summary><h3>Traits</h3></summary>
+        <div class="table-scroll">
+          <table class="compact">
+            <tbody>
+              <tr><td>Agility</td><td>Sprint, Leap, Maneuver: correr, saltar, manobrar.</td></tr>
+              <tr><td>Strength</td><td>Lift, Smash, Grapple: levantar, partir, agarrar.</td></tr>
+              <tr><td>Finesse</td><td>Control, Hide, Tinker: controlar, esconder-se, mexer em mecanismos.</td></tr>
+              <tr><td>Instinct</td><td>Perceive, Sense, Navigate: perceber, pressentir, orientar-se.</td></tr>
+              <tr><td>Presence</td><td>Charm, Perform, Deceive: encantar, atuar, enganar.</td></tr>
+              <tr><td>Knowledge</td><td>Recall, Analyze, Comprehend: lembrar, analisar, compreender.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="painel" id="p-vantagem" open>
+        <summary><h3>Vantagem e desvantagem</h3></summary>
+        <ul class="plain">
+          <li><strong>PCs:</strong> vantagem soma um d6; desvantagem subtrai um d6. Nunca mais do que um destes dados: anulam-se um a um.</li>
+          <li><strong>Help an Ally:</strong> cada ajudante gasta 1 Hope e rola o seu d6; conta só o mais alto de todos (o do PC também, se tiver vantagem). Só em action rolls.</li>
+          <li><strong>Adversários:</strong> com vantagem, rolas um d20 a mais e ficas com o mais alto; com desvantagem, com o mais baixo.</li>
+          <li><strong>Cobertura:</strong> atacar através de cobertura parcial tem desvantagem.</li>
+        </ul>
+        <p class="callout"><strong>Regra da casa:</strong> 1 Fear dá desvantagem a uma rolagem de um PC, ou vantagem a uma rolagem de um adversário. Diz-se antes de rolar.</p>
+      </details>
+
+      <details class="painel" id="p-dados-gm" open>
+        <summary><h3>Os dados do GM</h3></summary>
+        <ul class="plain">
+          <li><strong>Ataque:</strong> d20 + ATK contra a <strong>Evasion</strong> do PC. Igual ou mais acerta: rola o dano da ficha.</li>
+          <li><strong>20 natural:</strong> acerta sempre e soma o máximo dos dados de dano. Ex.: 3d6+2 faz 18+3d6+2.</li>
+          <li><strong>Antes de rolar:</strong> podes dar vantagem, impor desvantagem, ou gastar 1 Fear para somar uma Experience da ficha.</li>
+          <li><strong>Vários alvos:</strong> uma só rolagem, comparada com a Evasion de cada um.</li>
+          <li><strong>Outras ações de adversários:</strong> não se rolam; acontecem. Se queres que possam falhar, os PCs fazem reaction rolls. Numa tarefa dramática que os PCs não podem afetar: d20 contra a Difficulty.</li>
+          <li><strong>Crítico numa reaction roll de um adversário:</strong> sucesso automático, sem mais nada.</li>
+        </ul>
+      </details>
+
+      <details class="painel" id="p-especiais">
+        <summary><h3>Rolagens especiais</h3></summary>
+        <ul class="plain">
+          <li><strong>Reaction roll:</strong> para evitar ou aguentar um ataque ou um perigo. Não dá Hope nem Fear, não dá GM move e ninguém pode usar Help an Ally. Num crítico, o PC ignora o que sofreria mesmo com sucesso, mas não ganha Hope nem limpa Stress.</li>
+          <li><strong>Group action:</strong> um PC lidera e rola; os outros fazem reaction rolls. +1 por cada sucesso, −1 por cada falha.</li>
+          <li><strong>Tag Team:</strong> 3 Hope, uma vez por sessão por jogador. Os dois rolam e escolhem um dos resultados para as duas ações. Com Hope, todos ganham 1 Hope; com Fear, ganhas 1 Fear por cada PC. Num ataque somam o dano (uma só fonte).</li>
+          <li><strong>Fate roll:</strong> quando queres deixar algo à sorte. Dizes o que está em jogo e como se lê o resultado; um jogador rola um dos Duality Dice. Ex.: “Rola o dado de Fear: com 4 ou menos, o fogo passa para a casa ao lado.”</li>
+          <li><strong>Spellcast roll:</strong> só quando uma feature a pede. Se pode fazer dano, é também um ataque.</li>
+        </ul>
+      </details>
+
+      <details class="painel" id="p-dano" open>
+        <summary><h3>Dano e HP</h3></summary>
+        <div class="table-scroll">
+          <table class="compact">
+            <thead><tr><th>Dano final</th><th>Gravidade</th><th class="num">Marca</th></tr></thead>
+            <tbody>
+              <tr><td>Abaixo do Major</td><td>Minor</td><td class="num">1 HP</td></tr>
+              <tr><td>Igual ou acima do Major</td><td>Major</td><td class="num">2 HP</td></tr>
+              <tr><td>Igual ou acima do Severe</td><td>Severe</td><td class="num">3 HP</td></tr>
+              <tr><td>0 ou menos</td><td>—</td><td class="num">nada</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="plain">
+          <li>Vale para PCs e adversários (os thresholds deles estão na ficha). Um <strong>Minion</strong> cai com qualquer dano.</li>
+          <li><strong>Armor Slot:</strong> o PC marca 1 para baixar a gravidade um degrau. O dano <strong>direct</strong> não se reduz com armadura.</li>
+          <li><strong>Resistência:</strong> metade do dano, antes da armadura (várias não se somam). <strong>Imunidade:</strong> ignora esse dano. Num dano phy e mag ao mesmo tempo, só conta se resistir aos dois.</li>
+          <li>Dano de várias fontes ao mesmo tempo soma-se antes de se comparar com os thresholds.</li>
+          <li><strong>Dano crítico:</strong> soma-se o máximo dos dados (1d8+2 crítico = 1d8+2+8).</li>
+          <li>Arredonda-se sempre para cima. Na dúvida, a favor dos PCs.</li>
+          <li><strong>Adversário derrotado</strong> (último HP): inconsciente, amarrado, em fuga, morto… o que fizer sentido à mesa.</li>
+        </ul>
+      </details>
+
+      <details class="painel" id="p-condicoes" open>
+        <summary><h3>Condições</h3></summary>
+        <ul class="plain">
+          <li><strong>Hidden:</strong> ninguém o vê nem sabe onde está; as rolagens contra ele têm desvantagem. Acaba se o virem, se aparecer ou se atacar.</li>
+          <li><strong>Restrained:</strong> não se pode mexer, mas pode agir de onde está.</li>
+          <li><strong>Vulnerable:</strong> todas as rolagens contra ele têm vantagem.</li>
+          <li><strong>Temporária:</strong> um PC tira-a com uma ação (normalmente uma rolagem com o trait certo); um adversário tira-a gastando o seu spotlight, sem rolar.</li>
+          <li><strong>Especiais:</strong> tiram-se como o efeito diz.</li>
+        </ul>
+        <p class="note">A mesma condição não se aplica duas vezes ao mesmo alvo.</p>
+      </details>
+
+      <details class="painel" id="p-alcances">
+        <summary><h3>Alcances e movimento</h3></summary>
+        <div class="table-scroll">
+          <table class="compact">
+            <thead><tr><th>Alcance</th><th>Na história</th><th>Na mesa (até)</th><th class="num">Grelha</th></tr></thead>
+            <tbody>
+              <tr><td>Melee</td><td>Ao alcance da mão</td><td>Encostado</td><td class="num">1</td></tr>
+              <tr><td>Very Close</td><td>Até 3 m</td><td>7,5 cm (o lado curto de uma carta)</td><td class="num">3</td></tr>
+              <tr><td>Close</td><td>Até 9 m</td><td>15 cm (um lápis)</td><td class="num">6</td></tr>
+              <tr><td>Far</td><td>Até 30 m</td><td>30 cm (o lado comprido de uma folha A4)</td><td class="num">12</td></tr>
+              <tr><td>Very Far</td><td>Até 90 m</td><td>Mais longe, dentro da cena</td><td class="num">13+</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="plain">
+          <li>Grelha: 1 quadrado = 1,5 m. No Roll20, com a régua dos alcances, cada diagonal conta 1 quadrado.</li>
+          <li>O alcance de uma arma ou feature é o máximo; usa-se também mais perto. Para lá de Very Far, está fora de alcance.</li>
+          <li><strong>Adversários:</strong> mexem-se até Close de graça com uma ação; até Very Far como ação à parte.</li>
+          <li><strong>Área de efeito:</strong> os alvos têm de estar em Very Close de um mesmo ponto.</li>
+          <li><strong>Linha de vista:</strong> para atacar à distância é preciso ver o alvo; cobertura parcial dá desvantagem.</li>
+        </ul>
+      </details>
+
+      <details class="painel" id="p-queda">
+        <summary><h3>Queda, colisão e água</h3></summary>
+        <div class="table-scroll">
+          <table class="compact">
+            <tbody>
+              <tr><td>Queda de Very Close</td><td class="num">1d10+3 phy</td></tr>
+              <tr><td>Queda de Close</td><td class="num">1d20+5 phy</td></tr>
+              <tr><td>Queda de Far ou Very Far</td><td class="num">1d100+15 phy, ou morte (decide o GM)</td></tr>
+              <tr><td>Colisão a grande velocidade</td><td class="num">1d20+5 phy direct</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Debaixo de água:</strong> os ataques têm desvantagem. Quem não respira debaixo de água tem um countdown standard (3) que avança em cada ação sua. Se falhar ou rolar com Fear, podes usar a tua GM move para o avançar mais 1 (mais 2 numa falha com Fear). Quando acaba, marca 1 Stress por cada ação.</p>
+      </details>
+
+      <details class="painel" id="p-stress">
+        <summary><h3>Stress</h3></summary>
+        <ul class="plain">
+          <li>Os PCs começam com 6. Podes fazer um PC marcar Stress como GM move, ou como custo de uma rolagem.</li>
+          <li>Ao marcar o último: <strong>Vulnerable</strong> até limpar pelo menos 1.</li>
+          <li>Se tem de marcar Stress e não pode, marca 1 HP. Não pode usar algo que peça Stress se já os tem todos marcados.</li>
+          <li>Cada adversário tem o seu Stress: uma feature que pede Stress gasta o desse adversário.</li>
+        </ul>
+      </details>
+
+      <details class="painel" id="p-descanso">
+        <summary><h3>Descanso e viagem</h3></summary>
+        <p>Em cada descanso, cada PC faz dois downtime moves (pode repetir). Depois de três short rests seguidos, o próximo tem de ser long. Um short rest interrompido não conta; um long rest interrompido conta como short.</p>
+        <div class="gm-duas">
+          <div>
+            <h4>Short rest (≈1 hora)</h4>
+            <ul class="plain">
+              <li>Tend to Wounds: 1d4+1 HP (a si ou a um aliado).</li>
+              <li>Clear Stress: 1d4+1 Stress.</li>
+              <li>Repair Armor: 1d4+1 Armor Slots.</li>
+              <li>Prepare: +1 Hope (+2 a cada um se for com outros).</li>
+            </ul>
+            <p class="note">O GM ganha 1d4 Fear.</p>
+          </div>
+          <div>
+            <h4>Long rest (várias horas)</h4>
+            <ul class="plain">
+              <li>Tend to All Wounds, Clear All Stress, Repair All Armor.</li>
+              <li>Prepare, como no short rest.</li>
+              <li>Work on a Project: avança um countdown de projeto (automático ou com rolagem, decides tu).</li>
+            </ul>
+            <p class="note">O GM ganha 1d4 + PCs de Fear e pode avançar um countdown long-term.</p>
+          </div>
+        </div>
+        <p class="callout"><strong>No Ducado, em viagem</strong> (regra opcional do SRD, p.204): fora de um lugar seguro só há short rests, e cada um é um dia inteiro parado no mesmo sítio. O long rest faz-se num lugar seguro: um santuário ou uma povoação. Dormir no caminho não conta como descanso.</p>
+      </details>
+
+      <details class="painel" id="p-morte" open>
+        <summary><h3>Morte</h3></summary>
+        <p>Quando um PC marca o último HP, escolhe um death move:</p>
+        <ul class="plain">
+          <li><strong>Blaze of Glory:</strong> uma última ação, que é crítico automático (com o teu acordo). Depois, morre.</li>
+          <li><strong>Risk It All:</strong> rola os Duality Dice. Hope mais alto: fica de pé e limpa HP e Stress, divididos à escolha, num total igual ao valor do dado de Hope. Fear mais alto: morre. Iguais: fica de pé e limpa todo o HP e todo o Stress.</li>
+          <li><strong>Avoid Death:</strong> cai inconsciente e a situação piora; acorda quando um aliado lhe limpa HP ou depois de um long rest. Rola o dado de Hope: com 1 (o nível), ganha uma cicatriz e risca um slot de Hope para sempre.</li>
+        </ul>
+        <p class="callout"><strong>Regra da casa:</strong> o Avoid Death só se escolhe quando foi outro PC a fazer-lhe marcar o último HP. Contra adversários, perigos e ambientes, só Blaze of Glory ou Risk It All.</p>
+        <h4>Conflito entre PCs</h4>
+        <p>Antes de rolar, fala com os dois jogadores; pode nem ser preciso. Num ataque, rola-se contra a Evasion do outro PC, como um adversário. Noutra ação, quem começa faz uma action roll e o outro uma reaction roll; para ter sucesso, o primeiro tem de igualar ou passar o total do segundo.</p>
+        <p class="note">Quem morre faz uma personagem nova, com o GM, antes da sessão seguinte.</p>
+      </details>
+
+      <details class="painel" id="p-adversarios">
+        <summary><h3>Adversários e NPCs</h3></summary>
+        <div class="table-scroll">
+          <table class="compact">
+            <tbody>
+              <tr><td>Bruiser</td><td>Duro, com ataques fortes.</td></tr>
+              <tr><td>Horde</td><td>Um grupo de criaturas iguais que age como uma só. “2/HP” = cada HP são 2 criaturas.</td></tr>
+              <tr><td>Leader</td><td>Comanda e chama outros adversários.</td></tr>
+              <tr><td>Minion</td><td>Cai com qualquer dano, mas é perigoso em número.</td></tr>
+              <tr><td>Ranged</td><td>Frágil de perto, faz muito dano à distância.</td></tr>
+              <tr><td>Skulk</td><td>Manobra e aproveita aberturas para emboscar.</td></tr>
+              <tr><td>Social</td><td>Um desafio de conversa, não de luta.</td></tr>
+              <tr><td>Solo</td><td>Um desafio para o grupo todo, com ou sem ajuda.</td></tr>
+              <tr><td>Standard</td><td>Representa o seu grupo na história.</td></tr>
+              <tr><td>Support</td><td>Reforça os aliados e atrapalha os inimigos.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="plain">
+          <li><strong>Features:</strong> Actions usam-se no spotlight do adversário; Reactions disparam quando acontece o gatilho, tenha ele o spotlight ou não; Passives estão sempre ativas.</li>
+          <li><strong>Referência de tier 1</strong> (para improvisar): ATK +1, dano 1d6+2 a 1d12+4, Difficulty 11, thresholds 7/12. Ambientes: dano 1d6+1 a 1d8+3, Difficulty 11.</li>
+          <li><strong>NPC improvisado:</strong> basta nome, descrição e motivo. Se os PCs vão rolar contra ele, dá-lhe uma Difficulty.</li>
+          <li><strong>NPC aliado numa luta:</strong> não precisa de ficha. Põe-no no spotlight e mostra o que muda; se um PC aproveitar a ajuda, dá-lhe vantagem.</li>
+        </ul>
+      </details>
+
+      <details class="painel" id="p-ouro">
+        <summary><h3>Ouro e preços</h3></summary>
+        <p class="note">10 handfuls = 1 bag; 10 bags = 1 chest. Ninguém leva mais de 1 chest.</p>
+        <div class="table-scroll">
+          <table class="compact">
+            <tbody>
+              <tr><td>Refeições do grupo, por noite</td><td class="num">1 handful</td></tr>
+              <tr><td>Quarto de estalagem comum, por noite</td><td class="num">1 handful</td></tr>
+              <tr><td>Quarto de luxo, por noite</td><td class="num">1 bag</td></tr>
+              <tr><td>Viagem de carroça</td><td class="num">2 handfuls</td></tr>
+              <tr><td>Montada (cavalo, mula…)</td><td class="num">3 bags</td></tr>
+              <tr><td>Ferramentas de ofício</td><td class="num">3 handfuls</td></tr>
+              <tr><td>Roupa boa</td><td class="num">3 handfuls</td></tr>
+              <tr><td>Roupa de luxo</td><td class="num">1 bag</td></tr>
+              <tr><td>Arma ou armadura de tier 1</td><td class="num">1–5 handfuls</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
+  <section id="dados" class="gm-sec">
+    <h2 class="section-head">Dados e nomes</h2>
+    <div class="gm-grid">
+      <form class="box gm-form" id="rolar-dualidade">
+        <h3>Duality Dice</h3>
+        <label class="gm-campo">Modificador <input type="number" id="dd-mod" value="0" min="-10" max="20" inputmode="numeric"></label>
+        <label class="gm-campo">Vantagem
+          <select id="dd-van"><option value="0">Nenhuma</option><option value="1">Vantagem (+d6)</option><option value="-1">Desvantagem (−d6)</option></select>
+        </label>
+        <label class="gm-campo">Difficulty <input type="number" id="dd-dif" min="1" max="40" placeholder="opcional" inputmode="numeric"></label>
+        <div class="gm-acoes"><button type="submit" class="gm-btn gm-forte">Rolar</button></div>
+        <p class="gm-saida" id="dd-saida" aria-live="polite"></p>
+      </form>
+      <form class="box gm-form" id="rolar-d20">
+        <h3>d20 do GM</h3>
+        <label class="gm-campo">ATK <input type="number" id="gm-atk" value="1" min="-10" max="20" inputmode="numeric"></label>
+        <label class="gm-campo">Vantagem
+          <select id="gm-van"><option value="0">Nenhuma</option><option value="1">Vantagem (d20 a mais, o maior)</option><option value="-1">Desvantagem (d20 a mais, o menor)</option></select>
+        </label>
+        <label class="gm-campo">Evasion do alvo <input type="number" id="gm-eva" min="1" max="30" placeholder="opcional" inputmode="numeric"></label>
+        <div class="gm-acoes"><button type="submit" class="gm-btn gm-forte">Rolar</button></div>
+        <p class="gm-saida" id="gm-saida" aria-live="polite"></p>
+      </form>
+      <form class="box gm-form" id="rolar-dados">
+        <h3>Outros dados</h3>
+        <label class="gm-campo gm-largo">Dados <input type="text" id="dados-expr" value="1d8+3" maxlength="20" autocomplete="off" spellcheck="false"></label>
+        <div class="gm-acoes">
+          <button type="submit" class="gm-btn gm-forte">Rolar</button>
+          <button type="button" class="gm-btn" data-dado="4">d4</button>
+          <button type="button" class="gm-btn" data-dado="6">d6</button>
+          <button type="button" class="gm-btn" data-dado="8">d8</button>
+          <button type="button" class="gm-btn" data-dado="10">d10</button>
+          <button type="button" class="gm-btn" data-dado="12">d12</button>
+          <button type="button" class="gm-btn" data-dado="20">d20</button>
+          <button type="button" class="gm-btn" data-dado="100">d100</button>
+        </div>
+        <p class="gm-saida" id="dados-saida" aria-live="polite"></p>
+      </form>
+      <div class="box">
+        <h3>Nomes do Ducado</h3>
+        <p class="note">Nome (d100), “filho de” (d12) e, se quiseres, alcunha (d20), como na folha de nomes.</p>
+        <div class="gm-acoes">
+          <button type="button" class="gm-btn gm-forte" data-nome="m">Homem</button>
+          <button type="button" class="gm-btn gm-forte" data-nome="f">Mulher</button>
+          <button type="button" class="gm-btn" data-nome="">Qualquer (d100)</button>
+        </div>
+        <label class="gm-check"><input type="checkbox" id="nome-alcunha" checked> Com alcunha</label>
+        <ol class="gm-nomes" id="nomes-lista" aria-live="polite"></ol>
+        <p class="note">† Já é uma personagem do livro do GM: rola outra vez, ou usa essa pessoa.</p>
+      </div>
+    </div>
+  </section>

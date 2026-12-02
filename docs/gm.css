@@ -1,0 +1,181 @@
+/* Ecrã do GM (gm.html): barra da Fear, quadros, countdowns, cartas dos adversários, dados e nomes.
+   Usa as cores e as letras do estilo.css. */
+
+/* A barra fixa tapa o topo do ecrã: os saltos para #fear, #countdowns… e o foco do teclado param abaixo dela */
+html { scroll-padding-top: 4.5rem; }
+
+/* Barra da Fear, sempre à vista enquanto se desce a página */
+.gm-barra {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .6rem;
+  margin-top: -1.4rem; padding: .4rem .8rem;
+  background: rgba(11, 7, 22, .95); border: 1px solid #5b3fa0; border-radius: 0 0 12px 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+}
+.gm-barra-rotulo { font-family: var(--caps); font-weight: 700; letter-spacing: .06em; color: var(--vermilion); }
+.gm-barra-valor { font-weight: 700; font-size: 1.7rem; line-height: 1; color: var(--vermilion); min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.gm-barra-cd { flex: 1 1 0; min-width: 0; color: var(--muted); font-size: .9rem; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Botões, campos e grelhas */
+.gm-btn {
+  font: inherit; font-size: .95rem; cursor: pointer; min-height: 2.5rem;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+  border-radius: 999px; padding: .3rem .9rem;
+}
+.gm-btn:hover { border-color: var(--indigo); }
+.gm-forte { background: var(--indigo); border-color: var(--indigo); color: var(--surface); font-weight: 700; }
+.gm-forte:hover { background: #d6c1ff; }
+.gm-redondo { width: 2.5rem; padding: 0; border-radius: 50%; font-weight: 700; }
+.gm-fear-cor { border-color: var(--vermilion); }
+.gm-hope-cor { border-color: var(--olive); }
+.gm-crit-cor { border-color: var(--ochre); }
+.gm-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.gm-resultados { border-top: 1px dashed var(--line); padding-top: .7rem; }
+.gm-grid { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: start; }
+.gm-grid > * { min-width: 0; }
+.gm-form { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); align-items: end; }
+.gm-form > h3, .gm-form > .gm-acoes, .gm-form > .gm-saida, .gm-largo { grid-column: 1 / -1; }
+.gm-campo { display: grid; gap: .2rem; font-size: .9rem; color: var(--muted); min-width: 0; }
+.gm-campo input, .gm-campo select {
+  font: inherit; font-size: 1rem; color: var(--fg); width: 100%; min-height: 2.5rem;
+  background: #150f26; border: 1px solid var(--line); border-radius: 8px; padding: .35rem .6rem;
+}
+.gm-campo input:focus, .gm-campo select:focus { border-color: var(--indigo); }
+.gm-campo input::placeholder { color: var(--muted); opacity: 1; }
+.gm-check { display: flex; align-items: center; gap: .55rem; cursor: pointer; }
+.gm-check input { width: 1.2rem; height: 1.2rem; accent-color: var(--indigo); flex: none; }
+.gm-mini { font-size: .85rem; color: var(--muted); }
+.gm-log { min-height: 1.3em; }
+.gm-mau { color: var(--vermilion); }
+.gm-bom { color: var(--olive); }
+.gm-hope-txt { color: var(--olive); }
+.gm-fear-txt { color: var(--vermilion); }
+.gm-crit-txt { color: var(--ochre); }
+.gm-aviso { color: var(--ochre); font-weight: 700; }
+.gm-saida { min-height: 1.6em; font-size: 1.05rem; }
+
+/* Fear */
+.gm-pips { display: grid; grid-template-columns: repeat(6, minmax(0, 2.6rem)); gap: .5rem; }
+.gm-pip {
+  width: 100%; aspect-ratio: 1; border-radius: 50%; cursor: pointer; padding: 0;
+  border: 2px solid var(--vermilion); background: transparent;
+}
+.gm-pip[aria-pressed="true"] { background: radial-gradient(circle at 35% 35%, #ffb3be, var(--vermilion) 60%, #a83246); box-shadow: 0 0 10px rgba(242, 122, 140, .45); }
+.gm-fear-num { font-weight: 700; font-size: 2.4rem; line-height: 1; color: var(--vermilion); }
+.gm-fear-num span { font-weight: 400; font-size: 1rem; color: var(--muted); }
+
+/* Countdowns */
+.gm-cds { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+.gm-cd {
+  display: grid; gap: .45rem; padding: .6rem .8rem; min-width: 0;
+  background: #150f26; border: 1px solid var(--line); border-left: 4px solid var(--indigo); border-radius: 10px;
+}
+.gm-cd-mau { border-left-color: var(--vermilion); }
+.gm-cd-bom { border-left-color: var(--olive); }
+.gm-cd.gm-disparou { border-color: var(--ochre); box-shadow: 0 0 0 1px var(--ochre) inset; }
+.gm-cd-topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .5rem; }
+.gm-cd-topo strong { overflow-wrap: anywhere; }
+.gm-cd-meio { display: flex; align-items: center; gap: .6rem; }
+.gm-cd-valor { font-weight: 700; font-size: 2rem; line-height: 1; color: var(--ochre); min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Battle Points */
+.gm-bp-total { font-size: 1.2rem; }
+.gm-bp-total strong { font-weight: 700; font-size: 1.7rem; color: var(--ochre); }
+.gm-auto { color: var(--muted); }
+.gm-auto::before { content: "· "; }
+.gm-auto.gm-ativo { color: var(--fg); font-weight: 700; }
+.gm-auto.gm-ativo::before { content: "✓ "; color: var(--olive); }
+.gm-mao summary { cursor: pointer; color: var(--indigo); }
+.gm-mao[open] summary { margin-bottom: .7rem; }
+
+/* Cartas dos adversários */
+.gm-advs { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.gm-adv { gap: .5rem; }
+/* derrotado: fundo apagado e borda tracejada, sem baixar o contraste do texto */
+.gm-derrotado { background: var(--bg); border-style: dashed; }
+.gm-chips { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.gm-chip-morto { color: var(--vermilion); background: rgba(242, 122, 140, .14); }
+.gm-chip-fear { color: var(--vermilion); background: rgba(242, 122, 140, .14); margin-left: .4rem; }
+.gm-stats { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-variant-numeric: tabular-nums; }
+.gm-stats b { font-family: var(--caps); font-size: .85rem; letter-spacing: .04em; color: var(--muted); }
+.gm-ataque { font-size: .95rem; }
+.gm-linha { display: flex; align-items: center; gap: .5rem; }
+.gm-rotulo { font-family: var(--caps); font-weight: 700; font-size: .85rem; letter-spacing: .04em; color: var(--muted); width: 3.4rem; flex: none; }
+.gm-marcas { display: flex; flex-wrap: wrap; gap: .3rem; flex: 1 1 auto; min-width: 0; }
+.gm-marca { width: 2.1rem; height: 2.1rem; padding: 0; border-radius: 6px; background: transparent; cursor: pointer; border: 2px solid var(--vermilion); }
+.gm-marcas-st .gm-marca { border-color: var(--indigo); border-radius: 50%; }
+.gm-marcas-hp .gm-marca[aria-pressed="true"] { background: var(--vermilion); }
+.gm-marcas-st .gm-marca[aria-pressed="true"] { background: var(--indigo); }
+.gm-dano { display: flex; align-items: end; gap: .5rem; flex-wrap: wrap; }
+.gm-dano .gm-campo { flex: 0 1 7rem; }
+.gm-ficha { border-top: 1px dashed var(--line); padding-top: .5rem; }
+.gm-ficha summary { cursor: pointer; color: var(--indigo); font-size: .95rem; }
+.gm-ficha p { font-size: .95rem; margin-top: .45rem; }
+.gm-desc { font-style: italic; color: var(--muted); }
+.gm-feat b { color: var(--olive); }
+
+/* Quadros das regras (abrem e fecham) */
+.gm-paineis { columns: 2 22rem; column-gap: .9rem; }
+.painel {
+  display: block; break-inside: avoid; margin: 0 0 .9rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 1.1rem;
+}
+.painel[open] { padding-bottom: 1rem; }
+.painel > summary {
+  list-style: none; cursor: pointer; padding: .75rem 0;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  font-family: var(--caps); font-weight: 700; font-size: 1.15rem; letter-spacing: .03em; color: var(--indigo);
+}
+.painel > summary::-webkit-details-marker { display: none; }
+.painel > summary h3 { font: inherit; color: inherit; letter-spacing: inherit; }
+.painel h4 { font-family: var(--caps); font-weight: 700; font-size: 1.05rem; letter-spacing: .03em; color: var(--indigo); margin: 0; }
+.painel > summary::after { content: "−"; color: var(--muted); font-family: var(--body); }
+.painel:not([open]) > summary::after { content: "+"; }
+.painel > * + * { margin-top: .75rem; }
+.painel .table-scroll { background: #150f26; }
+.gm-duas { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.gm-duas h4 { margin-bottom: .4rem; }
+.gm-colunas { columns: 2 12rem; column-gap: 1.6rem; display: block; }
+.gm-colunas li { break-inside: avoid; margin-bottom: .3rem; }
+.gm-abas { display: flex; flex-wrap: wrap; gap: .4rem; }
+table.gm-dif { min-width: 32rem; }
+table.gm-dif td:first-child { color: var(--ochre); }
+/* No telemóvel, cada Difficulty mostra os três verbos uns por baixo dos outros, sem deslizar para o lado */
+@media (max-width: 40rem) {
+  table.gm-dif { min-width: 0; }
+  table.gm-dif thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.gm-dif tr { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); border-bottom: 1px solid var(--line); padding-block: .3rem; }
+  table.gm-dif tr:last-child { border-bottom: 0; }
+  table.gm-dif td { border: 0; padding: .15rem .6rem; }
+  table.gm-dif td:first-child { grid-row: span 3; font-size: 1.15rem; font-weight: 700; }
+  table.gm-dif td:not(:first-child)::before { font-family: var(--caps); font-weight: 700; font-size: .85rem; letter-spacing: .03em; color: var(--muted); }
+  [data-trait="agility"] td:nth-child(2)::before { content: "Sprint · "; }
+  [data-trait="agility"] td:nth-child(3)::before { content: "Leap · "; }
+  [data-trait="agility"] td:nth-child(4)::before { content: "Maneuver · "; }
+  [data-trait="strength"] td:nth-child(2)::before { content: "Lift · "; }
+  [data-trait="strength"] td:nth-child(3)::before { content: "Smash · "; }
+  [data-trait="strength"] td:nth-child(4)::before { content: "Grapple · "; }
+  [data-trait="finesse"] td:nth-child(2)::before { content: "Control · "; }
+  [data-trait="finesse"] td:nth-child(3)::before { content: "Hide · "; }
+  [data-trait="finesse"] td:nth-child(4)::before { content: "Tinker · "; }
+  [data-trait="instinct"] td:nth-child(2)::before { content: "Perceive · "; }
+  [data-trait="instinct"] td:nth-child(3)::before { content: "Sense · "; }
+  [data-trait="instinct"] td:nth-child(4)::before { content: "Navigate · "; }
+  [data-trait="presence"] td:nth-child(2)::before { content: "Charm · "; }
+  [data-trait="presence"] td:nth-child(3)::before { content: "Perform · "; }
+  [data-trait="presence"] td:nth-child(4)::before { content: "Deceive · "; }
+  [data-trait="knowledge"] td:nth-child(2)::before { content: "Recall · "; }
+  [data-trait="knowledge"] td:nth-child(3)::before { content: "Analyze · "; }
+  [data-trait="knowledge"] td:nth-child(4)::before { content: "Comprehend · "; }
+}
+
+/* Nomes */
+.gm-nomes { margin: 0; padding-left: 1.4rem; display: grid; gap: .3rem; }
+.gm-nomes li::marker { color: var(--muted); }
+.gm-novo strong { color: var(--ochre); }
+.gm-livro { color: var(--vermilion); font-weight: 700; cursor: help; }
+
+@media print {
+  .gm-barra, .gm-form, .gm-acoes, .gm-dano, .gm-abas { display: none; }
+  .painel { break-inside: avoid; }
+}

@@ -21,7 +21,7 @@ O projeto completo tem duas partes:
 
 A separação é uma regra do projeto: nada do material do mestre entra aqui.
 
-## O site (7 páginas)
+## O site (8 páginas)
 
 | Página | O que tem |
 |---|---|
@@ -32,6 +32,7 @@ A separação é uma regra do projeto: nada do material do mestre entra aqui.
 | **Fichas** (`fichas.html`) | Fichas de personagem guardadas no browser: a mesma organização da ficha de cada classe, para preencher, marcar durante o jogo (HP, Stress, Hope, Armor Slots, gold) e imprimir em A4. Assistente de criação em 8 passos, com as ideias do Ducado. Folhas extra quando a personagem as usa: o companheiro do Ranger Beastbound, as Martial Stances do Brawler e as Beastforms do Druid. Mesa de cartas (ancestralidade, comunidade, subclasse e cartas de domínio, refeitas a partir do SRD) para virar de lado, pôr tokens e fazer descansos. Lista de personagens, exportar e importar |
 | **Lendas** (`lendas.html`) | As lendas do povo, arrumadas por onde se encontram: fontes e águas, serras, encruzilhadas, adros e castros, a casa à noite |
 | **À mesa** (`mesa.html`) | Princípios de jogador, perguntas para a sessão zero e ferramentas de segurança |
+| **GM** (`gm.html`) | O ecrã do mestre, para ter aberto durante a sessão: a Fear (com os ganhos dos descansos), countdowns que avançam com o resultado de cada rolagem, a luta (Battle Points e HP/Stress dos adversários, com as 86 fichas de tier 1 do SRD), as regras do lado do GM, dados e um gerador de nomes da época. Só regras: nada da história da campanha |
 
 ## Destaques técnicos
 
@@ -39,7 +40,7 @@ A separação é uma regra do projeto: nada do material do mestre entra aqui.
 - **Gerador em Python (só biblioteca padrão).** `fonte/site.py` junta o texto de cada página com o cabeçalho, o menu e o rodapé comuns. Também constrói a página do mapa: os pinos, os cartões de cada lugar e as distâncias, calculadas a partir de uma só lista de rotas.
 - **Mapa desenhado por código a partir de coordenadas reais.** Cada lugar é guardado em latitude e longitude. Um script com Pillow converte as coordenadas para píxeis sobre um mapa-base da região. A conversão usa uma transformação afim ajustada por mínimos quadrados a seis cidades de controlo, mais uma correção por distância inversa para os pontos de controlo baterem certo. O mesmo script desenha as estradas romanas e as serras, e exporta a posição de cada lugar em percentagem (`fonte/posicoes.json`) para os pinos do site ficarem sempre alinhados com a imagem.
 - **Mapa interativo em JavaScript simples.** Tocar num pino mostra o lugar por baixo do mapa e guarda-o no endereço (`#lugar-…`), para se poder partilhar a ligação. Quando os pinos estão tão perto que se tapam (Portucale e Cale, Braga e Dume, e muitos mais no telemóvel), o toque escolhe o lugar mais perto do dedo e o painel mostra os vizinhos em “Aqui perto”. Os filtros mostram só um tipo de lugar no mapa e na lista e levam à secção respetiva.
-- **Funciona sem rede (PWA).** Na primeira visita, um service worker (`sw.js`) guarda o site todo no telemóvel ou no computador: as 7 páginas, o mapa, o estilo e as letras. À mesa, sem rede, o site abre na mesma, e pode ser instalado como app (“Adicionar ao ecrã principal”). Com rede, tudo vem da versão mais recente do servidor; se a rede falhar, demorar mais de 3 segundos ou o servidor estiver em baixo, abre a cópia guardada. O `sw.js` é gerado pelo `site.py` com uma versão calculada a partir de todos os ficheiros de `docs/`: quando algum muda, os browsers vão buscar tudo de novo e apagam a cópia antiga.
+- **Funciona sem rede (PWA).** Na primeira visita, um service worker (`sw.js`) guarda o site todo no telemóvel ou no computador: as 8 páginas, o mapa, o estilo e as letras. À mesa, sem rede, o site abre na mesma, e pode ser instalado como app (“Adicionar ao ecrã principal”). Com rede, tudo vem da versão mais recente do servidor; se a rede falhar, demorar mais de 3 segundos ou o servidor estiver em baixo, abre a cópia guardada. O `sw.js` é gerado pelo `site.py` com uma versão calculada a partir de todos os ficheiros de `docs/`: quando algum muda, os browsers vão buscar tudo de novo e apagam a cópia antiga.
 - **Fichas de personagem no browser.** A página de fichas segue a organização da ficha oficial de cada classe, com desenho próprio: a licença da comunidade não deixa copiar o design da Darrington Press. Guarda as personagens no `localStorage` a cada mudança. Exporta e importa ficheiros JSON, para fazer cópias ou passar a ficha ao GM. Os ficheiros importados são validados campo a campo e nunca entram como HTML. Dois separadores abertos não apagam as alterações um do outro. A impressão usa uma folha de estilo própria (`fichas-print.css`): frente e verso em duas páginas A4, a preto e branco, com o texto das cartas no verso. A mesa de cartas simula o jogo à mesa: cada carta usada vira-se de lado, e o Short rest, o Long rest e o Fim de sessão endireitam as cartas e limpam os tokens conforme o que cada carta diz (“once per rest”, “once per long rest”, “at the end of each session”). Os dados vêm do SRD 2.0 por um script que lê o PDF coluna a coluna, e as tabelas pela posição das colunas. Os testes confirmam cada frase e cada linha das tabelas com uma segunda leitura, feita com outra ferramenta.
 - **Assistente de criação.** Oito passos, os do guia de personagem: classe, subclasse, ancestralidade e comunidade, traits, equipamento, cartas, Experiences e background. Cada escolha vai logo para a ficha, com as regras do SRD já aplicadas:
   - os traits distribuem-se como +2, +1, +1, +0, +0, −1;
@@ -49,16 +50,17 @@ A separação é uma regra do projeto: nada do material do mestre entra aqui.
   - os valores escritos à mão ficam: só se recalcula um campo que ainda tem o último valor calculado;
   - o dano leva a Proficiency 1, e o inventário leva a poção com o nome do Ducado.
   - As ideias de Experiences e as perguntas da comunidade vêm do guia do Ducado.
+- **Ecrã do GM.** Uma barra fixa no topo mostra a Fear e os countdowns mais perto de disparar enquanto se desce a página. Os countdowns seguem a tabela do SRD: um botão por resultado (falha ou sucesso, com Hope ou com Fear, crítico) avança todos ao mesmo tempo, os standard −1, os progress e os consequence conforme o resultado, e os long-term só nos descansos; os loops recomeçam (e sobem ou descem 1, se forem increasing ou decreasing). Na luta, o orçamento de Battle Points conta sozinho os ajustes de Solos e de lutas sem Bruisers, Hordes, Leaders nem Solos, e os Minions por grupos do tamanho do grupo de PCs. Cada adversário tem as marcas de HP e de Stress, um campo de dano que marca 1, 2 ou 3 HP pelos thresholds, a ficha do SRD, as criaturas que restam numa horda e o aviso de quando o ataque dela enfraquece. As fichas saem do PDF do SRD lidas coluna a coluna; alguns algarismos do PDF vêm numa letra à parte (caracteres de uso privado) e são traduzidos, conferidos na imagem das páginas. Os quadros das regras abrem e fecham e o ecrã lembra-se deles; no telemóvel, a tabela da Difficulty empilha os três verbos de cada trait.
 - **Tema escuro em violeta e ouro.** Cores definidas como variáveis CSS, tipografia de iluminura (Uncial Antiqua) com Alegreya Sans.
 - **Acessível e responsivo.** Funciona em telemóvel (sem scroll horizontal; as tabelas largas deslizam dentro de uma caixa). Botões com `aria-pressed`, foco visível, `prefers-reduced-motion` respeitado e uma folha de estilo para imprimir.
 - **Base histórica.** Os lugares que não vêm do texto original têm base documental do século X: *civitates* e castelos de fronteira (segundo o estudo de Mário Jorge Barroca), mosteiros, testemunhos moçárabes e salinas.
-- **Verificado por testes.** No projeto completo, uma bateria de 689 testes automáticos confirma que o site, os mapas e o material do mestre dizem o mesmo. Por exemplo, cada lugar do mapa tem pino, cartão e secção. Os testes confirmam também que as distâncias batem certo em todo o lado, que o site não tem spoilers e que a licença está cumprida. Esses testes ficam no repositório privado.
+- **Verificado por testes.** No projeto completo, uma bateria de 706 testes automáticos confirma que o site, os mapas e o material do mestre dizem o mesmo. Por exemplo, cada lugar do mapa tem pino, cartão e secção. Os testes confirmam também que as distâncias batem certo em todo o lado, que o site não tem spoilers e que a licença está cumprida. Esses testes ficam no repositório privado.
 
 ## Estrutura
 
 ```
 docs/                    o site publicado (Netlify)
-  index.html, mapa.html, regras.html, personagem.html, fichas.html, lendas.html, mesa.html
+  index.html, mapa.html, regras.html, personagem.html, fichas.html, lendas.html, mesa.html, gm.html
   estilo.css             tema e layout (editado diretamente)
   site.js                mapa clicável, filtros e registo do service worker (editado diretamente)
   manifest.json          nome, cores e ícones da app (editado diretamente)
@@ -67,13 +69,15 @@ docs/                    o site publicado (Netlify)
                          armas e armaduras de tier 1, Beastforms, stances), gerado por um script privado a partir do SRD
   img/dominios/*.png     ícones dos dez domínios (conteúdo livre do SRD), gerados pelo mesmo script
   fichas.css             a ficha no ecrã; fichas-print.css: a ficha impressa em A4 (editados diretamente)
+  gm.js, gm.css          ecrã do GM: Fear, countdowns, luta, dados e nomes, guardados no browser (editados diretamente)
+  gm-dados.js            fichas dos adversários de tier 1 do SRD e tabelas de nomes, gerado por um script privado
   sw.js                  service worker: guarda o site para funcionar sem rede (gerado pelo site.py)
   _headers               cabeçalhos de segurança que o Netlify envia (Content-Security-Policy e outros; editado diretamente)
   img/mapa-ducado.png    o mapa, gerado por código
   favicon.ico            ícone do separador, gerado pelo icones.py
   img/icone-*.png        ícones da app (192, 512 e 180 para o iPhone), gerados pelo icones.py
 fonte/
-  site.py                gera as 7 páginas de docs/ e o sw.js
+  site.py                gera as 8 páginas de docs/ e o sw.js
   icones.py              gera os ícones da app (precisa do Pillow)
   posicoes.json          posição de cada lugar no mapa, em percentagem
   paginas/               o texto de cada página
@@ -93,7 +97,7 @@ Depois abre `http://localhost:8765`.
 2. Gera as páginas: `python -I fonte/site.py`.
 3. Vê no computador (acima) e envia para o GitHub; o Netlify publica sozinho.
 
-`estilo.css`, `site.js`, `manifest.json` e os ficheiros `fichas*` (menos o `fichas.html` e o `fichas-dados.js`) editam-se diretamente em `docs/`; o corpo da página de fichas está em `fonte/paginas/fichas.body.html`. Depois de os mudar, corre-se também o `site.py`: é ele que muda a versão do `sw.js`, e sem isso quem tem o site guardado continua a ver a cópia antiga.
+`estilo.css`, `site.js`, `manifest.json` e os ficheiros `fichas*` e `gm*` (menos as páginas `.html` e os `*-dados.js`) editam-se diretamente em `docs/`; o corpo das páginas de fichas e do GM está em `fonte/paginas/fichas.body.html` e `fonte/paginas/gm.body.html`. Depois de os mudar, corre-se também o `site.py`: é ele que muda a versão do `sw.js`, e sem isso quem tem o site guardado continua a ver a cópia antiga.
 
 **Sem rede:** o service worker só funciona em `https` (o Netlify) ou em `localhost`; aberto como ficheiro, o site trabalha como antes, mas sem cópia guardada. Para testar, abre o site no computador (acima), recarrega uma vez e, nas ferramentas do browser, põe a rede em “Offline”.
 
