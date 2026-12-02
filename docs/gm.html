@@ -23,45 +23,133 @@
   </div>
 </header>
 <main class="wrap wide">
-  <header class="page-head">
+  <header class="page-head gm-cabeca">
     <p class="eyebrow">SRD 2.0 · para o GM ter aberto durante a sessão</p>
     <h1>Ecrã do GM</h1>
-    <p class="lead">A Fear, os countdowns e a luta ficam guardados neste browser, também sem rede. As regras são as do SRD 2.0 com as duas regras da casa do Ducado. Esta página não tem nada da história da campanha: os jogadores podem vê-la à vontade.</p>
-    <nav class="steps plain-links" aria-label="Nesta página">
-      <a href="#fear">Fear</a>
-      <a href="#countdowns">Countdowns</a>
-      <a href="#luta">Luta</a>
-      <a href="#regras-gm">Regras</a>
-      <a href="#dados">Dados e nomes</a>
-    </nav>
+    <p class="lead">A Fear, os countdowns e a luta ficam guardados neste browser, também sem rede. Só tem as regras do SRD 2.0 e as duas regras da casa do Ducado, nada da história da campanha: os jogadores podem vê-lo à vontade.</p>
   </header>
 
-  <div class="gm-barra" role="group" aria-label="Fear do GM, sempre à mão">
-    <span class="gm-barra-rotulo">Fear</span>
-    <button type="button" class="gm-btn" data-fear="-1" aria-label="Gastar 1 Fear">−1</button>
-    <output class="gm-barra-valor" data-fear-valor>0</output>
-    <button type="button" class="gm-btn" data-fear="1" aria-label="Ganhar 1 Fear">+1</button>
-    <span class="gm-barra-cd" data-barra-cd></span>
-  </div>
+  <div class="gm-hud" id="gm-hud">
+    <div class="gm-hud-in">
+      <nav class="gm-tabs" id="gm-tabs" role="tablist" aria-label="Partes do ecrã do GM">
+        <button type="button" class="gm-tab" role="tab" id="tab-sessao" aria-controls="sessao" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v2a5 5 0 0 0 2.5 4.3L12 12l2.5-2.7A5 5 0 0 0 17 5V3M7 21v-2a5 5 0 0 1 2.5-4.3L12 12l2.5 2.7A5 5 0 0 1 17 19v2"/></svg>
+          <span>Sessão</span>
+        </button>
+        <button type="button" class="gm-tab" role="tab" id="tab-luta" aria-controls="luta" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l11 11M13 17l4-4M15 15l4 4M20 4L9 15M7 13l4 4M9 15l-4 4"/></svg>
+          <span>Luta</span>
+        </button>
+        <button type="button" class="gm-tab" role="tab" id="tab-regras" aria-controls="regras-gm" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>
+          <span>Regras</span>
+        </button>
+        <button type="button" class="gm-tab" role="tab" id="tab-dados" aria-controls="dados" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/></svg>
+          <span>Dados</span>
+        </button>
+      </nav>
 
-  <section id="fear" class="gm-sec">
-    <h2 class="section-head">Fear</h2>
-    <div class="gm-grid">
-      <div class="box gm-fear">
-        <div class="gm-pips" id="fear-pips" role="group" aria-label="Fear: toca numa marca para ficar com esse valor"></div>
-        <p class="gm-fear-num"><output data-fear-valor>0</output> <span>de 12</span></p>
-        <div class="gm-acoes">
-          <button type="button" class="gm-btn" data-fear="-1">Gastar 1</button>
-          <button type="button" class="gm-btn" data-fear="1">+1 (rolaram com Fear)</button>
-          <button type="button" class="gm-btn" id="fear-short">Short rest: +1d4</button>
-          <button type="button" class="gm-btn" id="fear-long">Long rest: +1d4 + PCs</button>
-          <button type="button" class="gm-btn" id="fear-inicio">Início da campanha</button>
-        </div>
-        <label class="gm-campo">PCs na mesa <input type="number" id="pcs" min="1" max="8" value="4" inputmode="numeric"></label>
-        <p class="note gm-log" id="fear-log" aria-live="polite"></p>
+      <div class="gm-hud-fear" role="group" aria-label="Fear do GM">
+        <span class="gm-hud-rotulo">Fear</span>
+        <button type="button" class="gm-btn gm-redondo" data-fear="-1" aria-label="Gastar 1 Fear">−</button>
+        <output class="gm-hud-valor" data-fear-valor>0</output>
+        <button type="button" class="gm-btn gm-redondo" data-fear="1" aria-label="Ganhar 1 Fear">+</button>
+        <span class="gm-hud-pips" data-fear-mini aria-hidden="true"></span>
       </div>
-      <div class="box">
-        <h3>Gastar Fear</h3>
+
+      <div class="gm-rolagem" role="group" aria-label="Resultado de uma action roll">
+        <span class="gm-rolagem-rotulo">Action roll</span>
+        <button type="button" class="gm-res gm-res-fear" data-res="ff" aria-label="Falha com Fear: ganhas 1 Fear e os countdowns avançam"><b>Falha</b><span>com Fear</span></button>
+        <button type="button" class="gm-res gm-res-hope" data-res="fh" aria-label="Falha com Hope: os countdowns avançam"><b>Falha</b><span>com Hope</span></button>
+        <button type="button" class="gm-res gm-res-fear" data-res="sf" aria-label="Sucesso com Fear: ganhas 1 Fear e os countdowns avançam"><b>Sucesso</b><span>com Fear</span></button>
+        <button type="button" class="gm-res gm-res-hope" data-res="sh" aria-label="Sucesso com Hope: os countdowns avançam"><b>Sucesso</b><span>com Hope</span></button>
+        <button type="button" class="gm-res gm-res-crit" data-res="cr" aria-label="Crítico: os countdowns avançam"><b>Crítico</b></button>
+      </div>
+
+      <div class="gm-hud-cdarea">
+        <button type="button" class="gm-hud-cd" id="hud-cd" data-ir="countdowns" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v2a5 5 0 0 0 2.5 4.3L12 12l2.5-2.7A5 5 0 0 0 17 5V3M7 21v-2a5 5 0 0 1 2.5-4.3L12 12l2.5 2.7A5 5 0 0 1 17 19v2"/></svg>
+          <span class="gm-sr">Countdowns: </span><span data-barra-cd></span>
+        </button>
+        <button type="button" class="gm-btn gm-redondo gm-desfazer" id="desfazer" aria-label="Desfazer a última mudança" title="Desfazer" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <p class="gm-toast" id="gm-toast" role="status" aria-live="polite"></p>
+
+  <section id="sessao" class="gm-painel" role="tabpanel" aria-labelledby="tab-sessao">
+    <h2 class="gm-sr">Sessão: Fear e countdowns</h2>
+    <div class="gm-duas-col">
+      <div class="box gm-fear" id="fear">
+        <div class="gm-topo">
+          <h3>Fear</h3>
+          <p class="gm-fear-num"><output data-fear-valor>0</output> <span>de 12</span></p>
+        </div>
+        <div class="gm-pips" id="fear-pips" role="group" aria-label="Fear: toca numa marca para ficar com esse valor"></div>
+        <div class="gm-acoes-grelha">
+          <button type="button" class="gm-btn" data-fear="-1">Gastar 1</button>
+          <button type="button" class="gm-btn" data-fear="1">Ganhar 1</button>
+          <button type="button" class="gm-btn" id="fear-short">Short rest <small>+1d4</small></button>
+          <button type="button" class="gm-btn" id="fear-long">Long rest <small>+1d4 + PCs</small></button>
+        </div>
+        <div class="gm-topo">
+          <div class="gm-pcs" role="group" aria-label="PCs na mesa">
+            <span class="gm-pcs-rotulo">PCs na mesa</span>
+            <button type="button" class="gm-btn gm-redondo gm-pequeno" data-pcs-passo="-1" aria-label="Menos 1 PC">−</button>
+            <input type="number" data-pcs min="1" max="8" value="4" inputmode="numeric" aria-label="Número de PCs na mesa">
+            <button type="button" class="gm-btn gm-redondo gm-pequeno" data-pcs-passo="1" aria-label="Mais 1 PC">+</button>
+          </div>
+          <button type="button" class="gm-btn gm-btn-sm" id="fear-inicio">Início da campanha</button>
+        </div>
+        <p class="note gm-log" id="fear-log"></p>
+      </div>
+
+      <div class="box gm-cdbox" id="countdowns">
+        <div class="gm-topo">
+          <h3>Countdowns</h3>
+          <button type="button" class="gm-btn gm-btn-sm" data-res="descanso">Descanso: long-term −1</button>
+        </div>
+        <p class="note">Os botões de action roll, na barra de cima, avançam todos os countdowns ao mesmo tempo e, nas rolagens com Fear, somam 1 Fear.</p>
+        <ul class="gm-cds" id="cd-lista"></ul>
+        <p class="note gm-vazio" id="cd-vazio">Ainda não há countdowns.</p>
+        <p class="note gm-log" id="cd-log"></p>
+        <details class="gm-novo" id="cd-novo-caixa">
+          <summary>Novo countdown</summary>
+          <form id="cd-novo" class="gm-form">
+            <label class="gm-campo gm-largo">Nome <input type="text" id="cd-nome" maxlength="60" placeholder="Ex.: os reforços chegam" required></label>
+            <label class="gm-campo">Começa em <input type="number" id="cd-inicio" min="1" max="20" value="4" inputmode="numeric" required></label>
+            <label class="gm-campo">Tipo
+              <select id="cd-tipo">
+                <option value="standard">Standard</option>
+                <option value="consequence">Consequence</option>
+                <option value="progress">Progress</option>
+                <option value="long">Long-term</option>
+              </select>
+            </label>
+            <label class="gm-campo">Loop
+              <select id="cd-loop">
+                <option value="">Não</option>
+                <option value="igual">Sim</option>
+                <option value="mais">Increasing (+1)</option>
+                <option value="menos">Decreasing (−1)</option>
+              </select>
+            </label>
+            <div class="gm-acoes">
+              <button type="submit" class="gm-btn gm-forte">Criar</button>
+              <button type="button" class="gm-btn" id="cd-aleatorio">Início aleatório (d6)</button>
+            </div>
+          </form>
+        </details>
+      </div>
+    </div>
+
+    <div class="gm-paineis">
+      <details class="painel" id="p-ref-fear">
+        <summary><h3>Fear: ganhar e gastar</h3></summary>
+        <h4>Gastar Fear</h4>
         <ul class="plain">
           <li>Interromper os jogadores para lhes tirar o spotlight e fazer uma GM move.</li>
           <li>Fazer mais uma GM move.</li>
@@ -71,16 +159,14 @@
           <li>Acabar um efeito temporário de uma magia de um PC.</li>
         </ul>
         <p class="callout"><strong>Regra da casa:</strong> o GM pode gastar 1 Fear para dar <strong>desvantagem</strong> a uma rolagem de um PC, ou <strong>vantagem</strong> a uma rolagem de um adversário. Diz-se antes de rolar.</p>
-        <h3>Ganhar Fear</h3>
+        <h4>Ganhar Fear</h4>
         <ul class="plain">
           <li>+1 cada vez que um PC faz uma action roll com Fear (num Tag Team com Fear, +1 por cada PC envolvido). As reaction rolls não dão Fear.</li>
           <li>Short rest: +1d4. Long rest: +1d4 + o número de PCs, e podes avançar um countdown long-term à tua escolha.</li>
           <li>Quando uma feature ou um efeito o diz.</li>
         </ul>
         <p class="note">Começas a campanha com 1 Fear por PC. Nunca tens mais de 12. A Fear passa de uma sessão para a outra.</p>
-      </div>
-      <div class="box">
-        <h3>Quanto gastar numa cena</h3>
+        <h4>Quanto gastar numa cena</h4>
         <div class="table-scroll">
           <table class="compact">
             <thead><tr><th>Cena</th><th>Exemplos</th><th class="num">Fear</th></tr></thead>
@@ -94,60 +180,17 @@
           </table>
         </div>
         <p class="note">Com muita Fear: gasta <strong>depressa</strong> (antes de os jogadores reagirem), <strong>muitas vezes</strong> (sempre que o spotlight vem para ti) e <strong>em grande</strong> (várias jogadas seguidas). Guardar Fear é um dos erros a evitar: os jogadores geram sempre mais.</p>
-      </div>
-    </div>
-  </section>
+      </details>
 
-  <section id="countdowns" class="gm-sec">
-    <h2 class="section-head">Countdowns</h2>
-    <div class="gm-grid">
-      <div class="box">
-        <form id="cd-novo" class="gm-form">
-          <label class="gm-campo gm-largo">Nome <input type="text" id="cd-nome" maxlength="60" placeholder="Ex.: os reforços chegam" required></label>
-          <label class="gm-campo">Começa em <input type="number" id="cd-inicio" min="1" max="20" value="4" inputmode="numeric" required></label>
-          <label class="gm-campo">Tipo
-            <select id="cd-tipo">
-              <option value="standard">Standard</option>
-              <option value="consequence">Consequence</option>
-              <option value="progress">Progress</option>
-              <option value="long">Long-term</option>
-            </select>
-          </label>
-          <label class="gm-campo">Loop
-            <select id="cd-loop">
-              <option value="">Não</option>
-              <option value="igual">Sim</option>
-              <option value="mais">Increasing (+1)</option>
-              <option value="menos">Decreasing (−1)</option>
-            </select>
-          </label>
-          <div class="gm-acoes">
-            <button type="submit" class="gm-btn gm-forte">Criar</button>
-            <button type="button" class="gm-btn" id="cd-aleatorio">Início aleatório (d6)</button>
-          </div>
-        </form>
-        <div class="gm-acoes gm-resultados" role="group" aria-label="Avançar os countdowns depois de uma action roll">
-          <span class="gm-mini">Depois de uma action roll:</span>
-          <button type="button" class="gm-btn gm-fear-cor" data-res="ff">Falha com Fear</button>
-          <button type="button" class="gm-btn gm-fear-cor" data-res="fh">Falha com Hope</button>
-          <button type="button" class="gm-btn gm-hope-cor" data-res="sf">Sucesso com Fear</button>
-          <button type="button" class="gm-btn gm-hope-cor" data-res="sh">Sucesso com Hope</button>
-          <button type="button" class="gm-btn gm-crit-cor" data-res="cr">Crítico</button>
-          <button type="button" class="gm-btn" data-res="descanso">Descanso</button>
-        </div>
-        <p class="note gm-log" id="cd-log" aria-live="polite"></p>
-        <ul class="gm-cds" id="cd-lista"></ul>
-        <p class="note" id="cd-vazio">Ainda não há countdowns.</p>
-      </div>
-      <div class="box">
-        <h3>Como avançam</h3>
+      <details class="painel" id="p-ref-cd">
+        <summary><h3>Countdowns: como avançam</h3></summary>
         <p>Um countdown começa num número e desce 1 de cada vez que avança. Quando chega a 0, acontece o efeito.</p>
         <ul class="plain">
           <li><strong>Standard:</strong> desce 1 em cada action roll, seja qual for o resultado. Uma feature que diz “Countdown (4)” é um standard que começa em 4.</li>
           <li><strong>Dinâmicos:</strong> descem até 3, conforme o resultado (tabela). Consequence leva a uma coisa má; progress leva a uma coisa boa.</li>
           <li><strong>Loop:</strong> quando dispara, volta ao início. Increasing: o início sobe 1 em cada volta. Decreasing: desce 1.</li>
           <li><strong>Long-term:</strong> avança depois dos descansos, não nas rolagens.</li>
-          <li><strong>Ligados:</strong> um progress e um consequence que avançam com a mesma rolagem. Os botões acima avançam todos os countdowns ao mesmo tempo.</li>
+          <li><strong>Ligados:</strong> um progress e um consequence que avançam com a mesma rolagem. Os botões de action roll avançam todos os countdowns ao mesmo tempo.</li>
           <li><strong>Início aleatório:</strong> rola-se um dado para o valor inicial.</li>
         </ul>
         <div class="table-scroll">
@@ -163,47 +206,54 @@
           </table>
         </div>
         <p class="note">Um Tag Team conta como uma só action roll.</p>
-      </div>
+      </details>
     </div>
   </section>
 
-  <section id="luta" class="gm-sec">
-    <h2 class="section-head">Luta</h2>
-    <div class="gm-grid">
+  <section id="luta" class="gm-painel" role="tabpanel" aria-labelledby="tab-luta">
+    <h2 class="gm-sr">Luta</h2>
+    <div class="gm-duas-col">
       <div class="box gm-bp">
-        <h3>Battle Points</h3>
-        <p class="gm-bp-total"><strong id="bp-gasto">0</strong> gastos de <strong id="bp-orcamento">14</strong> <span id="bp-resto" class="gm-mini"></span></p>
-        <p class="note">Orçamento: (3 × PCs) + 2. Os PCs são os do quadro da Fear. Ajustes:</p>
-        <label class="gm-check"><input type="checkbox" id="bp-facil"> −1 para uma luta mais fácil ou mais curta</label>
-        <label class="gm-check"><input type="checkbox" id="bp-dificil"> +2 para uma luta mais difícil ou mais longa</label>
-        <label class="gm-check"><input type="checkbox" id="bp-dano"> −2 se somas +1d4 (ou +2) ao dano de todos os adversários</label>
-        <p class="gm-auto" id="bp-solos">−2 com 2 ou mais Solos <span class="gm-mini">(conta sozinho)</span></p>
-        <p class="gm-auto" id="bp-sem">+1 sem Bruisers, Hordes, Leaders nem Solos <span class="gm-mini">(conta sozinho)</span></p>
-        <div class="table-scroll">
-          <table class="compact">
-            <thead><tr><th>Adversário</th><th class="num">Custa</th></tr></thead>
-            <tbody>
-              <tr><td>Minions: cada grupo do tamanho do grupo de PCs</td><td class="num">1</td></tr>
-              <tr><td>Social, Support</td><td class="num">1</td></tr>
-              <tr><td>Horde, Ranged, Skulk, Standard</td><td class="num">2</td></tr>
-              <tr><td>Leader</td><td class="num">3</td></tr>
-              <tr><td>Bruiser</td><td class="num">4</td></tr>
-              <tr><td>Solo</td><td class="num">5</td></tr>
-            </tbody>
-          </table>
+        <div class="gm-topo">
+          <h3>Battle Points</h3>
+          <p class="gm-bp-total"><strong id="bp-gasto">0</strong> de <strong id="bp-orcamento">14</strong> <span id="bp-resto" class="gm-mini"></span></p>
         </div>
-        <p class="note">O +1 por usar um adversário de um tier mais baixo não se aplica: a campanha é toda de tier 1.</p>
+        <div class="gm-medidor" id="bp-medidor" aria-hidden="true"><span id="bp-barra"></span></div>
+        <p class="gm-mini" id="bp-resumo"></p>
+        <details class="gm-novo" id="bp-ajustes">
+          <summary>PCs e ajustes ao orçamento</summary>
+          <div class="gm-bp-ajustes">
+            <div class="gm-topo">
+              <div class="gm-pcs" role="group" aria-label="PCs na luta">
+                <span class="gm-pcs-rotulo">PCs</span>
+                <button type="button" class="gm-btn gm-redondo gm-pequeno" data-pcs-passo="-1" aria-label="Menos 1 PC">−</button>
+                <input type="number" data-pcs min="1" max="8" value="4" inputmode="numeric" aria-label="Número de PCs na luta">
+                <button type="button" class="gm-btn gm-redondo gm-pequeno" data-pcs-passo="1" aria-label="Mais 1 PC">+</button>
+              </div>
+              <p class="gm-mini">Orçamento: (3 × PCs) + 2</p>
+            </div>
+            <div class="gm-ajustes" role="group" aria-label="Ajustes ao orçamento">
+              <label class="gm-toggle"><input type="checkbox" id="bp-facil"><span>−1 luta mais fácil ou mais curta</span></label>
+              <label class="gm-toggle"><input type="checkbox" id="bp-dificil"><span>+2 luta mais difícil ou mais longa</span></label>
+              <label class="gm-toggle"><input type="checkbox" id="bp-dano"><span>−2 se somas +1d4 (ou +2) ao dano de todos os adversários</span></label>
+              <span class="gm-auto" id="bp-solos">−2 com 2 ou mais Solos <span class="gm-sr">(conta sozinho)</span></span>
+              <span class="gm-auto" id="bp-sem">+1 sem Bruisers, Hordes, Leaders nem Solos <span class="gm-sr">(conta sozinho)</span></span>
+            </div>
+            <p class="gm-mini">Os dois últimos ajustes contam sozinhos, com os adversários da luta.</p>
+          </div>
+        </details>
       </div>
-      <div class="box">
+
+      <div class="box gm-juntar">
         <h3>Juntar adversários</h3>
-        <form id="adv-srd" class="gm-form">
-          <label class="gm-campo gm-largo">Ficha do SRD (tier 1)
+        <form id="adv-srd" class="gm-juntar-form">
+          <label class="gm-campo gm-juntar-ficha">Ficha do SRD (tier 1)
             <select id="adv-escolha" required><option value="">Escolhe…</option></select>
           </label>
-          <label class="gm-campo">Quantos <input type="number" id="adv-qtd" min="1" max="20" value="1" inputmode="numeric"></label>
-          <div class="gm-acoes"><button type="submit" class="gm-btn gm-forte">Juntar à luta</button></div>
+          <label class="gm-campo gm-juntar-qtd">Quantos <input type="number" id="adv-qtd" min="1" max="20" value="1" inputmode="numeric"></label>
+          <button type="submit" class="gm-btn gm-forte">Juntar</button>
         </form>
-        <details class="gm-mao">
+        <details class="gm-novo gm-mao">
           <summary>Criar à mão (valores de referência de tier 1)</summary>
           <form id="adv-mao" class="gm-form">
             <label class="gm-campo gm-largo">Nome <input type="text" id="mao-nome" maxlength="60" required></label>
@@ -223,23 +273,53 @@
             <div class="gm-acoes"><button type="submit" class="gm-btn gm-forte">Juntar à luta</button></div>
           </form>
         </details>
-        <div class="gm-acoes">
-          <button type="button" class="gm-btn" id="luta-curar">Limpar HP e Stress de todos</button>
-          <button type="button" class="gm-btn" id="luta-limpar">Acabar a luta (tirar todos)</button>
-        </div>
-        <p class="note">Toca nas marcas de HP e de Stress para as marcar. Em “Dano”, escreve o dano final (depois de resistências) e o ecrã marca 1, 2 ou 3 HP pelos thresholds.</p>
       </div>
     </div>
+
     <div class="gm-advs" id="luta-lista"></div>
-    <p class="note" id="luta-vazia">Ainda não há adversários nesta luta.</p>
+    <p class="note gm-vazio" id="luta-vazia">Ainda não há adversários nesta luta. Junta-os acima, a partir das fichas do SRD ou à mão.</p>
+    <div class="gm-acoes" id="luta-acoes">
+      <button type="button" class="gm-btn" id="luta-curar">Limpar HP e Stress de todos</button>
+      <button type="button" class="gm-btn" id="luta-limpar">Acabar a luta (tirar todos)</button>
+    </div>
+    <p class="note">Toca nas marcas de HP e de Stress para as marcar. Em “Dano final”, escreve o dano depois de resistências e o ecrã marca 1, 2 ou 3 HP pelos thresholds.</p>
+
+    <div class="gm-paineis">
+      <details class="painel" id="p-ref-bp">
+        <summary><h3>Quanto custa cada adversário</h3></summary>
+        <div class="table-scroll">
+          <table class="compact">
+            <thead><tr><th>Adversário</th><th class="num">Custa</th></tr></thead>
+            <tbody>
+              <tr><td>Minions: cada grupo do tamanho do grupo de PCs</td><td class="num">1</td></tr>
+              <tr><td>Social, Support</td><td class="num">1</td></tr>
+              <tr><td>Horde, Ranged, Skulk, Standard</td><td class="num">2</td></tr>
+              <tr><td>Leader</td><td class="num">3</td></tr>
+              <tr><td>Bruiser</td><td class="num">4</td></tr>
+              <tr><td>Solo</td><td class="num">5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">O +1 por usar um adversário de um tier mais baixo não se aplica: a campanha é toda de tier 1.</p>
+      </details>
+    </div>
   </section>
 
-  <section id="regras-gm" class="gm-sec">
-    <h2 class="section-head">Regras para o GM</h2>
-    <p class="note">Toca no título de um quadro para o fechar ou abrir; o ecrã lembra-se. As regras para os jogadores estão também na página <a href="regras.html">Regras</a>.</p>
-    <div class="gm-paineis">
+  <section id="regras-gm" class="gm-painel" role="tabpanel" aria-labelledby="tab-regras">
+    <h2 class="gm-sr">Regras para o GM</h2>
+    <div class="gm-regras-barra">
+      <label class="gm-procura">
+        <span class="gm-sr">Procurar nas regras</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5"/></svg>
+        <input type="search" id="regras-procura" placeholder="Procurar nas regras (ex.: Stress, queda, Hidden)" autocomplete="off" spellcheck="false">
+      </label>
+      <button type="button" class="gm-btn gm-btn-sm" id="regras-abrir">Abrir todos</button>
+      <button type="button" class="gm-btn gm-btn-sm" id="regras-fechar">Fechar todos</button>
+    </div>
+    <p class="note" id="regras-nada" hidden>Nada encontrado nestas regras. As regras para os jogadores estão na página <a href="regras.html">Regras</a>.</p>
+    <div class="gm-paineis" id="regras-paineis">
 
-      <details class="painel" id="p-rolagem" open>
+      <details class="painel" id="p-rolagem">
         <summary><h3>Rolagem de ação</h3></summary>
         <ol class="plain">
           <li><strong>É preciso rolar?</strong> Se falhar não tiver graça, ou se for fácil, simplesmente acontece. Podes oferecer: não rola, mas aceita um custo ou uma complicação interessante.</li>
@@ -263,7 +343,7 @@
         <p class="note">Jogadas suaves nas rolagens com Hope, duras nas rolagens com Fear. Num crítico, os dois dados são iguais; conta como “com Hope”.</p>
       </details>
 
-      <details class="painel" id="p-moves" open>
+      <details class="painel" id="p-moves">
         <summary><h3>GM moves</h3></summary>
         <p><strong>Quando:</strong> quando um PC rola com Fear, falha, faz algo com consequências que não se evitam, te dá uma oportunidade de ouro, ou olha para ti à espera do que acontece.</p>
         <p><strong>Suave:</strong> dá informação nova e deixa os PCs reagir. <strong>Dura:</strong> acontece sem que a possam interromper, mudar ou prever.</p>
@@ -288,7 +368,7 @@
         <p class="note">Sem ideias: um obstáculo ou inimigo novo; pergunta ao jogador o que acontece; faz o PC marcar Stress; diz “está tudo bem… por agora”. Usar o ataque normal de um adversário também é uma GM move.</p>
       </details>
 
-      <details class="painel" id="p-spotlight" open>
+      <details class="painel" id="p-spotlight">
         <summary><h3>Spotlight e turnos</h3></summary>
         <p>Não há iniciativa nem número fixo de ações. Quem tem o spotlight diz o que faz. O spotlight passa para quem uma mecânica o mande, para quem a história naturalmente se vira ou para quem não o tem há algum tempo. Numa falha ou numa rolagem com Fear, o GM toma-o.</p>
         <div class="gm-duas">
@@ -314,7 +394,7 @@
         <p class="note">Mais adversários no mesmo turno do GM: 1 Fear por cada um. Quando acabas, o spotlight volta aos PCs.</p>
       </details>
 
-      <details class="painel" id="p-difficulty" open>
+      <details class="painel" id="p-difficulty">
         <summary><h3>Difficulty</h3></summary>
         <p>Contra um adversário: a <strong>Difficulty</strong> dele (nos ataques) ou a Difficulty mais uma Experience relevante (nas outras rolagens). Tier 1: adversários perto de 11, ambientes 11. Para o resto, as referências do SRD:</p>
         <div class="gm-abas" role="group" aria-label="Escolher o trait">
@@ -422,7 +502,7 @@
         </div>
       </details>
 
-      <details class="painel" id="p-vantagem" open>
+      <details class="painel" id="p-vantagem">
         <summary><h3>Vantagem e desvantagem</h3></summary>
         <ul class="plain">
           <li><strong>PCs:</strong> vantagem soma um d6; desvantagem subtrai um d6. Nunca mais do que um destes dados: anulam-se um a um.</li>
@@ -433,7 +513,7 @@
         <p class="callout"><strong>Regra da casa:</strong> 1 Fear dá desvantagem a uma rolagem de um PC, ou vantagem a uma rolagem de um adversário. Diz-se antes de rolar.</p>
       </details>
 
-      <details class="painel" id="p-dados-gm" open>
+      <details class="painel" id="p-dados-gm">
         <summary><h3>Os dados do GM</h3></summary>
         <ul class="plain">
           <li><strong>Ataque:</strong> d20 + ATK contra a <strong>Evasion</strong> do PC. Igual ou mais acerta: rola o dano da ficha.</li>
@@ -456,7 +536,7 @@
         </ul>
       </details>
 
-      <details class="painel" id="p-dano" open>
+      <details class="painel" id="p-dano">
         <summary><h3>Dano e HP</h3></summary>
         <div class="table-scroll">
           <table class="compact">
@@ -480,7 +560,7 @@
         </ul>
       </details>
 
-      <details class="painel" id="p-condicoes" open>
+      <details class="painel" id="p-condicoes">
         <summary><h3>Condições</h3></summary>
         <ul class="plain">
           <li><strong>Hidden:</strong> ninguém o vê nem sabe onde está; as rolagens contra ele têm desvantagem. Acaba se o virem, se aparecer ou se atacar.</li>
@@ -567,7 +647,7 @@
         <p class="callout"><strong>No Ducado, em viagem</strong> (regra opcional do SRD, p.204): fora de um lugar seguro só há short rests, e cada um é um dia inteiro parado no mesmo sítio. O long rest faz-se num lugar seguro: um santuário ou uma povoação. Dormir no caminho não conta como descanso.</p>
       </details>
 
-      <details class="painel" id="p-morte" open>
+      <details class="painel" id="p-morte">
         <summary><h3>Morte</h3></summary>
         <p>Quando um PC marca o último HP, escolhe um death move:</p>
         <ul class="plain">
@@ -628,11 +708,12 @@
       </details>
 
     </div>
+    <p class="note">As regras para os jogadores estão também na página <a href="regras.html">Regras</a>.</p>
   </section>
 
-  <section id="dados" class="gm-sec">
-    <h2 class="section-head">Dados e nomes</h2>
-    <div class="gm-grid">
+  <section id="dados" class="gm-painel" role="tabpanel" aria-labelledby="tab-dados">
+    <h2 class="gm-sr">Dados e nomes</h2>
+    <div class="gm-duas-col">
       <form class="box gm-form" id="rolar-dualidade">
         <h3>Duality Dice</h3>
         <label class="gm-campo">Modificador <input type="number" id="dd-mod" value="0" min="-10" max="20" inputmode="numeric"></label>
@@ -641,7 +722,7 @@
         </label>
         <label class="gm-campo">Difficulty <input type="number" id="dd-dif" min="1" max="40" placeholder="opcional" inputmode="numeric"></label>
         <div class="gm-acoes"><button type="submit" class="gm-btn gm-forte">Rolar</button></div>
-        <p class="gm-saida" id="dd-saida" aria-live="polite"></p>
+        <div class="gm-saida" id="dd-saida" aria-live="polite"></div>
       </form>
       <form class="box gm-form" id="rolar-d20">
         <h3>d20 do GM</h3>
@@ -651,13 +732,13 @@
         </label>
         <label class="gm-campo">Evasion do alvo <input type="number" id="gm-eva" min="1" max="30" placeholder="opcional" inputmode="numeric"></label>
         <div class="gm-acoes"><button type="submit" class="gm-btn gm-forte">Rolar</button></div>
-        <p class="gm-saida" id="gm-saida" aria-live="polite"></p>
+        <div class="gm-saida" id="gm-saida" aria-live="polite"></div>
       </form>
       <form class="box gm-form" id="rolar-dados">
         <h3>Outros dados</h3>
         <label class="gm-campo gm-largo">Dados <input type="text" id="dados-expr" value="1d8+3" maxlength="20" autocomplete="off" spellcheck="false"></label>
-        <div class="gm-acoes">
-          <button type="submit" class="gm-btn gm-forte">Rolar</button>
+        <div class="gm-acoes"><button type="submit" class="gm-btn gm-forte">Rolar</button></div>
+        <div class="gm-dados-rapidos" role="group" aria-label="Rolar um dado">
           <button type="button" class="gm-btn" data-dado="4">d4</button>
           <button type="button" class="gm-btn" data-dado="6">d6</button>
           <button type="button" class="gm-btn" data-dado="8">d8</button>
@@ -666,7 +747,7 @@
           <button type="button" class="gm-btn" data-dado="20">d20</button>
           <button type="button" class="gm-btn" data-dado="100">d100</button>
         </div>
-        <p class="gm-saida" id="dados-saida" aria-live="polite"></p>
+        <div class="gm-saida" id="dados-saida" aria-live="polite"></div>
       </form>
       <div class="box">
         <h3>Nomes do Ducado</h3>

@@ -2,7 +2,7 @@
 // GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro de docs/;
 // então o browser vai buscar tudo de novo e apaga a cópia antiga.
 "use strict";
-const VERSAO = "ducado-f0841aa53e73";
+const VERSAO = "ducado-e8a9d0518780";
 const FONTES = "ducado-fontes";       // as letras do Google Fonts ficam à parte: não mudam com o site
 const FONTES_URL = "https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap";
 const FICHEIROS = [

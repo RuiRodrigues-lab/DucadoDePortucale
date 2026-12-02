@@ -176,7 +176,7 @@ for cat in ["cidade", "vila", "aldeia", "outro"]:
 dist_rows = chr(10).join(f'          <tr><td>{a}</td><td class="num">{k}</td><td>{d}</td><td>{c}</td></tr>' for a, k, d, c in DIST)
 
 mapa_body = f'''  <header class="page-head">
-    <p class="eyebrow">O condado em 950 · do Lima ao Mondego</p>
+    <p class="eyebrow">O Ducado em 950 · do Lima ao Mondego</p>
     <h1>O mapa do Ducado</h1>
     <p class="lead">Toca num lugar do mapa para ler o que se sabe dele. As localizações são aproximadas.</p>
     <nav class="steps plain-links" aria-label="Nesta página">

@@ -1,5 +1,7 @@
-// Ecrã do GM: Fear, countdowns, luta (Battle Points, HP e Stress dos adversários), abas da Difficulty,
-// quadros que abrem e fecham, dados e nomes. Tudo fica neste aparelho (localStorage) e funciona sem rede.
+// Ecrã do GM: separadores (Sessão, Luta, Regras, Dados), barra de cima (Fear, resultado das action rolls,
+// countdowns mais perto, desfazer), Fear, countdowns, luta (Battle Points, HP e Stress dos adversários),
+// regras (procurar, abrir e fechar, abas da Difficulty), dados e nomes.
+// Tudo fica neste aparelho (localStorage) e funciona sem rede.
 // Os dados (fichas do SRD de tier 1 e tabelas de nomes) vêm do gm-dados.js. Nada entra como HTML.
 (function () {
   "use strict";
@@ -9,6 +11,7 @@
   D.adversarios.forEach(function (a) { ADV[a.nome] = a; });
   if (!document.getElementById("fear-pips")) return;
 
+  var SEPARADORES = ["sessao", "luta", "regras-gm", "dados"];
   var TIPOS = ["Minion", "Horde", "Social", "Support", "Ranged", "Skulk", "Standard", "Leader", "Bruiser", "Solo"];
   var CUSTO = { Social: 1, Support: 1, Horde: 2, Ranged: 2, Skulk: 2, Standard: 2, Leader: 3, Bruiser: 4, Solo: 5 };
   var AVANCO = { ff: { progress: 0, consequence: 3 }, fh: { progress: 0, consequence: 2 }, sf: { progress: 1, consequence: 1 },
@@ -24,6 +27,13 @@
     if (cls) e.className = cls;
     if (texto != null) e.textContent = texto;
     return e;
+  }
+  function botao(cls, texto, dados, rotulo) {
+    var b = el("button", cls, texto);
+    b.type = "button";
+    Object.keys(dados || {}).forEach(function (k) { b.dataset[k] = dados[k]; });
+    if (rotulo) b.setAttribute("aria-label", rotulo);
+    return b;
   }
   function esvazia(e) { while (e.firstChild) e.removeChild(e.firstChild); }
   function lim(v, a, b, omissao) {
@@ -41,7 +51,7 @@
 
   // ---------------------------------------------------------------- estado guardado
   function base() {
-    return { versao: 1, pcs: 4, fear: 0, fearLog: "", cds: [], cdLog: "", prox: 1, aba: "agility", paineis: {},
+    return { versao: 1, pcs: 4, fear: 0, fearLog: "", cds: [], cdLog: "", prox: 1, aba: "agility", sep: "sessao", paineis: {},
              luta: { facil: false, dificil: false, dano: false, advs: [] }, nomes: [] };
   }
   function carrega() {
@@ -54,6 +64,7 @@
     b.cdLog = txt(e.cdLog, 600);
     b.prox = lim(e.prox, 1, 1e9, 1);
     b.aba = /^(agility|strength|finesse|instinct|presence|knowledge)$/.test(e.aba) ? e.aba : "agility";
+    b.sep = SEPARADORES.indexOf(e.sep) >= 0 ? e.sep : "sessao";
     if (e.paineis && typeof e.paineis === "object")
       Object.keys(e.paineis).forEach(function (k) { if (/^p-[a-z-]+$/.test(k)) b.paineis[k] = !!e.paineis[k]; });
     (Array.isArray(e.cds) ? e.cds : []).forEach(function (c) {
@@ -85,6 +96,39 @@
     catch (x) { if (!aviso) { aviso = true; window.alert("Não foi possível guardar neste browser (espaço cheio ou modo privado). O ecrã funciona, mas esquece tudo ao fechar."); } }
   }
 
+  // ---------------------------------------------------------------- desfazer e avisos
+  // Antes de cada mudança na Fear, nos countdowns ou na luta guarda-se uma cópia do estado (só nesta visita).
+  var pilha = [];
+  function marca(oQue) {
+    pilha.push({ e: JSON.stringify(E), o: oQue });
+    if (pilha.length > 40) pilha.shift();
+    desenhaDesfazer();
+  }
+  function desenhaDesfazer() {
+    var b = $("desfazer"), u = pilha[pilha.length - 1];
+    b.disabled = !u;
+    b.title = u ? "Desfazer: " + u.o : "Desfazer";
+    b.setAttribute("aria-label", u ? "Desfazer: " + u.o : "Desfazer a última mudança");
+  }
+  var toast = $("gm-toast"), toastT = 0;
+  function avisa(msg) {
+    toast.textContent = msg;
+    toast.classList.add("gm-visivel");
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { toast.classList.remove("gm-visivel"); }, 4500);
+  }
+  toast.addEventListener("click", function () { toast.classList.remove("gm-visivel"); });
+  $("desfazer").addEventListener("click", function () {
+    var u = pilha.pop();
+    if (!u) return;
+    // as preferências do ecrã (quadros, abas, separador) e os nomes não voltam atrás
+    var fica = { paineis: E.paineis, aba: E.aba, sep: E.sep, nomes: E.nomes };
+    E = JSON.parse(u.e);
+    Object.keys(fica).forEach(function (k) { E[k] = fica[k]; });
+    guarda(); desenhaFear(); desenhaCds(); desenhaLuta(); desenhaDesfazer();
+    avisa("Desfeito: " + u.o + ".");
+  });
+
   // Mantém o foco do teclado no mesmo botão depois de redesenhar uma lista.
   function chaveFoco() {
     var a = document.activeElement;
@@ -100,52 +144,140 @@
     if (x && x !== document.activeElement) x.focus();
   }
 
+  // ---------------------------------------------------------------- separadores
+  var tabs = $$('#gm-tabs [role="tab"]'), posicao = {};
+  function painelDe(no) {
+    while (no && no !== document.body) {
+      if (no.getAttribute && no.getAttribute("role") === "tabpanel") return no;
+      no = no.parentNode;
+    }
+    return null;
+  }
+  // Leva o ecrã para y sem a animação do scroll-behavior (mudar de separador deve ser imediato).
+  function rolaPara(y) {
+    var h = document.documentElement;
+    h.style.scrollBehavior = "auto";
+    window.scrollTo(0, Math.max(0, y));
+    h.style.scrollBehavior = "";
+  }
+  // A posição do ecrã em que o separador aberto começa logo abaixo da barra de cima.
+  function inicioPaineis() { return $(E.sep).getBoundingClientRect().top + window.pageYOffset - hud.offsetHeight - 12; }
+  function mostraSep(id, foca) {
+    if (SEPARADORES.indexOf(id) < 0) id = "sessao";
+    var antes = E.sep;
+    if (antes !== id) { posicao[antes] = window.pageYOffset; E.sep = id; guarda(); }
+    tabs.forEach(function (t) {
+      var on = t.getAttribute("aria-controls") === id;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      if (on && foca) t.focus();
+    });
+    SEPARADORES.forEach(function (s) { $(s).hidden = s !== id; });
+    return antes !== id;
+  }
+  function trocaSep(id, foca) {
+    if (!mostraSep(id, foca)) return;
+    // volta ao sítio onde estava neste separador; da primeira vez, ao início dele
+    var topo = inicioPaineis();
+    if (posicao[id] != null) rolaPara(posicao[id]);
+    else if (window.pageYOffset > topo) rolaPara(topo);
+  }
+  $("gm-tabs").addEventListener("click", function (ev) {
+    var t = ev.target.closest('[role="tab"]');
+    if (t) trocaSep(t.getAttribute("aria-controls"));
+  });
+  $("gm-tabs").addEventListener("keydown", function (ev) {
+    var i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    var n = ev.key === "ArrowRight" ? i + 1 : ev.key === "ArrowLeft" ? i - 1 : ev.key === "Home" ? 0 : ev.key === "End" ? tabs.length - 1 : null;
+    if (n === null) return;
+    ev.preventDefault();
+    trocaSep(tabs[(n + tabs.length) % tabs.length].getAttribute("aria-controls"), true);
+  });
+  // Uma ligação para #luta, #p-morte, #countdowns… abre o separador certo e mostra o sítio.
+  function vaiPara(id) {
+    var alvo = id && document.getElementById(id), p = alvo && painelDe(alvo);
+    if (!p) return false;
+    mostraSep(p.id);
+    if (alvo.tagName === "DETAILS") alvo.open = true;
+    if (alvo === p) { if (window.pageYOffset > inicioPaineis()) rolaPara(inicioPaineis()); }
+    else alvo.scrollIntoView({ block: "start" });
+    return true;
+  }
+  window.addEventListener("hashchange", function () {
+    try { vaiPara(decodeURIComponent(location.hash.slice(1))); } catch (x) { /* endereço mal escrito */ }
+  });
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-ir]");
+    if (b) vaiPara(b.dataset.ir);
+  });
+  // A altura da barra de cima, para os saltos e o foco do teclado pararem abaixo dela.
+  var hud = $("gm-hud");
+  function medeHud() { document.documentElement.style.setProperty("--gm-hud", hud.offsetHeight + "px"); }
+  if (window.ResizeObserver) new ResizeObserver(medeHud).observe(hud);
+  window.addEventListener("resize", medeHud);
+
   // ---------------------------------------------------------------- Fear
-  var pips = $("fear-pips");
+  var pips = $("fear-pips"), mini = document.querySelector("[data-fear-mini]");
   for (var i = 1; i <= 12; i++) {
     var p = el("button", "gm-pip");
     p.type = "button"; p.dataset.pip = String(i); p.setAttribute("aria-label", "Fear " + i);
     pips.appendChild(p);
+    mini.appendChild(el("i"));
   }
   function mudaFear(novo, msg) {
     var antes = E.fear;
     E.fear = Math.max(0, Math.min(12, novo));
     if (msg) E.fearLog = msg + " Fear: " + antes + " → " + E.fear + (novo > 12 ? " (máximo 12)." : ".");
     guarda(); desenhaFear();
+    avisa(E.fearLog);
   }
   function desenhaFear() {
     $$("[data-fear-valor]").forEach(function (o) { o.textContent = String(E.fear); });
     $$(".gm-pip", pips).forEach(function (b, k) { b.setAttribute("aria-pressed", k < E.fear ? "true" : "false"); });
+    $$("i", mini).forEach(function (x, k) { x.className = k < E.fear ? "gm-on" : ""; });
     $("fear-log").textContent = E.fearLog;
-    $("pcs").value = String(E.pcs);
+    $$("[data-pcs]").forEach(function (x) { if (x !== document.activeElement) x.value = String(E.pcs); });
   }
   pips.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-pip]");
     if (!b) return;
     var n = Number(b.dataset.pip);
+    marca("Fear marcada à mão");
     mudaFear(E.fear === n ? n - 1 : n, "Marcado à mão.");
   });
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-fear]");
     if (!b) return;
     var d = Number(b.dataset.fear);
+    marca(d < 0 ? "gastar " + Math.abs(d) + " Fear" : "ganhar " + d + " Fear");
     mudaFear(E.fear + d, d < 0 ? "Gastaste " + Math.abs(d) + "." : "Ganhaste " + d + ".");
   });
   $("fear-short").addEventListener("click", function () {
     var d = rola(4);
+    marca("Fear do short rest");
     mudaFear(E.fear + d, "Short rest: 1d4 = " + d + ".");
   });
   $("fear-long").addEventListener("click", function () {
     var d = rola(4);
+    marca("Fear do long rest");
     mudaFear(E.fear + d + E.pcs, "Long rest: 1d4 = " + d + ", + " + E.pcs + " PCs = " + (d + E.pcs) + ". Podes avançar um countdown long-term.");
   });
   $("fear-inicio").addEventListener("click", function () {
     if (E.fear > 0 && !window.confirm("Começar a campanha com " + E.pcs + " Fear (1 por PC)? Agora tens " + E.fear + ".")) return;
+    marca("início da campanha");
     mudaFear(E.pcs, "Início da campanha: 1 por PC.");
   });
-  $("pcs").addEventListener("change", function () {
-    E.pcs = lim(this.value, 1, 8, 4);
+  function mudaPcs(n) {
+    E.pcs = lim(n, 1, 8, 4);
     guarda(); desenhaFear(); desenhaLuta();
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-pcs-passo]");
+    if (b) mudaPcs(E.pcs + Number(b.dataset.pcsPasso));
+  });
+  $$("[data-pcs]").forEach(function (x) {
+    x.addEventListener("change", function () { mudaPcs(x.value); x.value = String(E.pcs); });
   });
 
   // ---------------------------------------------------------------- countdowns
@@ -164,8 +296,16 @@
     c.disparou = true;
     return "«" + c.nome + "» DISPAROU!";
   }
+  // Um resultado de action roll: nas rolagens com Fear o GM ganha 1 Fear; os countdowns avançam pela tabela.
   function avancaTodos(res) {
-    var msgs = [];
+    marca(RESULTADO[res]);
+    var msgs = [], fear = "";
+    if (res === "ff" || res === "sf") {
+      var antes = E.fear;
+      E.fear = Math.min(12, E.fear + 1);
+      fear = "Fear " + antes + " → " + E.fear + (antes === 12 ? " (já está no máximo)" : "");
+      E.fearLog = RESULTADO[res] + ": +1. " + fear + ".";
+    }
     E.cds.forEach(function (c) {
       var n = 0;
       if (res === "descanso") n = c.tipo === "long" ? 1 : 0;
@@ -174,8 +314,10 @@
       var m = avanca(c, n);
       if (m) msgs.push(m);
     });
-    E.cdLog = RESULTADO[res] + ": " + (msgs.length ? msgs.join("; ") + "." : (E.cds.length ? "nenhum countdown avança." : "não há countdowns."));
-    guarda(); desenhaCds();
+    var semCd = E.cds.length ? "nenhum countdown avança" : "não há countdowns";
+    E.cdLog = RESULTADO[res] + ": " + (msgs.length ? msgs.join("; ") : semCd) + ".";
+    guarda(); desenhaFear(); desenhaCds();
+    avisa(RESULTADO[res] + ": " + (fear ? fear + "; " : "") + (msgs.length ? msgs.join("; ") : semCd) + ".");
   }
   function desenhaCds() {
     var foco = chaveFoco(), lista = $("cd-lista");
@@ -184,26 +326,35 @@
       var li = el("li", "gm-cd" + (c.disparou ? " gm-disparou" : "") + (c.tipo === "progress" ? " gm-cd-bom" : c.tipo === "consequence" ? " gm-cd-mau" : ""));
       var topo = el("div", "gm-cd-topo");
       topo.appendChild(el("strong", null, c.nome));
-      topo.appendChild(el("span", "chip", NOME_TIPO[c.tipo]));
-      if (c.loop) topo.appendChild(el("span", "chip", NOME_LOOP[c.loop] + (c.voltas ? " · " + c.voltas + "×" : "")));
+      var chips = el("span", "gm-chips");
+      chips.appendChild(el("span", "chip", NOME_TIPO[c.tipo]));
+      if (c.loop) chips.appendChild(el("span", "chip", NOME_LOOP[c.loop] + (c.voltas ? " · " + c.voltas + "×" : "")));
+      topo.appendChild(chips);
       li.appendChild(topo);
       var meio = el("div", "gm-cd-meio");
-      var menos = el("button", "gm-btn gm-redondo", "−1");
-      menos.type = "button"; menos.dataset.cd = String(c.id); menos.dataset.acao = "menos"; menos.setAttribute("aria-label", "Avançar «" + c.nome + "» 1");
-      var mais = el("button", "gm-btn gm-redondo", "+1");
-      mais.type = "button"; mais.dataset.cd = String(c.id); mais.dataset.acao = "mais"; mais.setAttribute("aria-label", "Recuar «" + c.nome + "» 1");
+      meio.appendChild(botao("gm-btn gm-redondo", "−1", { cd: String(c.id), acao: "menos" }, "Avançar «" + c.nome + "» 1"));
       var v = el("output", "gm-cd-valor", c.disparou ? "0" : String(c.valor));
-      v.setAttribute("aria-label", "«" + c.nome + "» está em " + c.valor);
-      meio.appendChild(menos); meio.appendChild(v); meio.appendChild(el("span", "gm-mini", "de " + c.inicio)); meio.appendChild(mais);
-      li.appendChild(meio);
-      if (c.disparou) li.appendChild(el("p", "gm-aviso", "Disparou: acontece o efeito."));
-      var pes = el("div", "gm-acoes");
-      var repor = el("button", "gm-btn", "Repor");
-      repor.type = "button"; repor.dataset.cd = String(c.id); repor.dataset.acao = "repor";
-      var tirar = el("button", "gm-btn", "Tirar");
-      tirar.type = "button"; tirar.dataset.cd = String(c.id); tirar.dataset.acao = "tirar";
+      v.setAttribute("aria-label", "«" + c.nome + "» está em " + (c.disparou ? 0 : c.valor));
+      meio.appendChild(v);
+      meio.appendChild(el("span", "gm-mini", "de " + c.inicio));
+      meio.appendChild(botao("gm-btn gm-redondo", "+1", { cd: String(c.id), acao: "mais" }, "Recuar «" + c.nome + "» 1"));
+      var pes = el("span", "gm-cd-pes");
+      var repor = botao("gm-btn gm-redondo gm-pequeno", "↺", { cd: String(c.id), acao: "repor" }, "Repor «" + c.nome + "» no início");
+      repor.title = "Repor no início";
+      var tirar = botao("gm-btn gm-redondo gm-pequeno gm-x", "×", { cd: String(c.id), acao: "tirar" }, "Tirar «" + c.nome + "»");
+      tirar.title = "Tirar";
       pes.appendChild(repor); pes.appendChild(tirar);
-      li.appendChild(pes);
+      meio.appendChild(pes);
+      li.appendChild(meio);
+      // trilho: um traço por passo que falta (até 20 passos)
+      var passos = Math.max(c.inicio, c.valor);
+      if (passos <= 20) {
+        var tr = el("div", "gm-cd-trilho");
+        tr.setAttribute("aria-hidden", "true");
+        for (var k = 0; k < passos; k++) tr.appendChild(el("i", !c.disparou && k < c.valor ? "gm-on" : null));
+        li.appendChild(tr);
+      }
+      if (c.disparou) li.appendChild(el("p", "gm-aviso", "Disparou: acontece o efeito."));
       lista.appendChild(li);
     });
     $("cd-vazio").hidden = E.cds.length > 0;
@@ -216,16 +367,19 @@
     var nome = $("cd-nome").value.trim();
     if (!nome) return;
     var ini = lim($("cd-inicio").value, 1, 99, 4);
+    marca("criar «" + nome.slice(0, 60) + "»");
     E.cds.push({ id: E.prox++, nome: nome.slice(0, 60), tipo: $("cd-tipo").value, inicio: ini, inicio0: ini, valor: ini,
                  loop: $("cd-loop").value, voltas: 0, disparou: false });
     E.cdLog = "Criado «" + nome.slice(0, 60) + "», começa em " + ini + ".";
     $("cd-nome").value = "";
     guarda(); desenhaCds();
+    avisa(E.cdLog);
+    $("cd-nome").focus();
   });
   $("cd-aleatorio").addEventListener("click", function () {
     var d = rola(6);
     $("cd-inicio").value = String(d);
-    $("cd-log").textContent = "Início aleatório: d6 = " + d + ".";
+    avisa("Início aleatório: d6 = " + d + ".");
   });
   document.addEventListener("click", function (ev) {
     var r = ev.target.closest("[data-res]");
@@ -235,32 +389,42 @@
     var c = E.cds.filter(function (x) { return String(x.id) === b.dataset.cd; })[0];
     if (!c) return;
     var a = b.dataset.acao;
-    if (a === "menos") E.cdLog = avanca(c, 1) || "«" + c.nome + "» já disparou: usa Repor.";
-    else if (a === "mais") {
+    if (a === "menos") {
+      if (c.disparou) { E.cdLog = "«" + c.nome + "» já disparou: usa Repor."; avisa(E.cdLog); desenhaCds(); return; }
+      marca("avançar «" + c.nome + "»");
+      E.cdLog = avanca(c, 1);
+    } else if (a === "mais") {
+      marca("recuar «" + c.nome + "»");
       if (c.disparou) { c.disparou = false; c.valor = 1; } else c.valor = Math.min(99, c.valor + 1);
       E.cdLog = "«" + c.nome + "» volta para " + c.valor + ".";
     } else if (a === "repor") {
+      marca("repor «" + c.nome + "»");
       c.inicio = c.inicio0; c.valor = c.inicio0; c.voltas = 0; c.disparou = false;
       E.cdLog = "«" + c.nome + "» reposto em " + c.valor + ".";
     } else if (a === "tirar") {
+      marca("tirar «" + c.nome + "»");
       var i = E.cds.indexOf(c);
       E.cds = E.cds.filter(function (x) { return x !== c; });
       E.cdLog = "Tirado «" + c.nome + "».";
       guarda(); desenhaCds();
+      avisa(E.cdLog);
       var prox = E.cds[Math.min(i, E.cds.length - 1)];
-      var alvo = prox ? document.querySelector('button[data-cd="' + prox.id + '"][data-acao="tirar"]') : $("cd-nome");
+      var alvo = prox ? document.querySelector('button[data-cd="' + prox.id + '"][data-acao="tirar"]') : $("cd-novo-caixa").querySelector("summary");
       if (alvo) alvo.focus();
       return;
-    }
+    } else return;
     guarda(); desenhaCds();
+    avisa(E.cdLog);
   });
 
-  // Barra de cima: a Fear e os countdowns mais perto de disparar.
+  // Barra de cima: os countdowns mais perto de disparar.
   function desenhaBarra() {
     var ativos = E.cds.filter(function (c) { return !c.disparou; }).sort(function (a, b) { return a.valor - b.valor; });
     var s = ativos.slice(0, 2).map(function (c) { return c.nome + " " + c.valor; }).join(" · ");
     var disp = E.cds.length - ativos.length;
-    $$("[data-barra-cd]").forEach(function (x) { x.textContent = s + (disp ? (s ? " · " : "") + disp + " disparado" + (disp > 1 ? "s" : "") : ""); });
+    var t = s + (disp ? (s ? " · " : "") + disp + " disparado" + (disp > 1 ? "s" : "") : "");
+    $$("[data-barra-cd]").forEach(function (x) { x.textContent = t; });
+    $("hud-cd").hidden = !t;
   }
 
   // ---------------------------------------------------------------- luta
@@ -322,28 +486,32 @@
       g.appendChild(b);
     }
     linha.appendChild(g);
-    linha.appendChild(el("span", "gm-mini", marcados + "/" + max));
+    linha.appendChild(el("span", "gm-conta", marcados + "/" + max));
     return linha;
+  }
+  function quadradinho(rotulo, valor) {
+    var q = el("span", "gm-tile");
+    q.appendChild(el("small", null, rotulo));
+    q.appendChild(el("b", null, valor));
+    return q;
   }
   function cartaAdv(a) {
     var s = ADV[a.ref], morto = a.hpM >= a.hp;
     var art = el("article", "card gm-adv" + (morto ? " gm-derrotado" : ""));
-    var topo = el("div", "card-top");
+    var topo = el("div", "gm-adv-topo");
     topo.appendChild(el("strong", null, a.nome));
-    var chips = el("span", "gm-chips");
-    chips.appendChild(el("span", "chip", a.tipo + (a.porHP ? " · " + a.porHP + "/HP" : "")));
-    if (morto) chips.appendChild(el("span", "chip gm-chip-morto", "Derrotado"));
-    var x = el("button", "gm-btn gm-redondo", "×");
-    x.type = "button"; x.dataset.adv = String(a.id); x.dataset.acao = "tirar"; x.setAttribute("aria-label", "Tirar " + a.nome + " da luta");
-    chips.appendChild(x);
-    topo.appendChild(chips);
+    topo.appendChild(el("span", "chip", a.tipo + (a.porHP ? " · " + a.porHP + "/HP" : "")));
+    if (morto) topo.appendChild(el("span", "chip gm-chip-morto", "Derrotado"));
+    topo.appendChild(botao("gm-btn gm-redondo gm-pequeno gm-x", "×", { adv: String(a.id), acao: "tirar" }, "Tirar " + a.nome + " da luta"));
     art.appendChild(topo);
-    var st = el("p", "gm-stats");
-    [["Difficulty", String(a.dif)], ["Thresholds", a.lim === "None" ? "—" : a.lim.replace(/None/g, "—")], ["ATK", a.atk]].forEach(function (par) {
-      var sp = el("span"); sp.appendChild(el("b", null, par[0] + " ")); sp.appendChild(document.createTextNode(par[1])); st.appendChild(sp);
-    });
+    var t = a.lim === "None" ? ["—", "—"] : a.lim.split("/").map(function (x) { return x === "None" ? "—" : x; });
+    var st = el("div", "gm-tiles");
+    st.appendChild(quadradinho("Difficulty", String(a.dif)));
+    st.appendChild(quadradinho("Major", t[0]));
+    st.appendChild(quadradinho("Severe", t[1]));
+    st.appendChild(quadradinho("ATK", a.atk || "—"));
     art.appendChild(st);
-    art.appendChild(el("p", "gm-ataque", s ? s.ataque + ": " + s.alcance + " · " + s.dano : a.ataque));
+    art.appendChild(el("p", "gm-ataque", s ? s.ataque + " · " + s.alcance + " · " + s.dano : a.ataque));
     art.appendChild(pipsLinha(a, "hp", a.hp, a.hpM, "HP"));
     if (a.stress) art.appendChild(pipsLinha(a, "st", a.stress, a.stM, "Stress"));
     if (a.tipo === "Horde" && a.porHP) {
@@ -353,12 +521,11 @@
     }
     var f = el("form", "gm-dano");
     f.dataset.adv = String(a.id);
-    var lab = el("label", "gm-campo", "Dano ");
     var inp = el("input"); inp.type = "number"; inp.min = "0"; inp.max = "200"; inp.inputMode = "numeric"; inp.name = "dano";
+    inp.placeholder = "Dano final";
     inp.setAttribute("aria-label", "Dano final em " + a.nome);
-    lab.appendChild(inp);
     var ok = el("button", "gm-btn", "Aplicar"); ok.type = "submit";
-    f.appendChild(lab); f.appendChild(ok);
+    f.appendChild(inp); f.appendChild(ok);
     art.appendChild(f);
     if (a.log) art.appendChild(el("p", "note gm-log", a.log));
     if (s) {
@@ -387,16 +554,27 @@
     var resto = r.orc - r.gasto;
     $("bp-resto").textContent = resto > 0 ? "(sobram " + resto + ")" : resto < 0 ? "(passaste " + -resto + ": luta mais difícil)" : "(certinho)";
     $("bp-resto").className = "gm-mini" + (resto < 0 ? " gm-mau" : "");
+    $("bp-barra").style.width = (r.orc > 0 ? Math.min(100, 100 * r.gasto / r.orc) : 100) + "%";
+    $("bp-medidor").classList.toggle("gm-passou", resto < 0);
     $("bp-solos").classList.toggle("gm-ativo", r.solos);
     $("bp-sem").classList.toggle("gm-ativo", r.sem);
+    // resumo à vista, com o quadro dos ajustes fechado
+    var aj = [E.pcs + " PCs"];
+    if (E.luta.facil) aj.push("−1 mais fácil");
+    if (E.luta.dificil) aj.push("+2 mais difícil");
+    if (E.luta.dano) aj.push("−2 dano extra");
+    if (r.solos) aj.push("−2 dois ou mais Solos");
+    if (r.sem) aj.push("+1 sem Bruisers, Hordes, Leaders nem Solos");
+    $("bp-resumo").textContent = aj.join(" · ");
     $("bp-facil").checked = E.luta.facil; $("bp-dificil").checked = E.luta.dificil; $("bp-dano").checked = E.luta.dano;
     esvazia(lista);
     E.luta.advs.forEach(function (a) { lista.appendChild(cartaAdv(a)); });
     $("luta-vazia").hidden = E.luta.advs.length > 0;
+    $("luta-acoes").hidden = E.luta.advs.length === 0;
     repoeFoco(foco);
   }
   ["facil", "dificil", "dano"].forEach(function (k) {
-    $("bp-" + k).addEventListener("change", function () { E.luta[k] = this.checked; guarda(); desenhaLuta(); });
+    $("bp-" + k).addEventListener("change", function () { marca("ajuste dos Battle Points"); E.luta[k] = this.checked; guarda(); desenhaLuta(); });
   });
   // O número de um adversário com o nome base: "Dire Wolf" é o 1, "Dire Wolf 3" é o 3; outro nome dá 0.
   function numero(nome, base) {
@@ -405,6 +583,7 @@
     return m && m[1] === base ? Number(m[2]) : 0;
   }
   function junta(dados, qtd) {
+    marca("juntar " + (qtd > 1 ? qtd + " × " : "") + dados.nomeBase);
     var iguais = E.luta.advs.filter(function (x) { return x.ref === dados.ref && numero(x.nome, dados.nomeBase) > 0; });
     var k = Math.max.apply(null, [0].concat(iguais.map(function (x) { return numero(x.nome, dados.nomeBase); })));   // continua depois do maior
     if (iguais.length === 1 && iguais[0].nome === dados.nomeBase) iguais[0].nome = dados.nomeBase + " 1";
@@ -416,6 +595,8 @@
       E.luta.advs.push(a);
     }
     guarda(); desenhaLuta();
+    var r = bp();
+    avisa("Juntaste " + (qtd > 1 ? qtd + " × " : "") + dados.nomeBase + ". Battle Points: " + r.gasto + " de " + r.orc + ".");
   }
   $("adv-srd").addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -439,13 +620,19 @@
     $("mao-nome").value = "";
   });
   $("luta-curar").addEventListener("click", function () {
+    marca("limpar HP e Stress");
     E.luta.advs.forEach(function (a) { a.hpM = 0; a.stM = 0; a.log = ""; });
     guarda(); desenhaLuta();
+    avisa("HP e Stress limpos em todos os adversários.");
   });
   $("luta-limpar").addEventListener("click", function () {
-    if (E.luta.advs.length && !window.confirm("Tirar os " + E.luta.advs.length + " adversários da luta?")) return;
+    if (!E.luta.advs.length) return;
+    marca("acabar a luta");
+    var n = E.luta.advs.length;
     E.luta.advs = []; abertas = {};
     guarda(); desenhaLuta();
+    avisa("Luta acabada: " + n + " adversário" + (n > 1 ? "s tirados" : " tirado") + ". Podes desfazer.");
+    sel.focus();
   });
   $("luta-lista").addEventListener("click", function (ev) {
     var b = ev.target.closest("button[data-adv]");
@@ -453,18 +640,22 @@
     var a = E.luta.advs.filter(function (x) { return String(x.id) === b.dataset.adv; })[0];
     if (!a) return;
     if (b.dataset.acao === "tirar") {
+      marca("tirar " + a.nome);
       var i = E.luta.advs.indexOf(a);
       E.luta.advs = E.luta.advs.filter(function (x) { return x !== a; });
       delete abertas[a.id];
       guarda(); desenhaLuta();
+      avisa("Tirado " + a.nome + ".");
       // o foco do teclado passa para o adversário seguinte (ou para a escolha de fichas, se a luta ficou vazia)
       var prox = E.luta.advs[Math.min(i, E.luta.advs.length - 1)];
       var alvo = prox ? document.querySelector('button[data-adv="' + prox.id + '"][data-acao="tirar"]') : sel;
       if (alvo) alvo.focus();
       return;
     } else if (b.dataset.hp) {
+      marca("HP de " + a.nome);
       var n = Number(b.dataset.hp); a.hpM = a.hpM >= n ? n - 1 : n;
     } else if (b.dataset.st) {
+      marca("Stress de " + a.nome);
       var m = Number(b.dataset.st); a.stM = a.stM >= m ? m - 1 : m;
     } else return;
     guarda(); desenhaLuta();
@@ -475,8 +666,10 @@
     ev.preventDefault();
     var a = E.luta.advs.filter(function (x) { return String(x.id) === f.dataset.adv; })[0];
     if (!a) return;
+    marca("dano em " + a.nome);
     a.log = aplicaDano(a, lim(f.elements.dano.value, 0, 200, 0));
     guarda(); desenhaLuta();
+    avisa(a.nome + ": " + a.log);
     var i2 = document.querySelector('form[data-adv="' + a.id + '"] input');
     if (i2) i2.focus();
   });
@@ -485,11 +678,64 @@
     if (d.dataset && d.dataset.ficha) abertas[d.dataset.ficha] = d.open;
   }, true);
 
-  // ---------------------------------------------------------------- quadros e abas
-  $$("details.painel").forEach(function (d) {
-    if (Object.prototype.hasOwnProperty.call(E.paineis, d.id)) d.open = E.paineis[d.id];
-    d.addEventListener("toggle", function () { E.paineis[d.id] = d.open; guarda(); });
+  // ---------------------------------------------------------------- quadros, procura nas regras e abas
+  var quadros = $$("details.painel"), padrao = {};
+  var regras = $$("#regras-paineis details.painel"), procura = $("regras-procura");
+  function abertoGuardado(d) { return Object.prototype.hasOwnProperty.call(E.paineis, d.id) ? E.paineis[d.id] : padrao[d.id]; }
+  quadros.forEach(function (d) {
+    padrao[d.id] = d.open;
+    d.open = abertoGuardado(d);
+    // durante uma procura os quadros abrem sozinhos: isso não fica guardado
+    d.addEventListener("toggle", function () { if (!procura.value.trim() || regras.indexOf(d) < 0) { E.paineis[d.id] = d.open; guarda(); } });
   });
+  // Procura sem ligar a acentos nem a maiúsculas: "agua" encontra "água". Cada letra dá uma letra,
+  // para as posições do texto normalizado servirem no texto original.
+  function letra(ch) {
+    var n = (ch.normalize ? ch.normalize("NFD").replace(/[̀-ͯ]/g, "") : ch).toLowerCase();
+    return n.length === 1 ? n : ch;
+  }
+  function normaliza(s) { var o = ""; for (var k = 0; k < s.length; k++) o += letra(s[k]); return o; }
+  function tiraMarcas() {
+    $$("mark.gm-achado").forEach(function (m) {
+      var pai = m.parentNode;
+      pai.replaceChild(document.createTextNode(m.textContent), m);
+      pai.normalize();
+    });
+  }
+  function marcaTexto(raiz, q) {
+    var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, null), nos = [], n;
+    while ((n = w.nextNode())) nos.push(n);
+    nos.forEach(function (no) {
+      var t = no.nodeValue, nt = normaliza(t), k = nt.indexOf(q);
+      if (k < 0) return;
+      var frag = document.createDocumentFragment(), ult = 0;
+      while (k >= 0) {
+        frag.appendChild(document.createTextNode(t.slice(ult, k)));
+        frag.appendChild(el("mark", "gm-achado", t.slice(k, k + q.length)));
+        ult = k + q.length; k = nt.indexOf(q, ult);
+      }
+      frag.appendChild(document.createTextNode(t.slice(ult)));
+      no.parentNode.replaceChild(frag, no);
+    });
+  }
+  function procurar() {
+    var q = normaliza(procura.value.trim()), achados = 0;
+    tiraMarcas();
+    regras.forEach(function (d) {
+      if (!q) { d.hidden = false; d.open = abertoGuardado(d); return; }
+      var ok = normaliza(d.textContent).indexOf(q) >= 0;
+      d.hidden = !ok;
+      if (!ok) return;
+      achados += 1; d.open = true;
+      if (q.length >= 2) marcaTexto(d, q);
+    });
+    $("regras-nada").hidden = !q || achados > 0;
+  }
+  procura.addEventListener("input", procurar);
+  procura.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && procura.value) { procura.value = ""; procurar(); } });
+  function abreTodos(abrir) { regras.forEach(function (d) { if (!d.hidden) d.open = abrir; }); }
+  $("regras-abrir").addEventListener("click", function () { abreTodos(true); });
+  $("regras-fechar").addEventListener("click", function () { abreTodos(false); });
   function mostraAba(t) {
     $$("[data-aba]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.aba === t ? "true" : "false"); });
     $$(".gm-aba").forEach(function (x) { x.hidden = x.dataset.trait !== t; });
@@ -504,33 +750,51 @@
   function saida(id, partes) {
     var o = $(id);
     esvazia(o);
-    partes.forEach(function (p) { o.appendChild(typeof p === "string" ? document.createTextNode(p) : p); });
+    partes.forEach(function (p) { if (p) o.appendChild(typeof p === "string" ? el("p", "gm-mini", p) : p); });
+  }
+  function dado(valor, cls, rotulo) {
+    var s = el("span", "gm-dado" + (cls ? " " + cls : ""));
+    s.appendChild(el("b", null, String(valor)));
+    s.appendChild(el("small", null, rotulo));
+    return s;
+  }
+  function linhaDados(dados, total) {
+    var l = el("div", "gm-dados-linha");
+    dados.forEach(function (d) { l.appendChild(d); });
+    l.appendChild(el("span", "gm-dados-total", "= " + total));
+    return l;
   }
   $("rolar-dualidade").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var h = rola(12), f = rola(12), mod = lim($("dd-mod").value, -10, 20, 0), van = Number($("dd-van").value), d6 = van ? rola(6) : 0;
     var total = h + f + mod + van * d6, dif = lim($("dd-dif").value, 1, 40, 0);
     var conta = "Hope " + h + " + Fear " + f + (van ? (van > 0 ? " + " : " − ") + d6 + " (" + (van > 0 ? "vantagem" : "desvantagem") + ")" : "") +
-                (mod ? " " + sinal(mod).replace(/^([+−])/, "$1 ") : "") + " = " + total + ". ";
+                (mod ? " " + sinal(mod).replace(/^([+−])/, "$1 ") : "") + " = " + total + ".";
+    var ds = [dado(h, "gm-dado-hope", "Hope"), dado(f, "gm-dado-fear", "Fear")];
+    if (van) ds.push(dado((van > 0 ? "+" : "−") + d6, null, van > 0 ? "vantagem" : "desvant."));
+    if (mod) ds.push(dado(sinal(mod), "gm-dado-mod", "mod."));
     var res;
     if (h === f) res = el("strong", "gm-crit-txt", "Crítico! Sucesso automático (conta com Hope).");
     else {
       var com = h > f ? "Hope" : "Fear";
       res = el("strong", h > f ? "gm-hope-txt" : "gm-fear-txt", dif ? (total >= dif ? "Sucesso" : "Falha") + " com " + com + "." : total + " com " + com + ".");
     }
-    saida("dd-saida", [conta, res]);
+    saida("dd-saida", [linhaDados(ds, total), res, conta]);
   });
   $("rolar-d20").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var a = rola(20), van = Number($("gm-van").value), b = van ? rola(20) : 0;
     var fica = van > 0 ? Math.max(a, b) : van < 0 ? Math.min(a, b) : a;
     var atk = lim($("gm-atk").value, -10, 20, 0), total = fica + atk, eva = lim($("gm-eva").value, 1, 30, 0);
-    var conta = "d20: " + a + (van ? " e " + b + " (fica o " + (van > 0 ? "maior" : "menor") + ")" : "") + " " + sinal(atk).replace(/^([+−])/, "$1 ") + " = " + total + ". ";
+    var conta = "d20: " + a + (van ? " e " + b + " (fica o " + (van > 0 ? "maior" : "menor") + ")" : "") + " " + sinal(atk).replace(/^([+−])/, "$1 ") + " = " + total + ".";
+    var ds = [dado(a, "gm-dado-d20" + (van && a !== fica ? " gm-dado-fora" : ""), "d20")];
+    if (van) ds.push(dado(b, "gm-dado-d20" + (b !== fica || a === b ? " gm-dado-fora" : ""), "d20"));
+    ds.push(dado(sinal(atk), "gm-dado-mod", "ATK"));
     var res;
     if (fica === 20) res = el("strong", "gm-crit-txt", "20 natural: acerta e é crítico (soma o máximo dos dados de dano).");
     else if (eva) res = el("strong", total >= eva ? "gm-fear-txt" : "gm-hope-txt", total >= eva ? "Acerta (Evasion " + eva + ")." : "Falha (Evasion " + eva + ").");
-    else res = el("strong", null, total + ".");
-    saida("gm-saida", [conta, res]);
+    else res = null;
+    saida("gm-saida", [linhaDados(ds, total), res, conta]);
   });
   function rolaExpr(expr) {
     var m = /^\s*(\d{0,2})\s*d\s*(\d{1,4})\s*(?:([+\-−])\s*(\d{1,4}))?\s*$/i.exec(expr);
@@ -539,13 +803,16 @@
     if (n < 1 || n > 50 || lados < 2 || lados > 1000) return null;
     var ds = [];
     for (var k = 0; k < n; k++) ds.push(rola(lados));
-    return { conta: n + "d" + lados + (mod ? sinal(mod) : "") + ": " + ds.join(" + ") + (mod ? " " + sinal(mod).replace(/^([+−])/, "$1 ") : "") + " = ",
+    return { nome: n + "d" + lados + (mod ? sinal(mod) : ""), lados: lados, ds: ds, mod: mod,
+             conta: n + "d" + lados + (mod ? sinal(mod) : "") + ": " + ds.join(" + ") + (mod ? " " + sinal(mod).replace(/^([+−])/, "$1 ") : "") + " = ",
              total: ds.reduce(function (x, y) { return x + y; }, 0) + mod };
   }
   function mostraExpr(expr) {
     var r = rolaExpr(expr);
     if (r === null) { saida("dados-saida", ["Escreve algo como 2d8+3, 1d20 ou d100."]); return; }
-    saida("dados-saida", [r.conta, el("strong", null, String(r.total))]);
+    var ds = r.ds.length <= 12 ? r.ds.map(function (v) { return dado(v, null, "d" + r.lados); }) : [];
+    if (r.mod && ds.length) ds.push(dado(sinal(r.mod), "gm-dado-mod", "mod."));
+    saida("dados-saida", [ds.length ? linhaDados(ds, r.total) : el("p", "gm-dados-total", String(r.total)), r.conta + r.total + "."]);
   }
   $("rolar-dados").addEventListener("submit", function (ev) { ev.preventDefault(); mostraExpr($("dados-expr").value); });
   document.addEventListener("click", function (ev) {
@@ -588,7 +855,7 @@
   function desenhaNomes() {
     var ol = $("nomes-lista");
     esvazia(ol);
-    E.nomes.forEach(function (n, k) { var li = linhaNome(n); if (k === 0) li.className = "gm-novo"; ol.appendChild(li); });
+    E.nomes.forEach(function (n, k) { var li = linhaNome(n); if (k === 0) li.className = "gm-novo-nome"; ol.appendChild(li); });
   }
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-nome]");
@@ -600,7 +867,7 @@
     // só se junta a linha nova (a lista é aria-live: um leitor de ecrã lê só o nome novo, não os dez)
     var ol = $("nomes-lista"), li = linhaNome(n);
     $$("li", ol).forEach(function (x) { x.className = ""; });
-    li.className = "gm-novo";
+    li.className = "gm-novo-nome";
     ol.insertBefore(li, ol.firstChild);
     while (ol.children.length > 10) ol.removeChild(ol.lastChild);
   });
@@ -609,7 +876,19 @@
   function desenhaTudo() { desenhaFear(); desenhaCds(); desenhaLuta(); desenhaNomes(); mostraAba(E.aba); }
   window.addEventListener("storage", function (ev) {
     if (ev.key !== CHAVE) return;
-    E = carrega(); desenhaTudo();
+    var sep = E.sep;
+    E = carrega(); E.sep = sep;       // o separador aberto é de cada janela
+    pilha = []; desenhaDesfazer();    // o estado mudou noutra janela: o que havia para desfazer já não serve
+    desenhaTudo();
   });
   desenhaTudo();
+  desenhaDesfazer();
+  if (!E.cds.length) $("cd-novo-caixa").open = true;
+  document.documentElement.classList.add("gm-js");
+  var h0 = "";
+  try { h0 = decodeURIComponent(location.hash.slice(1)); } catch (x) { h0 = ""; }
+  if (!vaiPara(h0)) mostraSep(E.sep);
+  // depois de usada, a âncora sai do endereço: ao recarregar, o ecrã abre no separador onde se estava
+  else if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+  medeHud();
 })();

@@ -2580,7 +2580,7 @@ window.DADOS = {
      },
      {
       "nome": "Lei dos godos",
-      "ajuda": "tribunais, contratos, direitos e penas (a lei usada no condado)"
+      "ajuda": "tribunais, contratos, direitos e penas (a lei usada no Ducado)"
      },
      {
       "nome": "Ervas e mezinhas",
@@ -2591,7 +2591,7 @@ window.DADOS = {
       "ajuda": "distinguir uma relíquia falsa, saber de santos e romarias"
      },
      {
-      "nome": "Costumes do condado",
+      "nome": "Costumes do Ducado",
       "ajuda": "quem manda onde, famílias nobres, etiqueta"
      },
      {
@@ -2706,7 +2706,7 @@ window.DADOS = {
   ],
   "sugestoes": {
    "Highborne": [
-    "Costumes do condado",
+    "Costumes do Ducado",
     "Escudeiro"
    ],
    "Loreborne": [
@@ -2719,7 +2719,7 @@ window.DADOS = {
    ],
    "Hearthborne": [
     "Amigo de toda a gente",
-    "Costumes do condado"
+    "Costumes do Ducado"
    ],
    "Ridgeborne": [
     "Pastor da serra",
