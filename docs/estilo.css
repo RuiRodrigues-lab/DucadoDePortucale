@@ -249,3 +249,42 @@ footer.site-footer .inner {
 .dist { font-size: .95rem; color: var(--muted); }
 .dist span { display: block; font-family: var(--caps); font-weight: 700; color: var(--ochre); font-size: .85rem; letter-spacing: .05em; }
 .two-col > .span-all { grid-column: 1 / -1; }
+
+/* Pré-geradas: a arte é uma iluminura em fundo branco; sobre o pergaminho, o branco fica da cor dele (multiply) */
+.pregen { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; scroll-margin-top: 1rem; }
+.pregen-arte { margin: 0; background: #efe3c4; border: 1px solid #5b3fa0; border-radius: 8px; padding: .6rem; }
+.pregen-arte img { display: block; width: 100%; mix-blend-mode: multiply; }
+.pregen-texto { display: grid; gap: .8rem; min-width: 0; }
+.pregen-topo { display: grid; gap: .35rem; }
+.pregen-topo h2 { font-family: var(--display); font-weight: 400; color: var(--ochre); font-size: 1.8rem; line-height: 1.15; }
+.pregen-alcunha { font-style: italic; color: var(--muted); }
+.pregen-numeros, .pregen-tracos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.pregen-tracos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 36rem; }
+.pregen-tracos li { min-width: 0; padding-inline: .2rem; }
+.pregen-numeros li, .pregen-tracos li {
+  display: grid; text-align: center; min-width: 4.4rem; padding: .2rem .55rem;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+}
+.pregen-numeros span, .pregen-tracos span { font-family: var(--caps); font-weight: 700; font-size: .78rem; letter-spacing: .05em; color: var(--muted); }
+.pregen-numeros b, .pregen-tracos b { font-family: var(--display); font-weight: 400; font-size: 1.25rem; color: var(--indigo); font-variant-numeric: tabular-nums; }
+.pregen-dados { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem 1rem; }
+.pregen-dados dt { font-family: var(--caps); font-weight: 700; color: var(--ochre); font-size: .9rem; letter-spacing: .04em; padding-top: .1rem; }
+.pregen-dados dd { margin: 0; }
+.pregen-historia { border-top: 1px dashed var(--line); padding-top: .6rem; }
+.pregen-historia summary { cursor: pointer; font-weight: 700; color: var(--indigo); }
+.pregen-historia-corpo { display: grid; gap: .6rem; padding-top: .6rem; }
+.pregen-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+.pregen-usar {
+  display: inline-block; text-decoration: none; font-weight: 700; color: #1d1405;
+  background: var(--ochre); border-radius: 999px; padding: .45rem 1.1rem;
+}
+.pregen-usar:hover { filter: brightness(1.08); }
+@media (max-width: 40rem) {
+  .pregen { grid-template-columns: minmax(0, 1fr); }
+  .pregen-arte { width: min(15rem, 100%); justify-self: center; }
+  .pregen-dados { grid-template-columns: minmax(0, 1fr); }
+  .pregen-tracos, .pregen-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pregen-numeros li { min-width: 0; }
+  .pregen-dados dd { margin-bottom: .3rem; }
+}
+@media print { .pregen-arte img { mix-blend-mode: normal; } .pregen-acoes { display: none; } }

@@ -693,6 +693,9 @@
     art.appendChild(el("p", "gm-ataque", s ? s.ataque + " · " + s.alcance + " · " + s.dano : a.ataque));
     art.appendChild(pipsLinha(a, "hp", a.hp, a.hpM, "HP"));
     if (a.stress) art.appendChild(pipsLinha(a, "st", a.stress, a.stM, "Stress"));
+    // SRD: o HP e o Stress dos adversários «function the same way they do for PCs» (último Stress e Stress que já não cabe).
+    if (a.stress && a.stM >= a.stress && !morto)
+      art.appendChild(el("p", "gm-mini gm-aviso", "Stress todo marcado: fica Vulnerable até limpar 1 Stress. Se tiver de marcar mais Stress, marca 1 HP em vez disso."));
     if (a.tipo === "Horde" && a.porHP) {
       var meia = a.hpM * 2 >= a.hp, hd = hordaDano(a);
       art.appendChild(el("p", "gm-mini" + (meia ? " gm-aviso" : ""), "Criaturas: " + a.porHP * (a.hp - a.hpM) + "." +

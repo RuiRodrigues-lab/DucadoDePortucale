@@ -16,7 +16,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="index.html">Ducado de Portucale</a>
-    <nav class="site-nav" aria-label="Menu principal"><ul><li><a href="index.html">Início</a></li><li><a href="mapa.html">Mapa</a></li><li><a href="regras.html">Regras</a></li><li><a href="personagem.html">Personagem</a></li><li><a href="fichas.html">Fichas</a></li><li><a href="lendas.html">Lendas</a></li><li><a href="mesa.html">À mesa</a></li><li><a href="gm.html" aria-current="page">GM</a></li></ul></nav>
+    <nav class="site-nav" aria-label="Menu principal"><ul><li><a href="index.html">Início</a></li><li><a href="mapa.html">Mapa</a></li><li><a href="regras.html">Regras</a></li><li><a href="personagem.html">Personagem</a></li><li><a href="pregeradas.html">Pré-geradas</a></li><li><a href="fichas.html">Fichas</a></li><li><a href="lendas.html">Lendas</a></li><li><a href="mesa.html">À mesa</a></li><li><a href="gm.html" aria-current="page">GM</a></li></ul></nav>
   </div>
 </header>
 <main class="wrap wide">
@@ -112,7 +112,7 @@
         </div>
       </div>
 
-      <div class="box gm-cdbox" id="countdowns">
+      <div class="box" id="countdowns">
         <div class="gm-topo">
           <h3>Countdowns</h3>
           <button type="button" class="gm-btn gm-btn-sm" data-res="descanso">Descanso: long-term −1</button>
@@ -218,7 +218,7 @@
   <section id="luta" class="gm-painel" role="tabpanel" aria-labelledby="tab-luta">
     <h2 class="gm-sr">Luta</h2>
     <div class="gm-duas-col">
-      <div class="box gm-bp">
+      <div class="box">
         <div class="gm-topo">
           <h3>Battle Points</h3>
           <p class="gm-bp-total"><strong id="bp-gasto">0</strong> de <strong id="bp-orcamento">14</strong> <span id="bp-resto" class="gm-mini"></span></p>
@@ -249,16 +249,16 @@
         </details>
       </div>
 
-      <div class="box gm-juntar">
+      <div class="box">
         <h3>Juntar adversários</h3>
         <form id="adv-srd" class="gm-juntar-form">
           <label class="gm-campo gm-juntar-ficha">Ficha do SRD (tier 1)
             <select id="adv-escolha" required><option value="">Escolhe…</option></select>
           </label>
-          <label class="gm-campo gm-juntar-qtd">Quantos <input type="number" id="adv-qtd" min="1" max="20" value="1" inputmode="numeric"></label>
+          <label class="gm-campo">Quantos <input type="number" id="adv-qtd" min="1" max="20" value="1" inputmode="numeric"></label>
           <button type="submit" class="gm-btn gm-forte">Juntar</button>
         </form>
-        <details class="gm-novo gm-mao">
+        <details class="gm-novo">
           <summary>Criar à mão (valores de referência de tier 1)</summary>
           <form id="adv-mao" class="gm-form">
             <label class="gm-campo gm-largo">Nome <input type="text" id="mao-nome" maxlength="60" required></label>

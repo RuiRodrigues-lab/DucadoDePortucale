@@ -36,7 +36,8 @@ window.DADOS = {
        "nome": "First Strike",
        "texto": "The first time in a scene you succeed on an attack, you deal double damage.",
        "limite": null,
-       "tokens": null
+       "tokens": null,
+       "recarga": "cena"
       },
       {
        "nome": "Ambush",
@@ -100,8 +101,14 @@ window.DADOS = {
       {
        "nome": "Gifted Performer",
        "texto": "You can play three different types of songs, once each per long rest; describe how you perform for others to gain the listed benefit:\n◦ Relaxing Song: You and all allies within Close range clear a Hit Point.\n◦ Epic Song: Make a target within Close range temporarily Vulnerable.\n◦ Heartbreaking Song: You and all allies within Close range gain a Hope.",
-       "limite": null,
-       "tokens": null
+       "limite": "longo",
+       "tokens": null,
+       "usos": [
+        "Relaxing Song",
+        "Epic Song",
+        "Heartbreaking Song"
+       ],
+       "parte": "Each song"
       }
      ]
     },
@@ -626,7 +633,7 @@ window.DADOS = {
     },
     {
      "nome": "Favor",
-     "texto": "You start with 3 Favor. You can use a downtime move to show tribute to your patron. Describe how and gain Favor equal to your Spellcast trait. Additionally, when you succeed on an action roll with Hope, you can choose to gain a Favor instead of a Hope.\nNote: The maximum Favor you can hold at one time is 6.\nSPHERE OF INFLUENCE EXAMPLES\nWhen building a warlock, choose their patron’s sphere of influence from the list below or work with the GM to make your own.\nAmbition Artists Chaos Darkness Death Gamblers Honor Justice Leaders Love Mercy Mischief Nature Protectors Revenge Scholars Secrets Soldiers Strength Travelers Tricksters Truth War Wisdom"
+     "texto": "You start with 3 Favor. You can use a downtime move to show tribute to your patron. Describe how and gain Favor equal to your Spellcast trait. Additionally, when you succeed on an action roll with Hope, you can choose to gain a Favor instead of a Hope.\nNote: The maximum Favor you can hold at one time is 6."
     }
    ],
    "subclasses": [
@@ -678,6 +685,32 @@ window.DADOS = {
     "Why do you think I confide in you about what my patron says and does?",
     "Our relationship has changed since you saw me show tribute to my patron. What did you see, and how has it affected you?",
     "I once did something very foolish, and you’ve never let me live it down. What was it?"
+   ],
+   "esferas": [
+    "Ambition",
+    "Artists",
+    "Chaos",
+    "Darkness",
+    "Death",
+    "Gamblers",
+    "Honor",
+    "Justice",
+    "Leaders",
+    "Love",
+    "Mercy",
+    "Mischief",
+    "Nature",
+    "Protectors",
+    "Revenge",
+    "Scholars",
+    "Secrets",
+    "Soldiers",
+    "Strength",
+    "Travelers",
+    "Tricksters",
+    "Truth",
+    "War",
+    "Wisdom"
    ],
    "ducado": "Pacto com um patrono: um santo, uma moura encantada, um ser feérico… Os padres chamam-lhe pacto com o diabo"
   },
@@ -770,7 +803,7 @@ window.DADOS = {
     },
     {
      "nome": "Commune",
-     "texto": "Once per long rest during a moment of calm, you can commune with an ancestor, a deity, a spirit, or an otherworldly being. Ask them a question, then roll a number of d6s equal to your Spellcast trait. Choose one of the results and reference the chart below for the effect. Roll Effect 1–3 You taste a flavor, smell a scent, or feel a sensation relevant to the answer.\n4–5 You hear sounds or see a vision relevant to the answer.\n6 You psychically experience a scene relevant to the answer as if you were there."
+     "texto": "Once per long rest during a moment of calm, you can commune with an ancestor, a deity, a spirit, or an otherworldly being. Ask them a question, then roll a number of d6s equal to your Spellcast trait. Choose one of the results and reference the chart below for the effect.\n• 1–3: You taste a flavor, smell a scent, or feel a sensation relevant to the answer.\n• 4–5: You hear sounds or see a vision relevant to the answer.\n• 6: You psychically experience a scene relevant to the answer as if you were there."
     }
    ],
    "subclasses": [
@@ -1257,7 +1290,9 @@ window.DADOS = {
    "recall": 0,
    "texto": "You have a deeply personal trinket that can be infused with protective magic and held as a ward by you or an ally. Describe what it is and why it’s important to you. The ward’s holder can spend a Hope to reduce incoming damage by 1d8.\nIf the Ward Die result is 8, the ward’s power ends after it reduces damage this turn. It can be recharged for free on your next rest.",
    "limite": null,
-   "tokens": null
+   "tokens": null,
+   "recarga": "descanso",
+   "parte": "Ward"
   },
   {
    "nome": "Unleash Chaos",
@@ -1367,7 +1402,8 @@ window.DADOS = {
    "recall": 2,
    "texto": "Slumber: Make a Spellcast Roll against a target within Very Close range. On a success, they’re Asleep until they take damage or the GM spends a Fear on their turn to clear this condition.\nArcane Barrage: Once per rest, spend any number of Hope and shoot magical projectiles that strike a target of your choice within Close range. Roll a number of d6s equal to the Hope spent and deal that much magic damage to the target.\nTelepathy: Spend a Hope to open a line of mental communication with one target you can see. This connection lasts until your next rest or you cast Telepathy again.",
    "limite": "descanso",
-   "tokens": null
+   "tokens": null,
+   "parte": "Arcane Barrage"
   },
   {
    "nome": "Book of Tyfar",
@@ -1387,7 +1423,7 @@ window.DADOS = {
    "nivel": 1,
    "tipo": "Spell",
    "recall": 1,
-   "texto": "Make a Spellcast Roll against a target within Far range. On a success:\n◦ On a roll with Hope, deal d6+1 magic damage using your Proficiency. On a roll with Fear, deal d10+1 magic damage using your Proficiency.\n◦ The target’s next successful attack deals half damage. On a failure, you must spend a Hope or mark a Stress.",
+   "texto": "Make a Spellcast Roll against a target within Far range. On a success:\n◦ On a roll with Hope, deal d6+1 magic damage using your Proficiency. On a roll with Fear, deal d10+1 magic damage using your Proficiency.\n◦ The target’s next successful attack deals half damage.\nOn a failure, you must spend a Hope or mark a Stress.",
    "limite": null,
    "tokens": null
   },
@@ -1433,7 +1469,8 @@ window.DADOS = {
    "recall": 0,
    "texto": "Make a Spellcast Roll against a target within Close range. On a success, they become temporarily Enraptured. While Enraptured, a target’s attention is fixed on you, narrowing their field of view and drowning out any sound but your voice. Once per rest on a success, you can mark a Stress to force the Enraptured target to mark a Stress as well.",
    "limite": "descanso",
-   "tokens": null
+   "tokens": null,
+   "parte": "Force a Stress"
   },
   {
    "nome": "Inspirational Words",
@@ -1532,7 +1569,8 @@ window.DADOS = {
    "recall": 1,
    "texto": "You lay your hands upon a creature and channel healing magic to close their wounds. When you can take a few minutes to focus on the target you’re helping, you can spend 2 Hope to clear a Hit Point or a Stress on them.\nOnce per long rest, when you spend this healing time learning something new about them or revealing something about yourself, you can clear 2 Hit Points or 2 Stress on them instead.",
    "limite": "longo",
-   "tokens": null
+   "tokens": null,
+   "parte": "2 HP or 2 Stress"
   },
   {
    "nome": "Reassurance",

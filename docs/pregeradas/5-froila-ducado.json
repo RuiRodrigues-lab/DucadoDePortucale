@@ -1,0 +1,247 @@
+{
+  "formato": "ducado-ficha",
+  "versao": 1,
+  "exportado": "2026-12-03T15:00:09.000Z",
+  "personagens": [
+    {
+      "id": "pregen-froila",
+      "criada": "2026-12-03T15:00:05.000Z",
+      "mudada": "2026-12-03T15:00:05.000Z",
+      "classe": "Bard",
+      "nome": "Froila Peres",
+      "pronomes": "Boca-Doce",
+      "heritage": "Giant/Human Wanderborne",
+      "subclasse": "Troubadour",
+      "nivel": "1",
+      "tracos": {
+        "agility": "+0",
+        "strength": "−1",
+        "finesse": "+1",
+        "instinct": "+0",
+        "presence": "+2",
+        "knowledge": "+1"
+      },
+      "tracosMarcados": {
+        "agility": false,
+        "strength": false,
+        "finesse": false,
+        "instinct": false,
+        "presence": false,
+        "knowledge": false
+      },
+      "evasion": "11",
+      "armor": "3",
+      "armorMarcados": 0,
+      "limiares": {
+        "major": "6",
+        "severe": "12"
+      },
+      "hp": {
+        "max": 6,
+        "marcados": 0
+      },
+      "stress": {
+        "max": 6,
+        "marcados": 0
+      },
+      "hope": 2,
+      "hopeFeature": "Make a Scene: Spend 3 Hope to temporarily Distract a target within Close range, giving them a -2 penalty to their Difficulty.",
+      "experiences": [
+        {
+          "texto": "Jogral",
+          "bonus": "+2"
+        },
+        {
+          "texto": "Caminhos de Santiago",
+          "bonus": "+2"
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        }
+      ],
+      "ouro": {
+        "handfuls": 1,
+        "bags": 0,
+        "chest": 0
+      },
+      "classFeature": "Rally: Once per session, describe how you rally the party and give yourself and each of your allies a Rally Die. At level 1, your Rally Die is a d6. A PC can spend their Rally Die to roll it, adding the result to their action roll, reaction roll, damage roll, or to clear a number of Stress equal to the result. At the end of each session, clear all unspent Rally Dice. At level 5, your Rally Die increases to a d8.",
+      "proficiency": 1,
+      "armas": {
+        "primaria": {
+          "nome": "Rapier",
+          "traco": "Presence Melee",
+          "dano": "1d8 phy",
+          "feature": "Quick: When you make an attack, you can mark a Stress to target another creature within range."
+        },
+        "secundaria": {
+          "nome": "Small Dagger",
+          "traco": "Finesse Melee",
+          "dano": "1d8 phy",
+          "feature": "Paired: +2 to primary weapon damage to targets within Melee range"
+        }
+      },
+      "armadura": {
+        "nome": "Gambeson Armor",
+        "limiares": "5 / 11",
+        "score": "3",
+        "feature": "Flexible: +1 to Evasion"
+      },
+      "inventario": "Uma tocha, 15 m de corda, mantimentos\nAguardente do mosteiro (Minor Stamina Potion: clear 1d4 Stress)\nA letter never opened\nNomadic Pack (Wanderborne: uma vez por sessão, gasta 1 Hope e tira um objeto mundano útil)",
+      "armasInv": [
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        },
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        }
+      ],
+      "background": [
+        {
+          "pergunta": "Who from your community taught you to have such confidence in yourself?",
+          "resposta": "A Sancha, uma almocreve velha da estrada de Santiago, que cantava mais alto do que as mulas e nunca pagou uma portagem."
+        },
+        {
+          "pergunta": "Que caminho percorrias?",
+          "resposta": "A estrada romana de Eminio a Portucale, a Braga e a Santiago: feiras, romarias e casamentos. Tem contrato para cantar no casamento de Lovesendo, na Maia, se o casamento chegar a acontecer."
+        },
+        {
+          "pergunta": "You were in love once. Who did you adore, and how did they hurt you?",
+          "resposta": "Uma cantadeira de Córdoba, numa caravana de mercadores. Prometeu esperar por ele na fronteira e casou com o almoxarife."
+        }
+      ],
+      "ligacoes": [
+        {
+          "pergunta": "What made you realize we were going to be such good friends?",
+          "resposta": "Trastamiro: numa taberna de Lamego, sem saber que o Trastamiro estava lá, o Froila cantou uma cantiga sobre um gigante que derrubava muralhas. O Trastamiro pagou-lhe o vinho a noite toda."
+        },
+        {
+          "pergunta": "What do I do that annoys you?",
+          "resposta": "Loba: inventa cantigas sobre a companhia e exagera tudo, sobretudo os tiros que ela falhou."
+        },
+        {
+          "pergunta": "Why do you grab my hand at night?",
+          "resposta": "Marina: pesadelos com o mercado onde a venderam. Ele canta baixinho até ela adormecer."
+        }
+      ],
+      "descricao": "Meio-gigante desengonçado, com um alaúde às costas, chapéu de peregrino com a vieira de Santiago e uma voz que enche uma igreja. Traz ao peito uma carta que nunca abriu.",
+      "notas": "",
+      "ditos": [
+        "",
+        "",
+        ""
+      ],
+      "cartas": {
+        "ancestralidade": "Mista",
+        "mistaA": "Giant",
+        "mistaB": "Human",
+        "comunidade": "Wanderborne",
+        "subclasse": "Troubadour",
+        "dominio": [
+          "Inspirational Words",
+          "Book of Illiat",
+          ""
+        ]
+      },
+      "mesa": {
+        "viradas": {},
+        "tokens": {}
+      },
+      "criacao": {
+        "primaria": "Rapier",
+        "secundaria": "Small Dagger",
+        "armadura": "Gambeson Armor",
+        "pocao": "Minor Stamina Potion",
+        "item": "A letter never opened",
+        "magias": "",
+        "golpe": "",
+        "auto": {
+          "evasion": "11",
+          "armor": "3",
+          "major": "6",
+          "severe": "12",
+          "primaria": "{\"nome\":\"Rapier\",\"traco\":\"Presence Melee\",\"dano\":\"1d8 phy\",\"feature\":\"Quick: When you make an attack, you can mark a Stress to target another creature within range.\"}",
+          "secundaria": "{\"nome\":\"Small Dagger\",\"traco\":\"Finesse Melee\",\"dano\":\"1d8 phy\",\"feature\":\"Paired: +2 to primary weapon damage to targets within Melee range\"}",
+          "armadura": "{\"nome\":\"Gambeson Armor\",\"limiares\":\"5 / 11\",\"score\":\"3\",\"feature\":\"Flexible: +1 to Evasion\"}"
+        }
+      },
+      "classeExtra": {
+        "patrono": "",
+        "esfera": "",
+        "favor": 3,
+        "oracao": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "unstoppable": "",
+        "padrao": "",
+        "combo": "d4"
+      },
+      "efeitos": {
+        "dodge": false,
+        "noMercy": false,
+        "mantle": false,
+        "fury": false,
+        "unstoppable": false,
+        "tava": false,
+        "elemento": ""
+      },
+      "extra": {
+        "comp": {
+          "nome": "",
+          "animal": "",
+          "evasion": "10",
+          "exp": [
+            {
+              "texto": "",
+              "bonus": ""
+            },
+            {
+              "texto": "",
+              "bonus": ""
+            }
+          ],
+          "ataque": "",
+          "dado": "d6",
+          "alcance": "Melee",
+          "tipo": "phy",
+          "stress": 0,
+          "stressMax": 3
+        },
+        "stances": {
+          "conhecidas": [
+            "",
+            ""
+          ],
+          "ativa": "",
+          "focus": 0,
+          "favored": ""
+        },
+        "beastform": "",
+        "evolucao": ""
+      }
+    }
+  ]
+}

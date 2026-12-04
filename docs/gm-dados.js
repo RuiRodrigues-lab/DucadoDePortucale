@@ -2674,7 +2674,7 @@ window.GM_DADOS =
     "nome": "Aloito",
     "povo": "",
     "genero": "m",
-    "livro": false
+    "livro": true
    },
    {
     "nome": "Ansur",
@@ -2686,7 +2686,7 @@ window.GM_DADOS =
     "nome": "Arias",
     "povo": "",
     "genero": "m",
-    "livro": true
+    "livro": false
    },
    {
     "nome": "Argimiro",

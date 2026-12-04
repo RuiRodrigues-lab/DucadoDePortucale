@@ -286,8 +286,32 @@
       r.readAsText(f);
     });
   }
-  // Um ficheiro pequeno com milhares de fichas vazias encravava a página e ficava guardado: há um máximo.
+  // Um ficheiro pequeno com milhares de fichas vazias encravava a página e ficava guardado: há um máximo,
+  // para o ficheiro e para o browser (as fichas que lá já estão mais as novas).
   var MAX_FICHAS = 100;
+  // Junta às fichas deste browser as de um ficheiro exportado (já lido); devolve os ids com que ficaram.
+  function junta(texto) {
+    var o, ids = [];
+    try { o = JSON.parse(texto); } catch (e) { throw new Error("não é um ficheiro de fichas do Ducado"); }
+    if (!o || o.formato !== FORMATO || !Array.isArray(o.personagens)) throw new Error("não é um ficheiro de fichas do Ducado");
+    if (o.personagens.length > MAX_FICHAS) throw new Error("tem " + o.personagens.length + " fichas, e o máximo é " + MAX_FICHAS);
+    var ps = o.personagens.map(normaliza);
+    var novas = ps.filter(function (p) { return !estado.personagens.some(function (x) { return x.id === p.id; }); }).length;
+    if (estado.personagens.length + novas > MAX_FICHAS)
+      throw new Error("ficavam " + (estado.personagens.length + novas) + " fichas neste browser, e o máximo é " + MAX_FICHAS + "; apaga algumas primeiro");
+    ps.forEach(function (p) {
+      var i = -1;
+      estado.personagens.forEach(function (x, j) { if (x.id === p.id) i = j; });
+      if (i >= 0) {
+        var ja = estado.personagens[i].nome || "Sem nome";
+        if (window.confirm("Já tens a ficha \"" + ja + "\". Substituir pela do ficheiro?\n(Cancelar fica com as duas.)")) estado.personagens[i] = p;
+        else if (estado.personagens.length < MAX_FICHAS) { p.id = novoId(); estado.personagens.push(p); }
+        else return;               // ficar com as duas passava do máximo: fica a que já cá estava
+      } else estado.personagens.push(p);
+      ids.push(p.id);
+    });
+    return ids;
+  }
   function importa(ficheiros) {
     var n = 0, erros = [];
     return ficheiros.reduce(function (cadeia, f) {
@@ -295,21 +319,7 @@
         if (f.size > 2000000) throw new Error("é grande demais para ser uma ficha");
         return le(f);
       }).then(function (texto) {
-        var o;
-        try { o = JSON.parse(texto); } catch (e) { throw new Error("não é um ficheiro de fichas do Ducado"); }
-        if (!o || o.formato !== FORMATO || !Array.isArray(o.personagens)) throw new Error("não é um ficheiro de fichas do Ducado");
-        if (o.personagens.length > MAX_FICHAS) throw new Error("tem " + o.personagens.length + " fichas, e o máximo é " + MAX_FICHAS);
-        if (estado.personagens.length >= MAX_FICHAS) throw new Error("já tens " + estado.personagens.length + " fichas neste browser; apaga algumas primeiro");
-        o.personagens.forEach(function (bruto) {
-          var p = normaliza(bruto), i = -1;
-          estado.personagens.forEach(function (x, j) { if (x.id === p.id) i = j; });
-          if (i >= 0) {
-            var ja = estado.personagens[i].nome || "Sem nome";
-            if (window.confirm("Já tens a ficha \"" + ja + "\". Substituir pela do ficheiro?\n(Cancelar fica com as duas.)")) estado.personagens[i] = p;
-            else { p.id = novoId(); estado.personagens.push(p); }
-          } else estado.personagens.push(p);
-          n++;
-        });
+        n += junta(texto).length;
       }).catch(function (e) { erros.push(f.name + ": " + e.message); });
     }, Promise.resolve()).then(function () {
       guarda();
@@ -443,7 +453,7 @@
     var cf = $("[data-campo='classFeature']", ficha);
     if (cf) cf.closest("section").classList.toggle("texto-longo", (p.classFeature || "").length > 900);
     var sp0 = spellTrait(p), od = $("#oracao-n");
-    if (od) od.textContent = sp0 ? "(" + Math.max(0, valor(p.tracos[sp0.toLowerCase()]) || 0) + "d4 no início de cada sessão: o teu " + sp0 + ")" : "";
+    if (od) od.textContent = sp0 ? "(" + Math.max(0, tracoEfetivo(p, sp0.toLowerCase())) + "d4 no início de cada sessão: o teu " + sp0 + ")" : "";
     mostraEfeitos(p, imprimindo);
   }
   function textoFeature(f) { return f ? f.nome + ": " + f.texto : ""; }
@@ -451,6 +461,14 @@
   // Muda um campo para o valor novo só se ainda estiver vazio ou como a escolha anterior o deixou (o que se escreveu à mão fica).
   function troca(atual, velho, novo) { return (!atual || (velho && atual === velho)) ? (novo || "") : atual; }
   // Sem classe (a opção vazia): sai o que a classe anterior pôs na ficha.
+  // Ao mudar de comunidade, saem as perguntas de background da anterior que ainda não têm resposta (como as da classe
+  // anterior ao mudar de classe); as que já têm resposta ficam, e o assistente mostra-as para se poderem tirar.
+  function temResposta(par) { return !!String(par.resposta || "").trim(); }
+  function tiraPerguntasComunidade(p, antes) {
+    var a = procura(D.comunidades, antes);
+    if (!a || antes === p.cartas.comunidade) return;
+    p.background.forEach(function (par) { if (a.perguntas.indexOf(par.pergunta) >= 0 && !temResposta(par)) par.pergunta = ""; });
+  }
   var SEM_CLASSE = { hope: null, features: [], perguntas: [], ligacoes: [], subclasses: [], dominios: [], hp: 6 };
   function aplicaClasse(p, antes, depois) {
     var a = classe(antes), d = classe(depois) || SEM_CLASSE;
@@ -458,12 +476,13 @@
     p.hopeFeature = troca(p.hopeFeature, a && textoFeature(a.hope), textoFeature(d.hope));
     p.classFeature = troca(p.classFeature, a && textoFeatures(a.features), textoFeatures(d.features));
     // Como no verso da ficha oficial: as perguntas de background e as ligações da classe.
-    // As da classe anterior saem (estejam onde estiverem); as vazias ficam com as da classe nova que ainda faltam.
+    // As da classe anterior sem resposta saem (estejam onde estiverem); as que já têm resposta ficam, para a resposta
+    // não ficar debaixo de outra pergunta. Os lugares vazios (sem pergunta nem resposta) ficam com as da classe nova.
     [["background", "perguntas"], ["ligacoes", "ligacoes"]].forEach(function (x) {
       var velhas = a ? a[x[1]] || [] : [], novas = (d[x[1]] || []).slice(), pares = p[x[0]];
-      pares.forEach(function (par) { if (velhas.indexOf(par.pergunta) >= 0) par.pergunta = ""; });
+      pares.forEach(function (par) { if (velhas.indexOf(par.pergunta) >= 0 && !temResposta(par)) par.pergunta = ""; });
       pares.forEach(function (par) { var i = novas.indexOf(par.pergunta); if (i >= 0) novas.splice(i, 1); });
-      pares.forEach(function (par) { if (!par.pergunta && novas.length) par.pergunta = novas.shift(); });
+      pares.forEach(function (par) { if (!par.pergunta && !temResposta(par) && novas.length) par.pergunta = novas.shift(); });
     });
     // A subclasse e as cartas de domínio da classe anterior deixam de servir.
     if (!d.subclasses.some(function (s) { return s.nome === p.cartas.subclasse; })) {
@@ -491,6 +510,7 @@
     EFEITOS.forEach(function (x) { if (!x.para(p)) p.efeitos[x.id] = x.id === "elemento" ? "" : false; });
     if (!ELEMENTOS[p.efeitos.elemento]) p.efeitos.elemento = "";
     if (["d4", "d6", "d8", "d10"].indexOf(p.classeExtra.combo) < 0) p.classeExtra.combo = "d4";
+    if (p.efeitos.unstoppable && (valor(p.classeExtra.unstoppable) || 0) > maxUnstoppable(p)) acaba(p, "unstoppable");
     p.armasInv.forEach(function (x) { if (x.primaria && x.secundaria) x.secundaria = false; });
     // Cartas de domínio a mais (por exemplo, ao deixar a School of Knowledge): ficam as primeiras.
     var max = maxDominio(p), n = 0;
@@ -498,6 +518,7 @@
   }
   function limpaMesa(p) {
     var cs = cartasDe(p), ks = cs.map(function (k) { return k.chave; });
+    cs.forEach(function (k) { ks = ks.concat(chavesUsos(k)); });
     // tokens acima do máximo da carta (por exemplo, depois de baixar o nível ou o trait) descem até lá
     cs.forEach(function (k) { if (p.mesa.tokens[k.chave] > maxTokens(p, k)) p.mesa.tokens[k.chave] = maxTokens(p, k); });
     ["viradas", "tokens"].forEach(function (x) {
@@ -524,11 +545,16 @@
       if (cx) cx.checked = false;
     }
     if (campo === "classe") { aplicaClasse(p, antes, v); aplicaEquipamento(p); preenche(); }
+    var aviso = "";
+    if (campo === "classeExtra.unstoppable" && p.efeitos.unstoppable && (valor(v) || 0) > maxUnstoppable(p)) {
+      acaba(p, "unstoppable"); preenche();
+      aviso = "O Unstoppable Die passou de " + maxUnstoppable(p) + ": o dado sai e acabou o Unstoppable.";
+    }
     if (campo.indexOf("cartas.") === 0) {
       // Os campos Heritage e Subclass da frente acompanham as cartas, se ainda não foram escritos à mão.
       p.heritage = troca(p.heritage, hAntes, heritageDe(p.cartas));
       p.subclasse = troca(p.subclasse, sAntes, p.cartas.subclasse);
-      if (campo === "cartas.comunidade") p.inventario = troca(p.inventario, iAntes, inventarioDe(p));
+      if (campo === "cartas.comunidade") { p.inventario = troca(p.inventario, iAntes, inventarioDe(p)); tiraPerguntasComunidade(p, antes); }
       aplicaSlots(p, bAntes);
       aplicaEquipamento(p);
       preenche();
@@ -547,6 +573,7 @@
     else mostraEfeitos(p, imprimindo);
     if (noQuadro && !document.contains(alvo)) { var nx = $("#efeitos [data-campo='" + campo + "']"); if (nx) nx.focus({ preventScroll: true }); }
     muda(p);
+    if (aviso) mostraEstado(aviso);   // depois do muda(), que escreve «A guardar…»
   }
   ficha.addEventListener("input", campoMudou);
   ficha.addEventListener("change", campoMudou);
@@ -565,7 +592,12 @@
       set(p, t.valor, v >= n ? n - 1 : n);
       desenhaTrilhas();
       if (t.valor === "proficiency") { aplicaEquipamento(p); preenche(); }
+      // SRD: ao marcar o último HP sai-se da Beastform ("If you mark your last Hit Point, you automatically drop out of this form")
+      // e da stance ativa ("You also drop out of your active stance when you take Severe damage or mark your last Hit Point").
+      var sai = t.valor === "hp.marcados" && v < maxDe(t, p) && get(p, t.valor) >= maxDe(t, p) ? saiNoUltimoHP(p) : [];
+      if (sai.length) preenche();
       muda(p);
+      if (sai.length) mostraEstado("Último HP marcado: saíste da " + sai.join(" e da ") + ".");
       return;
     }
     var m = e.target.closest(".marca");
@@ -587,11 +619,22 @@
     return [a, c.comunidade].filter(Boolean).join(" ");
   }
   function primeiro(fs, k) { for (var i = 0; i < fs.length; i++) if (fs[i] && fs[i][k]) return fs[i][k]; return null; }
-  // As cartas da personagem: [{chave, tipo, nome, sub, features | texto, dominio, nivel, recall, limite, tokens}]
+  // Numa carta com várias features, o «once per…» é só da feature que o diz (o Sparing Touch, e não o Spirit Weapon):
+  // é essa a parte que fica gasta quando a carta se vira.
+  // Com «once each per…» (as canções do Gifted Performer), a parte vem nos dados e cada opção tem a sua marca (usos).
+  function parteDe(fs) {
+    var f = fs.filter(function (x) { return x && (x.limite || x.recarga); })[0];
+    return f ? f.parte || (fs.length > 1 ? f.nome : null) : null;
+  }
+  // As chaves das marcas de cada opção de uma carta com usos: "sub:Troubadour/Relaxing Song".
+  function chavesUsos(k) { return (k.usos || []).map(function (u) { return k.chave + "/" + u; }); }
+  // As cartas da personagem: [{chave, tipo, nome, sub, features | texto, dominio, nivel, recall, limite, parte, tokens}]
+  // parte: o nome da parte da carta a que o limite se aplica, quando não é a carta toda.
   function cartasDe(p) {
     var c = p.cartas, out = [];
     function porFeatures(chave, tipo, nome, sub, fs) {
-      out.push({ chave: chave, tipo: tipo, nome: nome, sub: sub, features: fs, limite: primeiro(fs, "limite"), tokens: primeiro(fs, "tokens") });
+      out.push({ chave: chave, tipo: tipo, nome: nome, sub: sub, features: fs, limite: primeiro(fs, "limite"), parte: parteDe(fs), usos: primeiro(fs, "usos"),
+                 recarga: primeiro(fs, "recarga"), tokens: primeiro(fs, "tokens") });
     }
     if (c.ancestralidade === "Mista") {
       var A = procura(D.ancestralidades, c.mistaA), B = procura(D.ancestralidades, c.mistaB);
@@ -607,13 +650,13 @@
     if (sc) porFeatures("sub:" + sc.nome, "Subclass · Foundation", sc.nome, cl.nome + (sc.trait ? " · Spellcast: " + sc.trait : ""), sc.foundation);
     c.dominio.forEach(function (n) {
       var d = cartaDominio(n);
-      if (d) out.push({ chave: "dom:" + d.nome, tipo: d.tipo, nome: d.nome, dominio: d.dominio, nivel: d.nivel, recall: d.recall,
-                        texto: d.texto, limite: d.limite, tokens: d.tokens });
+      if (d) out.push(deDominio(d));
     });
     return out;
   }
   function deDominio(d) {
-    return { chave: "dom:" + d.nome, tipo: d.tipo, nome: d.nome, dominio: d.dominio, nivel: d.nivel, recall: d.recall, texto: d.texto, limite: d.limite, tokens: d.tokens };
+    return { chave: "dom:" + d.nome, tipo: d.tipo, nome: d.nome, dominio: d.dominio, nivel: d.nivel, recall: d.recall, texto: d.texto,
+             limite: d.limite, parte: d.parte || null, recarga: d.recarga || null, tokens: d.tokens };
   }
   // Um parágrafo; "Nome: texto" fica com o nome a negrito (as features e os feitiços dos grimórios).
   function paragrafo(t) {
@@ -624,6 +667,9 @@
     return p;
   }
   var USO = { descanso: "once per rest", longo: "once per long rest", sessao: "once per session" };
+  // Cartas que se gastam sem «once per…» e voltam num descanso (o Ward do Rune Ward, quando o Ward Die dá 8) ou quando a
+  // cena acaba (o First Strike do Executioners Guild: "The first time in a scene you succeed on an attack").
+  var RECARGA = { descanso: "recharges on your next rest", longo: "recharges on your next long rest", cena: "once per scene" };
   function cartaEl(k) {
     var art = el("article", "carta" + (k.dominio ? " c-dominio" : ""));
     art.setAttribute("data-dominio", k.dominio ? k.dominio.toLowerCase() : k.chave.split(":")[0]);
@@ -648,7 +694,8 @@
     else k.texto.split("\n").forEach(function (t) { corpo.appendChild(paragrafo(t)); });
     if (k.ditos) corpo.appendChild(el("p", "c-ditos", "Os meus ditos: " + k.ditos.map(function (d0) { return "«" + d0 + "»"; }).join(" · ")));
     art.appendChild(corpo);
-    art.appendChild(el("p", "c-rodape", (k.dominio ? k.dominio + " · Level " + k.nivel : "SRD 2.0") + (k.limite ? " · " + USO[k.limite] : "")));
+    art.appendChild(el("p", "c-rodape", (k.dominio ? k.dominio + " · Level " + k.nivel : "SRD 2.0") + (k.limite ? " · " + (k.parte ? k.parte + ": " : "") + USO[k.limite]
+      : k.recarga ? " · " + (k.parte ? k.parte + ": " : "") + RECARGA[k.recarga] : "")));
     return art;
   }
 
@@ -699,15 +746,29 @@
     mesa.textContent = "";
     $("#mesa-vazia").hidden = ks.length > 0;
     ks.forEach(function (k) {
-      var virada = !!p.mesa.viradas[k.chave];
+      // Uma carta com usos (uma marca por opção) não se vira toda: fica de lado só quando as opções estão todas gastas.
+      var cu = chavesUsos(k), virada = cu.length ? cu.every(function (c) { return p.mesa.viradas[c]; }) : !!p.mesa.viradas[k.chave];
       var slot = el("div", "c-slot" + (virada ? " virada" : "")), face = el("div", "c-face");
       face.appendChild(cartaEl(k));
+      if (cu.length) {
+        if (virada) face.appendChild(el("span", "c-usada", "Usadas"));
+        slot.appendChild(face);
+        var us = el("div", "c-controlos c-usos");
+        k.usos.forEach(function (u, i) {
+          var gasto = !!p.mesa.viradas[cu[i]], bu = el("button", "botao pequeno c-uso", u);
+          bu.type = "button"; bu.setAttribute("data-uso", cu[i]); bu.setAttribute("aria-pressed", gasto ? "true" : "false");
+          bu.setAttribute("aria-label", u + (gasto ? ": usada (toca para desfazer)" : ": marcar como usada"));
+          us.appendChild(bu);
+        });
+        slot.appendChild(us);
+      }
       var b = el("button", "c-virar");
       b.type = "button"; b.setAttribute("data-chave", k.chave); b.setAttribute("aria-pressed", virada ? "true" : "false");
-      b.setAttribute("aria-label", (virada ? "Endireitar " : "Virar de lado (usada) ") + k.nome);
-      face.appendChild(b);
-      if (virada) face.appendChild(el("span", "c-usada", "Usada"));
-      slot.appendChild(face);
+      b.setAttribute("aria-label", k.parte ? (virada ? "Endireitar " + k.nome + " (" + k.parte + " volta a estar disponível)" : "Virar de lado " + k.nome + " (" + k.parte + " usado)")
+                                          : (virada ? "Endireitar " : "Virar de lado (usada) ") + k.nome);
+      if (!cu.length) face.appendChild(b);
+      if (virada && !cu.length) face.appendChild(el("span", "c-usada", k.parte ? "Usado: " + k.parte : "Usada"));
+      if (!cu.length) slot.appendChild(face);
       var ctl = el("div", "c-controlos");
       if (k.tokens) {
         var n = p.mesa.tokens[k.chave] || 0;
@@ -735,15 +796,30 @@
 
   // Um descanso ou o fim da sessão também acabam a cena (os tokens "até ao fim da cena", como os do Umbral Veil).
   var REGRAS = { curto: ["descanso", "cena"], longo: ["descanso", "longo", "cena"], sessao: ["sessao", "cena"] };
+  // O equipamento equipado que muda um trait (Cumbersome: −1 to Finesse; Very Heavy: −1 to Agility): cb(arma ou armadura, ±N, trait).
+  function equipTracos(p, cb) {
+    var c = p.criacao;
+    [procura(D.armaduras, c.armadura), procura(D.armasPrimarias, c.primaria), procura(D.armasSecundarias, c.secundaria)].forEach(function (a) {
+      if (!a || !a.feature) return;
+      var t = a.feature.texto.replace(/−/g, "-"), re = /([+-]\d+) to (Agility|Strength|Finesse|Instinct|Presence|Knowledge)/g, x;
+      while ((x = re.exec(t))) cb(a, Number(x[1]), x[2]);
+    });
+  }
+  // O trait com que a personagem joga: o da ficha mais o do equipamento. É o que as cartas usam ("half your Agility",
+  // "equal to your Spellcast trait", "equal to your Presence", "3 + your Strength").
+  function tracoEfetivo(p, k) {
+    var n = valor(p.tracos[k]) || 0;
+    equipTracos(p, function (a, d, nome) { if (nome.toLowerCase() === k) n += d; });
+    return n;
+  }
   // Quantos tokens (ou dados) cabem em cada carta, pelo texto do SRD; sem limite escrito, 20.
   function maxTokens(p, k) {
-    var sp = spellTrait(p), vsp = sp ? Math.max(0, valor(p.tracos[sp.toLowerCase()]) || 0) : 0;
+    var sp = spellTrait(p), vsp = sp ? Math.max(0, tracoEfetivo(p, sp.toLowerCase())) : 0;
     switch (k.nome) {
       case "Seaborne": return valor(p.nivel) || 1;                            // Know the Tide: "a number of tokens equal to your level"
       case "Call of the Slayer": return proficiencia(p);                      // "a number of Slayer Dice equal to your Proficiency"
       case "Unleash Chaos": case "Uncanny Disguise": return vsp;             // "equal to your Spellcast trait"
-      case "Inspirational Words": return Math.max(0, valor(p.tracos.presence) || 0);   // "equal to your Presence"
-      case "Poisoners Guild": return 5;                                       // "1d4+1 tokens"
+      case "Inspirational Words": return Math.max(0, tracoEfetivo(p, "presence"));   // "equal to your Presence"
       case "Umbral Veil": return 12;                                          // "equal to the number of Fear in the GM’s pool"
       case "Hedge": return 6;                                                 // "Spend any number of Hope" (no máximo 6)
     }
@@ -753,12 +829,16 @@
   function descanso(tipo) {
     var p = atual();
     if (!p) return;
-    var n = 0, t = 0, sl = cartasDe(p).filter(function (k) { return k.nome === "Call of the Slayer"; })[0], nsl = sl ? p.mesa.tokens[sl.chave] || 0 : 0;
+    var n = 0, t = 0, disponiveis = [], sl = cartasDe(p).filter(function (k) { return k.nome === "Call of the Slayer"; })[0], nsl = sl ? p.mesa.tokens[sl.chave] || 0 : 0;
     cartasDe(p).forEach(function (k) {
-      if (p.mesa.viradas[k.chave] && (tipo === "todas" || REGRAS[tipo].indexOf(k.limite) >= 0)) { delete p.mesa.viradas[k.chave]; n++; }
+      if (p.mesa.viradas[k.chave] && (tipo === "todas" || REGRAS[tipo].indexOf(k.limite || k.recarga) >= 0)) { delete p.mesa.viradas[k.chave]; n++; }
       if (tipo !== "todas" && k.tokens && REGRAS[tipo].indexOf(k.tokens) >= 0 && p.mesa.tokens[k.chave]) { p.mesa.tokens[k.chave] = 0; t++; }
+      chavesUsos(k).forEach(function (c, i) {
+        if (p.mesa.viradas[c] && (tipo === "todas" || REGRAS[tipo].indexOf(k.limite) >= 0)) { p.mesa.viradas[c] = false; disponiveis.push(k.usos[i]); }
+      });
     });
     var fim = tipo === "todas" ? [] : acabaEfeitos(p, tipo), mais = [];
+    if (disponiveis.length) mais.push("de novo disponíveis: " + disponiveis.join(", "));
     // As features que fazem algo sozinhas num descanso ou no fim da sessão (SRD):
     var ks = cartasDe(p), tem = function (n) { return ks.filter(function (k) { return k.nome === n; })[0]; };
     if ((tipo === "curto" || tipo === "longo") && p.cartas.comunidade === "Frostborne" && p.hp.marcados > 0) {
@@ -767,6 +847,18 @@
     var iw = tem("Inspirational Words");
     if (tipo === "longo" && iw) { p.mesa.tokens[iw.chave] = maxTokens(p, iw); mais.push("Inspirational Words: " + p.mesa.tokens[iw.chave] + " tokens (a tua Presence)"); }
     if (tipo === "sessao" && nsl) { var h0 = p.hope; p.hope = lim(p.hope + nsl, 0, 6); mais.push("Slayer: " + nsl + " Slayer Dice → +" + (p.hope - h0) + " Hope"); }
+    // Seraph: "At the end of each session, clear all unspent Prayer Dice."
+    var od = p.classeExtra.oracao || [], npd = od.filter(function (x) { return String(x).trim(); }).length;
+    if (tipo === "sessao" && p.classe === "Seraph" && npd) {
+      p.classeExtra.oracao = od.map(function () { return ""; });
+      mais.push("Prayer Dice: " + (npd === 1 ? "1 dado por gastar limpo" : npd + " dados por gastar limpos"));
+    }
+    // Companheiro (Beastbound): ao marcar o último Stress sai de cena e "remain[s] unavailable until the start of your next
+    // long rest, where they return with 1 Stress cleared."
+    var cp = p.extra.comp, cpm = lim(cp.stressMax, 0, 6);
+    if (tipo === "longo" && p.cartas.subclasse === "Beastbound" && cpm && lim(cp.stress, 0, 6) >= cpm) {
+      cp.stress = cpm - 1; mais.push((cp.nome || "O companheiro") + " volta com 1 Stress limpo");
+    }
     muda(p);
     preenche();
     mostraEstado(NOME_DESCANSO[tipo] + ": " + (n === 1 ? "1 carta endireitada" : n + " cartas endireitadas") + (t ? ", tokens limpos em " + t : "") +
@@ -785,8 +877,14 @@
   $("#cartas").addEventListener("click", function (e) {
     var p = atual();
     if (!p) return;
-    var v = e.target.closest(".c-virar"), tk = e.target.closest(".c-token"), ler = e.target.closest(".c-ler"), ds = e.target.closest("[data-descanso]");
-    if (v) {
+    var v = e.target.closest(".c-virar"), tk = e.target.closest(".c-token"), ler = e.target.closest(".c-ler"), ds = e.target.closest("[data-descanso]"), uso = e.target.closest(".c-uso");
+    if (uso) {
+      var cu = uso.getAttribute("data-uso");
+      p.mesa.viradas[cu] = !p.mesa.viradas[cu];
+      desenhaCartas(p); muda(p);
+      var nu = $$(".c-uso", $("#mesa")).filter(function (x) { return x.getAttribute("data-uso") === cu; })[0];
+      if (nu) nu.focus({ preventScroll: true });
+    } else if (v) {
       var c = v.getAttribute("data-chave");
       if (p.mesa.viradas[c]) delete p.mesa.viradas[c]; else p.mesa.viradas[c] = true;
       desenhaCartas(p); muda(p);
@@ -829,6 +927,8 @@
   // sai com os normais. Os efeitos de uma só rolagem (Sneak Attack, Marked for Death, Ruthless Predator…) ficam no texto.
   // Beastform (Druid): Evasion + bónus, trait + bónus (e +1 de Evolution), o ataque da forma no lugar das armas; Armor e
   // thresholds iguais (a armadura passa a fazer parte do corpo).
+  // Tava's Armor (Book of Ava) só fica marcada como ativa: o escudo vai para quem o Wizard toca (ele ou outra personagem),
+  // por isso a Armor da ficha não muda.
   function formaAtiva(p) { return p.classe === "Druid" ? procura(D.beastforms, p.extra.beastform) : null; }
   function nomeTraco(k) { var t = D.tracos.filter(function (x) { return x.nome.toLowerCase() === k; })[0]; return t ? t.nome : k; }
   function tier(p) { var n = valor(p.nivel) || 1; return n <= 1 ? 1 : n <= 4 ? 2 : n <= 7 ? 3 : 4; }
@@ -846,26 +946,23 @@
     { id: "elemento", nome: "Elemental Incarnation", custo: "1 Stress", fim: "descanso", para: function (p) { return p.classe === "Druid" && p.cartas.subclasse === "Warden of the Elements"; } }
   ];
   var ELEMENTOS = {
-    Fire: "um adversário em Melee que te cause dano leva 1d10 magic damage.",
+    Fire: "um adversário em {M} que te cause dano leva 1d10 magic damage.",
     Earth: "+{P} aos damage thresholds (a tua Proficiency).",
-    Water: "quando causas dano a um adversário em Melee, os outros adversários em Very Close marcam 1 Stress.",
+    Water: "quando causas dano a um adversário em {M}, os outros adversários em Very Close marcam 1 Stress.",
     Air: "pairas e tens advantage nas Agility Rolls."
   };
   function efeitoDisponivel(p, id) { var x = EFEITOS.filter(function (e) { return e.id === id; })[0]; return !!x && x.para(p); }
-  function somaDano(d, extras) { var m = /^(.*?)(\s+(?:phy|mag))?\s*$/.exec(d || ""); return m[1] + extras.join("") + (m[2] || ""); }
+  // Os bónus entram antes do tipo de dano, também no "phy/mag" da Shadowblade (Otherworldly): "1d8+1d6 phy/mag".
+  function somaDano(d, extras) { var m = /^(.*?)(\s+(?:phy|mag)(?:\/(?:phy|mag))?)?\s*$/.exec(d || ""); return m[1] + extras.join("") + (m[2] || ""); }
   // O que está em jogo agora: os bónus a somar e a lista para o quadro.
   function efeitosDe(p) {
-    var r = { lista: [], ev: 0, armor: 0, limiares: 0, ataque: 0, dano: [], tracos: {}, forma: formaAtiva(p) };
+    var r = { lista: [], ev: 0, limiares: 0, ataque: 0, dano: [], tracos: {}, forma: formaAtiva(p) };
     var e = p.efeitos, b = r.forma, prof = valor(p.proficiency) || 1, T = tier(p), st = p.extra.stances, c = p.criacao;
     function nota(chave, nome, texto) { r.lista.push({ chave: chave, nome: nome, texto: texto }); }
     function traco(k, n) { r.tracos[k] = (r.tracos[k] || 0) + n; }
     // O equipamento escolhido: os ±N a um trait (Cumbersome, Very Heavy). Em Beastform contam na mesma, como as outras features
     // das armas (Evasion, Armor): a feature vale "while the weapon is equipped", e a forma só impede usar as armas.
-    [procura(D.armaduras, c.armadura), procura(D.armasPrimarias, c.primaria), procura(D.armasSecundarias, c.secundaria)].forEach(function (a) {
-      if (!a || !a.feature) return;
-      var t = a.feature.texto.replace(/−/g, "-"), re = /([+-]\d+) to (Agility|Strength|Finesse|Instinct|Presence|Knowledge)/g, x;
-      while ((x = re.exec(t))) { traco(x[2].toLowerCase(), Number(x[1])); nota("", a.nome, x[1].replace("-", "−") + " " + x[2] + " (" + a.feature.nome + "), enquanto estiver equipado."); }
-    });
+    equipTracos(p, function (a, n, nome) { traco(nome.toLowerCase(), n); nota("", a.nome, textoValor(n) + " " + nome + " (" + a.feature.nome + "), enquanto estiver equipado."); });
     if (b) {
       var evo = TRACOS.indexOf(p.extra.evolucao) >= 0 ? p.extra.evolucao : "";
       r.ev += b.evasion; traco(b.traco.toLowerCase(), b.bonus); if (evo) traco(evo, 1);
@@ -880,13 +977,14 @@
       r.dano.push("+" + pd); nota("fury", "Patron’s Fury", "+" + pd + " (Patron Dice) a cada dano, até causares Severe damage ou a cena acabar.");
     }
     if (efeitoDisponivel(p, "unstoppable") && e.unstoppable) {
-      var u = valor(p.classeExtra.unstoppable) || 1;
-      r.dano.push("+" + u); nota("unstoppable", "Unstoppable", "+" + u + " ao dano (o valor do Unstoppable Die); o dano físico desce um threshold; não podes ficar Restrained nem Vulnerable.");
+      var u = valor(p.classeExtra.unstoppable) || 1, mu = maxUnstoppable(p);
+      r.dano.push("+" + u); nota("unstoppable", "Unstoppable", "+" + u + " ao dano (o valor do Unstoppable Die, um d" + mu + "); o dano físico desce um threshold; não podes ficar Restrained nem Vulnerable. O dado sobe 1 cada vez que o teu dano marca HP; se passar de " + mu + ", sai e acaba o Unstoppable.");
     }
-    if (efeitoDisponivel(p, "tava") && e.tava) { r.armor += 1; nota("tava", "Tava’s Armor", "+1 Armor Score até descansares."); }
+    // "Spend a Hope to give a target you can touch a +1 bonus to their Armor Score until their next rest or you cast Tava’s Armor again."
+    if (efeitoDisponivel(p, "tava") && e.tava) nota("tava", "Tava’s Armor", "+1 Armor Score em quem tocaste (tu ou outra personagem), até ao próximo descanso dessa pessoa ou até a lançares outra vez. A Armor da tua ficha não muda: se o escudo for teu, conta tu o +1.");
     if (efeitoDisponivel(p, "elemento") && ELEMENTOS[e.elemento]) {
       if (e.elemento === "Earth") r.limiares += prof;
-      nota("elemento", "Elemental Incarnation: " + e.elemento, ELEMENTOS[e.elemento].replace("{P}", prof) + " Até levares Severe damage ou descansares.");
+      nota("elemento", "Elemental Incarnation: " + e.elemento, ELEMENTOS[e.elemento].replace("{P}", prof).replace("{M}", alcance(p, "Melee")) + " Até levares Severe damage ou descansares.");
     }
     if (p.cartas.subclasse === "Martial Artist" && st.ativa) {
       var s0 = procura((D.stances || {}).tier1, st.ativa), quando = " Até levares Severe damage, marcares o último HP, mudares de stance ou a cena acabar.";
@@ -904,6 +1002,17 @@
     else if (chave === "stance") p.extra.stances.ativa = "";
     else if (chave === "elemento") p.efeitos.elemento = "";
     else if (chave in p.efeitos) p.efeitos[chave] = false;
+    // Unstoppable: "When the die’s value would exceed its maximum value or when the scene ends, remove the die and drop out of Unstoppable."
+    if (chave === "unstoppable") p.classeExtra.unstoppable = "";
+  }
+  // Unstoppable Die: "At level 1, your Unstoppable Die is a d4. … At level 5, your Unstoppable Die increases to a d6."
+  function maxUnstoppable(p) { return (valor(p.nivel) || 1) >= 5 ? 6 : 4; }
+  // Ao marcar o último HP acabam a Beastform e a stance ativa; devolve o que acabou, para a mensagem.
+  function saiNoUltimoHP(p) {
+    var sai = [];
+    if (formaAtiva(p)) { sai.push("Beastform (" + p.extra.beastform + ")"); acaba(p, "forma"); }
+    if (p.cartas.subclasse === "Martial Artist" && p.extra.stances.ativa) { sai.push("stance " + p.extra.stances.ativa); acaba(p, "stance"); }
+    return sai;
   }
   // Ao descansar acabam os estados "até ao próximo descanso" e os da cena; no fim da sessão, os da cena (a Beastform fica).
   function acabaEfeitos(p, tipo) {
@@ -911,7 +1020,7 @@
     EFEITOS.forEach(function (x) {
       if (!e[x.id] || (tipo === "sessao" && x.fim !== "cena")) return;
       fim.push(x.id === "elemento" ? x.nome + " (" + e.elemento + ")" : x.nome);
-      e[x.id] = x.id === "elemento" ? "" : false;
+      acaba(p, x.id);
     });
     if (p.extra.stances.ativa) { fim.push("stance " + p.extra.stances.ativa); p.extra.stances.ativa = ""; }
     return fim;
@@ -977,9 +1086,8 @@
       x.value = v; x.readOnly = true; x.classList.add("em-forma");
       x.title = "Valor com o que está em jogo (quadro «Em jogo», no topo da ficha). O valor guardado não muda.";
     }
-    var ev = valor(p.evasion), ar = valor(p.armor);
+    var ev = valor(p.evasion);
     if (r.ev && ev !== null) mostra("evasion", String(ev + r.ev));
-    if (r.armor && ar !== null) mostra("armor", String(ar + r.armor));
     if (r.limiares) ["major", "severe"].forEach(function (k) { var v = valor(p.limiares[k]); if (v !== null) mostra("limiares." + k, String(v + r.limiares)); });
     Object.keys(r.tracos).forEach(function (k) { if (r.tracos[k]) mostra("tracos." + k, textoValor((valor(p.tracos[k]) || 0) + r.tracos[k])); });
     var linhas = b ? { primaria: { nome: b.nome + " (Beastform)", traco: b.tracoAtaque + " " + alcance(p, b.alcance), dano: prof + b.dano,
@@ -1044,15 +1152,17 @@
       var bl = $("#beastform-lista"), atual_ = procura(D.beastforms, p.extra.beastform);
       bl.textContent = "";
       var ev = valor(p.evasion), evo = TRACOS.indexOf(p.extra.evolucao) >= 0 ? nomeTraco(p.extra.evolucao) : "";
+      // Reach (Giant): o ataque Melee da forma conta como Very Close, como na frente da ficha.
+      var alcR = function (r) { return alcance(p, r) + (alcance(p, r) !== r ? " (Reach)" : ""); };
       $("#beastform-evolucao").hidden = !atual_;
       $("#beastform-ativa").textContent = atual_
-        ? "Em Beastform: " + atual_.nome + ". Evasion " + (ev !== null ? ev + atual_.evasion : "+" + atual_.evasion) + ", " + atual_.traco + " +" + atual_.bonus + (evo ? ", " + evo + " +1 (Evolution)" : "") + ", ataque " + atual_.alcance + " " + atual_.tracoAtaque + " " + atual_.dano + " (com a tua Proficiency). A frente da ficha mostra estes valores até saíres da forma."
+        ? "Em Beastform: " + atual_.nome + ". Evasion " + (ev !== null ? ev + atual_.evasion : "+" + atual_.evasion) + ", " + atual_.traco + " +" + atual_.bonus + (evo ? ", " + evo + " +1 (Evolution)" : "") + ", ataque " + alcR(atual_.alcance) + " " + atual_.tracoAtaque + " " + atual_.dano + " (com a tua Proficiency). A frente da ficha mostra estes valores até saíres da forma."
         : "Para te transformares, marca 1 Stress (ou gasta 3 Hope, com Evolution) e escolhe a forma. Ao marcares o último HP, sais da forma.";
       (D.beastforms || []).forEach(function (b0) {
         var ativa = atual_ && atual_.nome === b0.nome, c = el("div", "f-bloco f-beast" + (ativa ? " ativa" : ""));
         c.appendChild(el("h4", "f-sub", b0.nome));
         c.appendChild(el("p", "f-ajuda", b0.exemplos));
-        c.appendChild(el("p", "f-beast-numeros", b0.traco + " +" + b0.bonus + " · Evasion +" + b0.evasion + " · " + b0.alcance + " " + b0.tracoAtaque + " " + b0.dano));
+        c.appendChild(el("p", "f-beast-numeros", b0.traco + " +" + b0.bonus + " · Evasion +" + b0.evasion + " · " + alcR(b0.alcance) + " " + b0.tracoAtaque + " " + b0.dano));
         c.appendChild(el("p", "", "Advantage on: " + b0.vantagem));
         b0.features.forEach(function (f) { c.appendChild(paragrafo(f.nome + ": " + f.texto)); });
         var b = el("button", "botao pequeno no-print", ativa ? "Sair da forma" : "Transformar-me");
@@ -1193,7 +1303,7 @@
         else m.avisos.push(f.nome + ": " + x[1].replace("-", "−") + " to " + x[2]);
       }
       if (/bonus to your damage thresholds equal to your Spellcast trait/.test(t)) {
-        var tr = spellTrait(p), v = tr ? valor(p.tracos[tr.toLowerCase()]) : null;
+        var tr = spellTrait(p), v = tr ? tracoEfetivo(p, tr.toLowerCase()) : null;
         m.limiares += Math.max(0, v || 0);
       }
     });
@@ -1207,7 +1317,9 @@
   function armaNaFicha(a, trait, p) {
     // o dano usa a Proficiency (SRD, passo 5): tantos dados quantos a Proficiency
     var dano = (p ? proficiencia(p) : 1) + a.dano, feature = a.feature ? a.feature.nome + ": " + a.feature.texto : "";
-    if (p && alcance(p, a.range) !== a.range) feature += (feature ? " · " : "") + NOTA_REACH;
+    // Versatile com Melee (Scepter, Casting Dagger): o Reach também vale para as estatísticas alternativas.
+    var versMelee = !!a.feature && a.feature.nome === "Versatile" && /\bMelee\b/.test(a.feature.texto);
+    if (p && (alcance(p, a.range) !== a.range || (versMelee && temReach(p)))) feature += (feature ? " · " : "") + NOTA_REACH;
     // Warrior (Combat Training): "When you deal physical damage, you gain a bonus to your damage roll equal to your level."
     if (p && p.classe === "Warrior" && / phy$/.test(a.dano)) {
       var nv = valor(p.nivel) || 1, m = /^(.*?)(?:\+(\d+))?( phy)$/.exec(dano);
@@ -1248,17 +1360,19 @@
     if (cl) {
       var ev = cl.evasion + m.ev + permanente(p, "Evasion");
       // Untouchable: "Gain a bonus to your Evasion equal to half your Agility" (arredonda-se para cima, como manda o SRD).
-      if (temCarta(p, "Untouchable")) ev += Math.max(0, Math.ceil((valor(p.tracos.agility) || 0) / 2));
+      // A Agility é a de jogo: com o −1 to Agility da Full Plate (Very Heavy), o bónus desce.
+      if (temCarta(p, "Untouchable")) ev += Math.max(0, Math.ceil(tracoEfetivo(p, "agility") / 2));
       if (c.primaria === GOLPE) ev += 1;          // I Am the Weapon: +1 Evasion com o Brawler's Strike
       out.evasion = String(ev);
     }
     if (ar || c.armadura === SEM_ARMADURA) {
       var base, score;
       if (ar) { base = ar.limiares.split("/").map(Number); score = ar.score; }
-      else if (temCarta(p, "Bare Bones")) { base = [[9, 19], [11, 24], [13, 31], [15, 38]][tier(p) - 1]; score = 3 + (valor(p.tracos.strength) || 0); }
+      else if (temCarta(p, "Bare Bones")) { base = [[9, 19], [11, 24], [13, 31], [15, 38]][tier(p) - 1]; score = 3 + tracoEfetivo(p, "strength"); }
       else { base = [0, nv]; score = 0; }         // sem armadura: Major = nível, Severe = 2 × nível
       var ex = m.limiares + permanente(p, "damage thresholds");
-      out.armor = String(Math.max(0, score + m.armor + permanente(p, "Armor Score")));
+      // "A PC’s Armor Score can’t exceed 12."
+      out.armor = String(Math.min(12, Math.max(0, score + m.armor + permanente(p, "Armor Score"))));
       out.major = String(base[0] + nv + ex);
       out.severe = String(base[1] + nv + ex + permanente(p, "Severe damage threshold"));   // Rugged (Juggernaut): +3 ao Severe
     }
@@ -1460,8 +1574,9 @@
     }
   }
   function escolheCarta(p, campo, v, foco) {
-    var hAntes = heritageDe(p.cartas), sAntes = p.cartas.subclasse, bAntes = bonusSlots(p), iAntes = inventarioDe(p);
+    var hAntes = heritageDe(p.cartas), sAntes = p.cartas.subclasse, bAntes = bonusSlots(p), iAntes = inventarioDe(p), cAntes = p.cartas.comunidade;
     p.cartas[campo] = v;
+    if (campo === "comunidade") tiraPerguntasComunidade(p, cAntes);
     p.inventario = troca(p.inventario, iAntes, inventarioDe(p));
     p.heritage = troca(p.heritage, hAntes, heritageDe(p.cartas));
     p.subclasse = troca(p.subclasse, sAntes, p.cartas.subclasse);
@@ -1496,6 +1611,13 @@
       l.appendChild(campoTexto("Experience " + (i + 1) + " (+2)", cp.exp[i].texto, function (v) { cp.exp[i].texto = v; cp.exp[i].bonus = v ? "+2" : ""; muda(p); preenche(); atualizaFalta(p); }));
     });
     l.appendChild(campoTexto("Standard attack", cp.ataque, function (v) { cp.ataque = v; muda(p); preenche(); }, { placeholder: "morde, investe, ataca do alto…" }));
+    // SRD, passo 4 do companheiro: "Choose whether they deal physical or magic damage."
+    var tl = el("label", "a-campo"), ts = el("select", "");
+    tl.appendChild(el("span", "", "Damage type"));
+    [["phy", "phy (physical)"], ["mag", "mag (magic)"]].forEach(function (x) { var o = el("option", "", x[1]); o.value = x[0]; ts.appendChild(o); });
+    ts.value = cp.tipo === "mag" ? "mag" : "phy";
+    ts.addEventListener("change", function () { cp.tipo = ts.value; muda(p); preenche(); });
+    tl.appendChild(ts); l.appendChild(tl);
     aCorpo.appendChild(l);
     aCorpo.appendChild(el("p", "note", "Evasion " + ((D.companheiro || {}).evasion || 10) + ", dano " + ((D.companheiro || {}).dano || "d6") + " em " + ((D.companheiro || {}).alcance || "Melee") + ". Ideias do SRD: " + ((D.companheiro || {}).exemplos || []).join(", ") + "."));
   }
@@ -1589,7 +1711,7 @@
     aCorpo.appendChild(el("p", "note", "Uma arma principal de duas mãos, ou uma de uma mão e uma secundária de uma mão. Com Proficiency 1, o dano é 1 dado da arma mais o modificador."));
     if (ignoraBurden(p)) aCorpo.appendChild(el("p", "note a-ok", "Warrior (Combat Training): ignoras o burden, por isso podes juntar uma secundária a uma arma de duas mãos."));
     var prim = D.armasPrimarias || [], sem = !tr;
-    var grupos = p.classe === "Brawler" ? [{ titulo: "Sem armas (I Am the Weapon)", itens: [[GOLPE, GOLPE + " — trait à escolha, Melee, d8+d6 phy, +1 Evasion"]] }] : [];
+    var grupos = p.classe === "Brawler" ? [{ titulo: "Sem armas (I Am the Weapon)", itens: [[GOLPE, GOLPE + " — trait à escolha, " + alcance(p, "Melee") + (temReach(p) ? " (Reach)" : "") + ", d8+d6 phy, +1 Evasion"]] }] : [];
     grupos = grupos.concat([
       { titulo: "Armas físicas", itens: prim.filter(function (a) { return !a.magica && !a.cadeira; }).map(function (a) { return [a.nome, desc(a)]; }) },
       { titulo: "Armas mágicas" + (sem ? " (precisam de spellcast trait)" : ""), itens: prim.filter(function (a) { return a.magica && !a.cadeira; }).map(function (a) { return [a.nome, desc(a), sem]; }) },
@@ -1694,6 +1816,9 @@
     if (p.classe === "Warlock") {
       aCorpo.appendChild(el("h4", "a-sub", "O teu patrono"));
       aCorpo.appendChild(el("p", "note", "No Ducado, pode ser um santo, uma moura encantada, um ser feérico… Combina a esfera de influência com o GM."));
+      // Os exemplos da caixa lateral do Warlock no SRD ("Sphere of Influence Examples"), que não são uma feature.
+      var esf = (classe(p.classe) || {}).esferas || [];
+      if (esf.length) aCorpo.appendChild(el("p", "note", "Exemplos de sphere of influence do SRD: " + esf.join(", ") + "."));
       var lw = el("div", "a-linha");
       lw.appendChild(campoTexto("Patron’s name", cx.patrono, function (v) { cx.patrono = v; muda(p); preenche(); }));
       lw.appendChild(campoTexto("Sphere of influence", cx.esfera, function (v) { cx.esfera = v; muda(p); preenche(); }, { placeholder: "Nature, Chaos, Wisdom, Love, War, Justice, Death…" }));
@@ -1707,17 +1832,24 @@
       aCorpo.appendChild(el("h4", "a-sub", titulo));
       aCorpo.appendChild(el("p", "note", nota));
       var atuais = p[chave].map(function (x) { return x.pergunta; }).filter(Boolean);
+      // As que já estão na ficha e não são destas listas (de outra comunidade, ou escritas à mão) contam para as 3:
+      // aparecem também, para se verem e se poderem tirar.
+      var deFora = atuais.filter(function (q) { return lista.indexOf(q) < 0; });
       var g = el("div", "a-perguntas");
-      lista.forEach(function (q) {
+      lista.concat(deFora).forEach(function (q) {
         var sim = atuais.indexOf(q) >= 0, lab = el("label", "a-pergunta" + (sim ? " escolhida" : "")), cb = el("input", "");
         cb.type = "checkbox"; cb.checked = sim; cb.disabled = !sim && atuais.length >= 3; cb.setAttribute("data-foco", chave + ":" + q);
         cb.addEventListener("change", function () {
           var qs = p[chave].map(function (x) { return x.pergunta; });
-          if (cb.checked) { var i = qs.indexOf(""); if (i >= 0) p[chave][i].pergunta = q; }
-          else { var j = qs.indexOf(q); if (j >= 0) p[chave][j].pergunta = ""; }
+          // Marcar: vai para um lugar vazio (de preferência sem resposta solta). Desmarcar: sai a pergunta com a resposta dela.
+          var livres = qs.map(function (x, k) { return x ? -1 : k; }).filter(function (k) { return k >= 0; });
+          var i = livres.filter(function (k) { return !temResposta(p[chave][k]); }).concat(livres)[0];
+          if (cb.checked) { if (i !== undefined) p[chave][i].pergunta = q; }
+          else { var j = qs.indexOf(q); if (j >= 0) { p[chave][j].pergunta = ""; p[chave][j].resposta = ""; } }
           depois(p, chave + ":" + q);
         });
         lab.appendChild(cb); lab.appendChild(document.createTextNode(" " + q));
+        if (deFora.indexOf(q) >= 0) lab.appendChild(el("small", "", " (já estava na ficha)"));
         g.appendChild(lab);
       });
       aCorpo.appendChild(g);
@@ -1725,7 +1857,7 @@
     var cl = classe(p.classe), co = procura(D.comunidades, p.cartas.comunidade), du = D.ducado || {};
     escolheAte3("Background questions (até 3)", "As da tua classe e as da tua comunidade. As respostas escrevem-se no verso da ficha.",
       (cl ? cl.perguntas : []).concat(co ? co.perguntas : []), "background");
-    escolheAte3("Connections (até 3)", "Para perguntar aos outros jogadores: as da tua classe e as do Ducado.",
+    escolheAte3("Connections (até 3)", "Para perguntar aos outros jogadores: as da tua classe e as do Ducado. À mesa, propõe pelo menos uma ligação a cada personagem; cada um aceita as que quiser e recusa as outras.",
       (cl ? cl.ligacoes : []).concat(du.ligacoesDucado || []), "ligacoes");
   }
 
@@ -1760,7 +1892,11 @@
     var p = atual();
     if (!p) return;
     var t = e.target.closest("[data-efeito]"), a = e.target.closest("[data-acabar]"), id;
-    if (t) { id = t.getAttribute("data-efeito"); p.efeitos[id] = !p.efeitos[id]; }
+    if (t) {
+      id = t.getAttribute("data-efeito");
+      if (p.efeitos[id]) acaba(p, id);
+      else { p.efeitos[id] = true; if (id === "unstoppable") p.classeExtra.unstoppable = "1"; }   // Unstoppable Die: "starting with the 1 value facing up"
+    }
     else if (a) { id = a.getAttribute("data-acabar"); acaba(p, id); }
     else return;
     muda(p); preenche();
@@ -1784,4 +1920,21 @@
   carrega();
   if (atual()) { ficha.hidden = false; preenche(); }
   desenhaLista();
+  // Vindo da página das pré-geradas (fichas.html?pregerada=<ficheiro>): importa essa ficha do próprio site e abre-a.
+  // O endereço volta logo a fichas.html, para recarregar a página não a importar outra vez.
+  var pg = /^\?pregerada=([a-z0-9-]{1,40})$/.exec(location.search);
+  if (pg) {
+    history.replaceState(null, "", location.pathname + location.hash);
+    fetch("pregeradas/" + pg[1] + ".json").then(function (r) {
+      if (!r.ok) throw new Error("não está no site");
+      return r.text();
+    }).then(function (texto) {
+      var ids = junta(texto);
+      guarda();
+      if (!ids.length) { desenhaLista(); mensagem("Ficou a ficha que já tinhas: com mais uma, passavas das " + MAX_FICHAS + " fichas neste browser."); return; }
+      abre(ids[0], true);
+      var p = atual();
+      mensagem("Personagem pré-gerada aberta: " + (p && p.nome || "Sem nome") + ". Fica guardada neste browser.");
+    }).catch(function (e) { mensagem("Não foi possível abrir a personagem pré-gerada: " + e.message + "."); });
+  }
 })();

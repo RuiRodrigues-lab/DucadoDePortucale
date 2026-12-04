@@ -21,7 +21,7 @@ O projeto completo tem duas partes:
 
 A separação é uma regra do projeto: nada do material do mestre entra aqui.
 
-## O site (8 páginas)
+## O site (9 páginas)
 
 | Página | O que tem |
 |---|---|
@@ -29,6 +29,7 @@ A separação é uma regra do projeto: nada do material do mestre entra aqui.
 | **Mapa** (`mapa.html`) | Mapa clicável com 34 lugares: cada pino abre a descrição e as distâncias a pé. Filtros por tipo de lugar que levam à secção certa da lista. Tabela de distâncias e lugares fora do Ducado |
 | **Regras** (`regras.html`) | Resumo das regras do SRD 2.0 para ter à mão durante o jogo, com as duas regras da casa da campanha |
 | **Personagem** (`personagem.html`) | Criação de personagem passo a passo: as classes com a cara do Ducado, as ancestralidades, as comunidades com perguntas de background ligadas a lugares reais |
+| **Pré-geradas** (`pregeradas.html`) | Seis personagens de nível 1 prontas a jogar, com retrato, números, cartas e história, ligadas umas às outras. «Usar esta personagem» abre a ficha na página de fichas (fica guardada no browser); também há o PDF para imprimir (frente e verso em A4) e o ficheiro para importar |
 | **Fichas** (`fichas.html`) | Fichas de personagem guardadas no browser: a mesma organização da ficha de cada classe, para preencher, marcar durante o jogo (HP, Stress, Hope, Armor Slots, gold) e imprimir em A4. Assistente de criação em 8 passos, com as ideias do Ducado. Folhas extra quando a personagem as usa: o companheiro do Ranger Beastbound, as Martial Stances do Brawler e as Beastforms do Druid. Mesa de cartas (ancestralidade, comunidade, subclasse e cartas de domínio, refeitas a partir do SRD) para virar de lado, pôr tokens e fazer descansos. Lista de personagens, exportar e importar |
 | **Lendas** (`lendas.html`) | As lendas do povo, arrumadas por onde se encontram: fontes e águas, serras, encruzilhadas, adros e castros, a casa à noite |
 | **À mesa** (`mesa.html`) | Princípios de jogador, perguntas para a sessão zero e ferramentas de segurança |
@@ -40,7 +41,7 @@ A separação é uma regra do projeto: nada do material do mestre entra aqui.
 - **Gerador em Python (só biblioteca padrão).** `fonte/site.py` junta o texto de cada página com o cabeçalho, o menu e o rodapé comuns. Também constrói a página do mapa: os pinos, os cartões de cada lugar e as distâncias, calculadas a partir de uma só lista de rotas.
 - **Mapa desenhado por código a partir de coordenadas reais.** Cada lugar é guardado em latitude e longitude. Um script com Pillow converte as coordenadas para píxeis sobre um mapa-base da região. A conversão usa uma transformação afim ajustada por mínimos quadrados a seis cidades de controlo, mais uma correção por distância inversa para os pontos de controlo baterem certo. O mesmo script desenha as estradas romanas e as serras, e exporta a posição de cada lugar em percentagem (`fonte/posicoes.json`) para os pinos do site ficarem sempre alinhados com a imagem.
 - **Mapa interativo em JavaScript simples.** Tocar num pino mostra o lugar por baixo do mapa e guarda-o no endereço (`#lugar-…`), para se poder partilhar a ligação. Quando os pinos estão tão perto que se tapam (Portucale e Cale, Braga e Dume, e muitos mais no telemóvel), o toque escolhe o lugar mais perto do dedo e o painel mostra os vizinhos em “Aqui perto”. Os filtros mostram só um tipo de lugar no mapa e na lista e levam à secção respetiva.
-- **Funciona sem rede (PWA).** Na primeira visita, um service worker (`sw.js`) guarda o site todo no telemóvel ou no computador: as 8 páginas, o mapa, o estilo e as letras. À mesa, sem rede, o site abre na mesma, e pode ser instalado como app (“Adicionar ao ecrã principal”). Com rede, tudo vem da versão mais recente do servidor; se a rede falhar, demorar mais de 3 segundos ou o servidor estiver em baixo, abre a cópia guardada. O `sw.js` é gerado pelo `site.py` com uma versão calculada a partir de todos os ficheiros de `docs/`: quando algum muda, os browsers vão buscar tudo de novo e apagam a cópia antiga.
+- **Funciona sem rede (PWA).** Na primeira visita, um service worker (`sw.js`) guarda o site todo no telemóvel ou no computador: as 9 páginas, o mapa, o estilo e as letras. À mesa, sem rede, o site abre na mesma, e pode ser instalado como app (“Adicionar ao ecrã principal”). Com rede, tudo vem da versão mais recente do servidor; se a rede falhar, demorar mais de 3 segundos ou o servidor estiver em baixo, abre a cópia guardada. O `sw.js` é gerado pelo `site.py` com uma versão calculada a partir de todos os ficheiros de `docs/`: quando algum muda, os browsers confirmam cada ficheiro com o servidor, descarregam só os que mudaram e apagam a cópia antiga.
 - **Fichas de personagem no browser.** A página de fichas segue a organização da ficha oficial de cada classe, com desenho próprio: a licença da comunidade não deixa copiar o design da Darrington Press. Guarda as personagens no `localStorage` a cada mudança. Exporta e importa ficheiros JSON, para fazer cópias ou passar a ficha ao GM. Os ficheiros importados são validados campo a campo e nunca entram como HTML. Dois separadores abertos não apagam as alterações um do outro. A impressão usa uma folha de estilo própria (`fichas-print.css`): frente e verso em duas páginas A4, a preto e branco, com o texto das cartas no verso. A mesa de cartas simula o jogo à mesa: cada carta usada vira-se de lado, e o Short rest, o Long rest e o Fim de sessão endireitam as cartas e limpam os tokens conforme o que cada carta diz (“once per rest”, “once per long rest”, “at the end of each session”). Os dados vêm do SRD 2.0 por um script que lê o PDF coluna a coluna, e as tabelas pela posição das colunas. Os testes confirmam cada frase e cada linha das tabelas com uma segunda leitura, feita com outra ferramenta.
 - **Assistente de criação.** Oito passos, os do guia de personagem: classe, subclasse, ancestralidade e comunidade, traits, equipamento, cartas, Experiences e background. Cada escolha vai logo para a ficha, com as regras do SRD já aplicadas:
   - os traits distribuem-se como +2, +1, +1, +0, +0, −1;
@@ -54,13 +55,16 @@ A separação é uma regra do projeto: nada do material do mestre entra aqui.
 - **Tema escuro em violeta e ouro.** Cores definidas como variáveis CSS, tipografia de iluminura (Uncial Antiqua) com Alegreya Sans. As letras vêm do próprio site (`docs/fontes/`, licença SIL Open Font License, com o texto ao lado) e não do Google Fonts, por isso quem visita não manda o seu endereço IP a terceiros.
 - **Acessível e responsivo.** Funciona em telemóvel (sem scroll horizontal; as tabelas largas deslizam dentro de uma caixa). Botões com `aria-pressed`, foco visível, `prefers-reduced-motion` respeitado e uma folha de estilo para imprimir.
 - **Base histórica.** Os lugares que não vêm do texto original têm base documental do século X: *civitates* e castelos de fronteira (segundo o estudo de Mário Jorge Barroca), mosteiros, testemunhos moçárabes e salinas.
-- **Verificado por testes.** No projeto completo, uma bateria de 707 testes automáticos confirma que o site, os mapas e o material do mestre dizem o mesmo. Por exemplo, cada lugar do mapa tem pino, cartão e secção. Os testes confirmam também que as distâncias batem certo em todo o lado, que o site não tem spoilers e que a licença está cumprida. Esses testes ficam no repositório privado.
+- **Verificado por testes.** No projeto completo, uma bateria de 727 testes automáticos confirma que o site, os mapas e o material do mestre dizem o mesmo. Por exemplo, cada lugar do mapa tem pino, cartão e secção. Os testes confirmam também que as distâncias batem certo em todo o lado, que o site não tem spoilers e que a licença está cumprida. Esses testes ficam no repositório privado.
 
 ## Estrutura
 
 ```
 docs/                    o site publicado (Netlify)
-  index.html, mapa.html, regras.html, personagem.html, fichas.html, lendas.html, mesa.html, gm.html
+  index.html, mapa.html, regras.html, personagem.html, pregeradas.html, fichas.html, lendas.html, mesa.html, gm.html
+  pregeradas/*.json      as fichas das personagens pré-geradas (formato da página de fichas), postas aqui por um script privado
+  pregeradas/*.pdf       a ficha de cada uma em PDF (a folha impressa da página de fichas), impressa pelo mesmo script
+  img/pregeradas/*.jpg   os retratos das pré-geradas (iluminuras em fundo branco), postos aqui pelo mesmo script
   estilo.css             tema e layout (editado diretamente)
   site.js                mapa clicável, filtros e registo do service worker (editado diretamente)
   manifest.json          nome, cores e ícones da app (editado diretamente)
@@ -77,7 +81,7 @@ docs/                    o site publicado (Netlify)
   favicon.ico            ícone do separador, gerado pelo icones.py
   img/icone-*.png        ícones da app (192, 512 e 180 para o iPhone), gerados pelo icones.py
 fonte/
-  site.py                gera as 8 páginas de docs/ e o sw.js
+  site.py                gera as 9 páginas de docs/ e o sw.js (a das pré-geradas a partir de docs/pregeradas/)
   icones.py              gera os ícones da app (precisa do Pillow)
   posicoes.json          posição de cada lugar no mapa, em percentagem
   paginas/               o texto de cada página

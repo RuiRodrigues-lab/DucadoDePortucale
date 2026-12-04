@@ -1,143 +1,5 @@
-<title>Criar Personagem no Ducado</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap">
-<style>
-/* Layout: uma coluna de leitura (~46rem) com índice dos 9 passos; cores de iluminura moçárabe (índigo, ocre, vermelhão, oliva) sobre um neutro frio */
-:root {
-  --bg: #f4f5f8;
-  --surface: #ffffff;
-  --fg: #1d2033;
-  --muted: #565b74;
-  --line: #d8dbe6;
-  --indigo: #2c3b8f;
-  --indigo-soft: #e6e9f7;
-  --ochre: #a8741c;
-  --vermilion: #b0402c;
-  --olive: #56662a;
-  --display: "Uncial Antiqua", "Palatino Linotype", Georgia, serif;
-  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
-  --caps: "Alegreya Sans SC", "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #12131c; --surface: #1a1c29; --fg: #e8e9f0; --muted: #a6aac0; --line: #2d3044;
-    --indigo: #9aa6ff; --indigo-soft: #23284a; --ochre: #e2b55e; --vermilion: #f08068; --olive: #b9c67c;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #12131c; --surface: #1a1c29; --fg: #e8e9f0; --muted: #a6aac0; --line: #2d3044;
-  --indigo: #9aa6ff; --indigo-soft: #23284a; --ochre: #e2b55e; --vermilion: #f08068; --olive: #b9c67c;
-  color-scheme: dark;
-}
-
-* { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--fg);
-  font-family: var(--body); font-size: 1.075rem; line-height: 1.6;
-}
-.wrap {
-  max-width: 48rem; margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 2.5rem 4rem;
-  display: grid; gap: 2.75rem;
-}
-h1, h2, h3 { text-wrap: balance; margin: 0; }
-p { margin: 0; }
-a { color: var(--indigo); }
-a:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; border-radius: 4px; }
-.eyebrow {
-  font-family: var(--caps); font-weight: 500; letter-spacing: .08em; text-transform: lowercase;
-  color: var(--muted); font-size: .95rem;
-}
-.term { font-style: italic; }
-
-/* Cabeçalho */
-header { display: grid; gap: 1rem; }
-h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.1rem, 6vw, 3.2rem); line-height: 1.1; color: var(--indigo); }
-.lead { font-size: 1.2rem; color: var(--fg); max-width: 40rem; }
-.diffs {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-  padding: 1.1rem 1.25rem; display: grid; gap: .75rem;
-}
-.diffs ol { margin: 0; padding-left: 1.3rem; display: grid; gap: .4rem; }
-.diffs li::marker { color: var(--vermilion); font-weight: 700; }
-.note { color: var(--muted); font-size: .98rem; }
-
-/* Índice dos passos */
-nav.steps { display: flex; flex-wrap: wrap; gap: .5rem; }
-nav.steps a {
-  display: inline-flex; align-items: center; gap: .45rem; text-decoration: none;
-  border: 1px solid var(--line); background: var(--surface); color: var(--fg);
-  border-radius: 999px; padding: .3rem .8rem .3rem .35rem; font-size: .95rem;
-}
-nav.steps a b {
-  font-family: var(--display); font-weight: 400; color: var(--surface); background: var(--indigo);
-  width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-size: .9rem;
-}
-nav.steps a:hover { border-color: var(--indigo); }
-
-/* Passos */
-section { display: grid; gap: 1rem; scroll-margin-top: 1rem; }
-.step-head { display: flex; align-items: baseline; gap: .9rem; border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
-.step-num { font-family: var(--display); color: var(--ochre); font-size: 2.4rem; line-height: 1; min-width: 2rem; }
-h2 { font-family: var(--body); font-weight: 700; font-size: 1.5rem; }
-h3 { font-family: var(--caps); font-weight: 700; font-size: 1.15rem; letter-spacing: .03em; color: var(--indigo); }
-ul.plain { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
-ul.plain li::marker { color: var(--ochre); }
-
-/* Tabelas */
-.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-table { border-collapse: collapse; width: 100%; min-width: 30rem; font-size: 1rem; }
-th, td { text-align: left; vertical-align: top; padding: .55rem .8rem; border-bottom: 1px solid var(--line); }
-tr:last-child td { border-bottom: 0; }
-th { font-family: var(--caps); font-weight: 700; color: var(--muted); letter-spacing: .04em; font-size: .95rem; }
-td:first-child { font-weight: 700; white-space: nowrap; }
-table.compact { min-width: 0; }
-table.compact td:first-child { white-space: normal; }
-.two-col { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
-.two-col > * { min-width: 0; }
-.no { color: var(--vermilion); }
-.inline-list { margin: 0; }
-.inline-list b { color: var(--indigo); }
-
-/* Cartões: ancestralidades e comunidades */
-.cards { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
-.card {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-  padding: 1rem 1.1rem; display: grid; gap: .55rem; align-content: start; min-width: 0;
-}
-.card-top { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
-.card-top strong { font-size: 1.12rem; }
-.chip {
-  font-family: var(--caps); font-weight: 700; font-size: .85rem; letter-spacing: .05em;
-  color: var(--indigo); background: var(--indigo-soft); border-radius: 6px; padding: .05rem .5rem;
-}
-.who { color: var(--muted); }
-.feat { border-top: 1px dashed var(--line); padding-top: .55rem; }
-.feat b { color: var(--olive); }
-.qs { font-size: .98rem; display: grid; gap: .2rem; }
-.qs span { font-family: var(--caps); font-weight: 700; color: var(--ochre); font-size: .85rem; letter-spacing: .05em; }
-
-/* Traits */
-.traits { display: flex; flex-wrap: wrap; gap: .5rem; }
-.traits span {
-  font-family: var(--display); font-size: 1.35rem; color: var(--indigo);
-  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
-  min-width: 3.2rem; text-align: center; padding: .25rem .6rem; font-variant-numeric: tabular-nums;
-}
-.callout { border-left: 3px solid var(--ochre); padding: .2rem 0 .2rem 1rem; }
-
-footer { color: var(--muted); font-size: .92rem; border-top: 1px solid var(--line); padding-top: 1rem; }
-
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-}
-</style>
-
+<!-- Fonte da página personagem.html do site: o site.py só usa o corpo do guia (o bloco «wrap», até ao rodapé);
+     o cabeçalho, o menu, o estilo e o rodapé da página vêm do próprio site (site.py e docs/estilo.css). -->
 <div class="wrap">
   <header>
     <p class="eyebrow">Ducado de Portucale</p>
@@ -356,7 +218,7 @@ footer { color: var(--muted); font-size: .92rem; border-top: 1px solid var(--lin
       <li>Começas com <strong>duas Experiences a +2</strong>. A campanha é toda de nível 1, por isso ficas com estas duas: escolhe bem.</li>
       <li><strong>Antes de rolar</strong>, diz que a usas e <strong>gasta 1 Hope</strong>: somas o +2 à rolagem. Serve em action rolls e em reaction rolls.</li>
       <li>Podes usar <strong>mais do que uma</strong> na mesma rolagem, gastando 1 Hope por cada.</li>
-      <li>Ligam-se a outras regras: a Adaptability dos humanos, a Found Family dos Reborne e o companheiro do Ranger Beastbound, que tem duas Experiences próprias.</li>
+      <li>Ligam-se a outras regras: a Adaptability dos humanos, a Found Family dos Reborne, o Adept do Wizard da School of Knowledge (1 Stress em vez de 1 Hope, e o modificador a dobrar) e o companheiro do Ranger Beastbound, que tem duas Experiences próprias.</li>
     </ul>
 
     <h3>O que é uma boa Experience</h3>
@@ -480,7 +342,7 @@ footer { color: var(--muted); font-size: .92rem; border-top: 1px solid var(--lin
 
   <section id="passo-8">
     <div class="step-head"><span class="step-num">8</span><h2>Cartas de domínio</h2></div>
-    <p>Escolhe <strong>duas cartas de nível 1</strong> dos dois domínios da tua classe: uma de cada, ou as duas do mesmo.</p>
+    <p>Escolhe <strong>duas cartas de nível 1</strong> dos dois domínios da tua classe: uma de cada, ou as duas do mesmo. O Wizard da School of Knowledge escolhe <strong>três</strong>: a feature Prepared dá-lhe mais uma carta de nível 1 destes domínios.</p>
   </section>
 
   <section id="passo-9">

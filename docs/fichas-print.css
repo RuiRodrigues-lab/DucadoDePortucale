@@ -1,6 +1,7 @@
 /* Impressão da ficha (só se usa ao imprimir): A4, preto e branco, a frente numa página e o verso noutra.
    As cores do ecrã passam a preto e cinzento através das variáveis; aqui só se acertam tamanhos. */
 @page { size: A4; margin: 9mm; }
+:root { color-scheme: light !important; }
 html, body { background: #fff !important; }
 body { color: #000; min-height: 0; }
 .site-header, .site-footer, .no-print, .barra-ficha { display: none !important; }

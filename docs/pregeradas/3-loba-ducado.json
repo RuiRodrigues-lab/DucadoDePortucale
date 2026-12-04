@@ -1,0 +1,247 @@
+{
+  "formato": "ducado-ficha",
+  "versao": 1,
+  "exportado": "2026-12-03T15:00:09.000Z",
+  "personagens": [
+    {
+      "id": "pregen-loba",
+      "criada": "2026-12-03T15:00:07.000Z",
+      "mudada": "2026-12-03T15:00:07.000Z",
+      "classe": "Ranger",
+      "nome": "Loba Velasques",
+      "pronomes": "Olho-Vivo",
+      "heritage": "Human/Halfling Ridgeborne",
+      "subclasse": "Wayfinder",
+      "nivel": "1",
+      "tracos": {
+        "agility": "+2",
+        "strength": "+0",
+        "finesse": "+1",
+        "instinct": "+1",
+        "presence": "−1",
+        "knowledge": "+0"
+      },
+      "tracosMarcados": {
+        "agility": false,
+        "strength": false,
+        "finesse": false,
+        "instinct": false,
+        "presence": false,
+        "knowledge": false
+      },
+      "evasion": "14",
+      "armor": "3",
+      "armorMarcados": 0,
+      "limiares": {
+        "major": "6",
+        "severe": "12"
+      },
+      "hp": {
+        "max": 6,
+        "marcados": 0
+      },
+      "stress": {
+        "max": 7,
+        "marcados": 0
+      },
+      "hope": 2,
+      "hopeFeature": "Hold Them Off: Spend 3 Hope when you succeed on an attack with a weapon to use that same roll against two additional adversaries within range of the attack.",
+      "experiences": [
+        {
+          "texto": "Pastora da serra",
+          "bonus": "+2"
+        },
+        {
+          "texto": "Monteira",
+          "bonus": "+2"
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        }
+      ],
+      "ouro": {
+        "handfuls": 1,
+        "bags": 0,
+        "chest": 0
+      },
+      "classFeature": "Ranger’s Focus: Spend a Hope and make an attack against a target. On a success, deal your attack’s normal damage and temporarily make the attack’s target your Focus. Until this feature ends or you make a different creature your Focus, you gain the following benefits against your Focus:\n◦ You know precisely what direction they are in.\n◦ When you deal damage to them, they must mark a Stress.\n◦ When you fail an attack against them, you can end your Ranger’s Focus feature to reroll your Duality Dice.",
+      "proficiency": 1,
+      "armas": {
+        "primaria": {
+          "nome": "Arcane Rifle",
+          "traco": "Agility Very Far",
+          "dano": "1d10+3 mag",
+          "feature": "Aimed: Your attack has disadvantage if the target is within Very Close range of you or within Melee range of one of your allies. You can mark a Stress to ignore this penalty."
+        },
+        "secundaria": {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": ""
+        }
+      },
+      "armadura": {
+        "nome": "Gambeson Armor",
+        "limiares": "5 / 11",
+        "score": "3",
+        "feature": "Flexible: +1 to Evasion"
+      },
+      "inventario": "Uma tocha, 15 m de corda, mantimentos\nAguardente do mosteiro (Minor Stamina Potion: clear 1d4 Stress)\nA seemingly broken compass",
+      "armasInv": [
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        },
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        }
+      ],
+      "background": [
+        {
+          "pergunta": "De que serra vens, e que criatura vive lá?",
+          "resposta": "Do Gerês, por cima de Vieira do Minho. Nas penedias há olharapos e uma peeira que guarda os lobos. Agora os lobos só deixam em paz os rebanhos de um homem, e a Loba quer saber porquê."
+        },
+        {
+          "pergunta": "Your first kill almost killed you, too. What was it, and what part of you was never the same after that event?",
+          "resposta": "Um lobo velho, num inverno de fome. Ficou com os dentes dele marcados no braço e nunca mais matou um lobo: diz que ficaram quites."
+        },
+        {
+          "pergunta": "You’ve traveled many dangerous lands, but what is the one place you refuse to go?",
+          "resposta": "O mar. Nunca o viu, e um pescador da Ribeira jurou-lhe que não tem fundo."
+        }
+      ],
+      "ligacoes": [
+        {
+          "pergunta": "What friendly competition do we have?",
+          "resposta": "Zuleima: quem acerta primeiro, a espingarda da Loba ou o fogo da Zuleima. Vão em 14 a 12, e cada uma conta à sua maneira."
+        },
+        {
+          "pergunta": "Why do you act differently when we’re alone than when others are around?",
+          "resposta": "Mendo: sozinho com ela, deixa de fazer de santo. Conta anedotas e pragueja como um almocreve."
+        },
+        {
+          "pergunta": "What threat have you asked me to watch for, and why are you worried about it?",
+          "resposta": "Marina: o antigo dono dela, que diz ter papéis e a quer de volta. A Loba conhece-lhe a cara."
+        }
+      ],
+      "descricao": "Baixa, rija e calada, com uma capa feita da pele do lobo que quase a matou e olhos que nunca param. Traz uma espingarda rúnica embrulhada em pano encerado, que diz ter encontrado numa mamoa do Gerês, e uma bússola que parece avariada.",
+      "notas": "",
+      "ditos": [
+        "",
+        "",
+        ""
+      ],
+      "cartas": {
+        "ancestralidade": "Mista",
+        "mistaA": "Human",
+        "mistaB": "Halfling",
+        "comunidade": "Ridgeborne",
+        "subclasse": "Wayfinder",
+        "dominio": [
+          "Untouchable",
+          "Nature’s Tongue",
+          ""
+        ]
+      },
+      "mesa": {
+        "viradas": {},
+        "tokens": {}
+      },
+      "criacao": {
+        "primaria": "Arcane Rifle",
+        "secundaria": "",
+        "armadura": "Gambeson Armor",
+        "pocao": "Minor Stamina Potion",
+        "item": "A seemingly broken compass",
+        "magias": "",
+        "golpe": "",
+        "auto": {
+          "evasion": "14",
+          "armor": "3",
+          "major": "6",
+          "severe": "12",
+          "primaria": "{\"nome\":\"Arcane Rifle\",\"traco\":\"Agility Very Far\",\"dano\":\"1d10+3 mag\",\"feature\":\"Aimed: Your attack has disadvantage if the target is within Very Close range of you or within Melee range of one of your allies. You can mark a Stress to ignore this penalty.\"}",
+          "secundaria": "{\"nome\":\"\",\"traco\":\"\",\"dano\":\"\",\"feature\":\"\"}",
+          "armadura": "{\"nome\":\"Gambeson Armor\",\"limiares\":\"5 / 11\",\"score\":\"3\",\"feature\":\"Flexible: +1 to Evasion\"}"
+        }
+      },
+      "classeExtra": {
+        "patrono": "",
+        "esfera": "",
+        "favor": 3,
+        "oracao": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "unstoppable": "",
+        "padrao": "",
+        "combo": "d4"
+      },
+      "efeitos": {
+        "dodge": false,
+        "noMercy": false,
+        "mantle": false,
+        "fury": false,
+        "unstoppable": false,
+        "tava": false,
+        "elemento": ""
+      },
+      "extra": {
+        "comp": {
+          "nome": "",
+          "animal": "",
+          "evasion": "10",
+          "exp": [
+            {
+              "texto": "",
+              "bonus": ""
+            },
+            {
+              "texto": "",
+              "bonus": ""
+            }
+          ],
+          "ataque": "",
+          "dado": "d6",
+          "alcance": "Melee",
+          "tipo": "phy",
+          "stress": 0,
+          "stressMax": 3
+        },
+        "stances": {
+          "conhecidas": [
+            "",
+            ""
+          ],
+          "ativa": "",
+          "focus": 0,
+          "favored": ""
+        },
+        "beastform": "",
+        "evolucao": ""
+      }
+    }
+  ]
+}

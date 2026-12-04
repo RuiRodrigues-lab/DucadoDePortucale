@@ -1,8 +1,8 @@
 // Service worker do site dos jogadores: guarda o site no telemóvel ou no computador para funcionar sem rede.
 // GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro de docs/;
-// então o browser vai buscar tudo de novo e apaga a cópia antiga.
+// então o browser pergunta ao servidor por cada ficheiro, descarrega só os que mudaram e apaga a cópia antiga.
 "use strict";
-const VERSAO = "ducado-963133ae7c12";
+const VERSAO = "ducado-6b78bad6523a";
 const FICHEIROS = [
   "estilo.css",
   "favicon.ico",
@@ -45,12 +45,31 @@ const FICHEIROS = [
   "img/icone-192.png",
   "img/icone-512.png",
   "img/mapa-ducado.png",
+  "img/pregeradas/froila.jpg",
+  "img/pregeradas/loba.jpg",
+  "img/pregeradas/marina.jpg",
+  "img/pregeradas/mendo.jpg",
+  "img/pregeradas/trastamiro.jpg",
+  "img/pregeradas/zuleima.jpg",
   "index.html",
   "lendas.html",
   "manifest.json",
   "mapa.html",
   "mesa.html",
   "personagem.html",
+  "pregeradas.html",
+  "pregeradas/1-trastamiro-ducado.json",
+  "pregeradas/1-trastamiro-ducado.pdf",
+  "pregeradas/2-mendo-ducado.json",
+  "pregeradas/2-mendo-ducado.pdf",
+  "pregeradas/3-loba-ducado.json",
+  "pregeradas/3-loba-ducado.pdf",
+  "pregeradas/4-zuleima-ducado.json",
+  "pregeradas/4-zuleima-ducado.pdf",
+  "pregeradas/5-froila-ducado.json",
+  "pregeradas/5-froila-ducado.pdf",
+  "pregeradas/6-marina-ducado.json",
+  "pregeradas/6-marina-ducado.pdf",
   "regras.html",
   "site.js"
 ];
@@ -79,8 +98,10 @@ async function limpa(r) {
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSAO);
+    // "no-cache": o servidor confirma cada ficheiro (pela etag); o que não mudou vem da cache HTTP do browser
+    // (um 304, sem descarregar outra vez os ~3 MB do site a cada versão nova).
     await Promise.all(FICHEIROS.map(async f => {
-      const r = await fetch(new Request(f, { cache: "reload" }));
+      const r = await fetch(new Request(f, { cache: "no-cache" }));
       if (!r.ok) throw new Error(f + ": " + r.status);
       await cache.put(new URL(f, BASE).href, await limpa(r));
     }));

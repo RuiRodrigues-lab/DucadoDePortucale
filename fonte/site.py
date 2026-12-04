@@ -13,8 +13,8 @@ pos_json = os.path.join(HERE, "posicoes.json")
 guia_html = os.path.join(SRC, "guia-personagem.html")
 OUT = os.path.normpath(os.path.join(HERE, "..", "docs"))
 
-MENU = [("index.html", "Início"), ("mapa.html", "Mapa"), ("regras.html", "Regras"),
-        ("personagem.html", "Personagem"), ("fichas.html", "Fichas"), ("lendas.html", "Lendas"), ("mesa.html", "À mesa"), ("gm.html", "GM")]
+MENU = [("index.html", "Início"), ("mapa.html", "Mapa"), ("regras.html", "Regras"), ("personagem.html", "Personagem"),
+        ("pregeradas.html", "Pré-geradas"), ("fichas.html", "Fichas"), ("lendas.html", "Lendas"), ("mesa.html", "À mesa"), ("gm.html", "GM")]
 # Ficheiros que só uma página usa: (no <head>, no fim do <body>)
 EXTRA = {
     "fichas.html": ('<link rel="stylesheet" href="fichas.css">\n<link rel="stylesheet" href="fichas-print.css" media="print">\n',
@@ -236,14 +236,123 @@ mapa_body = f'''  <header class="page-head">
 
 # ---------- personagem: o corpo do guia publicado ----------
 g = open(guia_html, encoding="utf-8").read()
+# o corpo vai do <div class="wrap"> ao <footer>: cada um tem de aparecer uma só vez (num comentário, cortava o guia)
+assert g.count('<div class="wrap">') == 1 and g.count("<footer>") == 1, "guia-personagem.html: o <div class=\"wrap\"> e o <footer> têm de aparecer uma só vez"
 body = g[g.index('<div class="wrap">') + len('<div class="wrap">'): g.index("<footer>")].rstrip()
 body = body.replace("<header>", '<header class="page-head">', 1).replace('<div class="diffs">', '<div class="box diffs">')
+
+# ---------- pré-geradas: as fichas de docs/pregeradas/ (postas lá pelo _mapa/pregeradas.py), com a arte de docs/img/pregeradas/ ----------
+# O que cada uma faz na mesa, numa frase (o resto vem da ficha).
+PAPEL = {
+    "pregen-trastamiro": "Linha da frente: aguenta os golpes e não deixa ninguém para trás.",
+    "pregen-mendo": "Bate com o espadalhão, atira os inimigos para longe e cura com as mãos.",
+    "pregen-loba": "Acerta de muito longe, é difícil de apanhar e fala com os bichos e as plantas.",
+    "pregen-zuleima": "Fogo e caos à distância, e o anel da mãe como amuleto que protege quem o segura.",
+    "pregen-froila": "Dá ânimo à companhia, adormece inimigos com magia e fala por todos.",
+    "pregen-marina": "Prende os inimigos com raízes e envolve-se em sombras para fugir aos golpes.",
+}
+TRACOS = ["agility", "strength", "finesse", "instinct", "presence", "knowledge"]
+ALCANCES = ("Very Close", "Very Far", "Melee", "Close", "Far")
+
+
+def tamanho_jpg(f):
+    """(largura, altura) de um JPEG, lidas do cabeçalho (sem bibliotecas de fora)."""
+    b = open(f, "rb").read(); i = 2
+    while i < len(b):
+        m, n = b[i + 1], int.from_bytes(b[i + 2:i + 4], "big")
+        if m in (0xC0, 0xC1, 0xC2): return int.from_bytes(b[i + 7:i + 9], "big"), int.from_bytes(b[i + 5:i + 7], "big")
+        i += 2 + n
+    raise ValueError(f)
+
+
+def arma(a):
+    if not a["nome"]: return ""
+    alc = next((r for r in ALCANCES if a["traco"].endswith(r)), "")
+    tr = a["traco"][:len(a["traco"]) - len(alc)].strip()
+    return f'{html.escape(a["nome"])} <span class="note">({html.escape(tr)} · {html.escape(alc)} · {html.escape(a["dano"])})</span>'
+
+
+e = html.escape
+D_PRE = os.path.join(OUT, "pregeradas")
+pre = []
+for f in sorted(os.listdir(D_PRE)) if os.path.isdir(D_PRE) else []:
+    if not f.endswith(".json"): continue
+    p = json.load(open(os.path.join(D_PRE, f), encoding="utf-8"))["personagens"][0]
+    curto, chave = p["id"][len("pregen-"):], f[:-len(".json")]
+    img = os.path.join(OUT, "img", "pregeradas", curto + ".jpg")
+    arte = ""
+    if os.path.exists(img):
+        w, h = tamanho_jpg(img)
+        arte = f'<figure class="pregen-arte"><img src="img/pregeradas/{curto}.jpg" width="{w}" height="{h}" loading="lazy" alt="Retrato de {e(p["nome"])}"></figure>'
+    c, cs = p["cartas"], [x for x in p["cartas"]["dominio"] if x]
+    tracos = "".join(f'<li><span>{t.capitalize()}</span><b>{e(p["tracos"][t])}</b></li>' for t in TRACOS)
+    armas = " e ".join(x for x in (arma(p["armas"]["primaria"]), arma(p["armas"]["secundaria"])) if x)
+    exps = " · ".join(f'{e(x["texto"])} {e(x["bonus"])}' for x in p["experiences"] if x["texto"])
+    hist = "".join(f'<p class="qs"><span>{e(q["pergunta"])}</span>{e(q["resposta"])}</p>' for q in p["background"] if q["resposta"])
+    pdf = f'<a href="pregeradas/{chave}.pdf" download>PDF para imprimir</a>' if os.path.exists(os.path.join(D_PRE, chave + ".pdf")) else ""
+    lig = "".join(f'<p class="qs"><span>{e(q["pergunta"])}</span>{e(q["resposta"])}</p>' for q in p["ligacoes"] if q["resposta"])
+    pre.append((curto, p, f'''  <article class="pregen box" id="{curto}">
+    {arte}
+    <div class="pregen-texto">
+      <header class="pregen-topo">
+        <p class="pregen-alcunha">«{e(p["pronomes"])}»</p>
+        <h2>{e(p["nome"])}</h2>
+        <ul class="tags"><li>{e(p["classe"])} · {e(p["subclasse"])}</li><li>{e(p["heritage"])}</li></ul>
+      </header>
+      <p>{e(p["descricao"])}</p>
+      <p class="callout"><b>Na mesa:</b> {e(PAPEL[p["id"]])}</p>
+      <ul class="pregen-numeros">
+        <li><span>Evasion</span><b>{e(p["evasion"])}</b></li><li><span>Armor</span><b>{e(p["armor"])}</b></li>
+        <li><span>HP</span><b>{p["hp"]["max"]}</b></li><li><span>Stress</span><b>{p["stress"]["max"]}</b></li>
+        <li><span>Thresholds</span><b>{e(p["limiares"]["major"])} / {e(p["limiares"]["severe"])}</b></li>
+      </ul>
+      <ul class="pregen-tracos">{tracos}</ul>
+      <dl class="pregen-dados">
+        <dt>Armas</dt><dd>{armas}</dd>
+        <dt>Armadura</dt><dd>{e(p["armadura"]["nome"])}</dd>
+        <dt>Experiences</dt><dd>{exps}</dd>
+        <dt>Cartas de domínio</dt><dd>{" · ".join(e(x) for x in cs)}</dd>
+      </dl>
+      <details class="pregen-historia">
+        <summary>A história e as ligações</summary>
+        <div class="pregen-historia-corpo">
+          <h3>Background</h3>
+          {hist}
+          <h3>Connections</h3>
+          {lig}
+        </div>
+      </details>
+      <p class="pregen-acoes"><a class="pregen-usar" href="fichas.html?pregerada={chave}">Usar esta personagem</a>{pdf}<a href="pregeradas/{f}" download>Ficheiro para importar</a></p>
+    </div>
+  </article>'''))
+
+pregeradas_body = f'''  <header class="page-head">
+    <p class="eyebrow">Para jogar já · nível 1</p>
+    <h1>Personagens pré-geradas</h1>
+    <p class="lead">Seis personagens prontas a jogar, com as regras do Ducado já aplicadas e as histórias ligadas umas às outras. Escolhe uma, carrega em «Usar esta personagem» e a ficha abre na página de fichas, para jogar, mudar ou imprimir.</p>
+    <nav class="steps plain-links" aria-label="As pré-geradas">
+      {"".join(f'<a href="#{c}">{e(p["nome"].split()[0])}</a>' for c, p, _ in pre)}
+    </nav>
+  </header>
+
+  <section class="box">
+    <h2>Antes de escolher</h2>
+    <ul class="plain">
+      <li>A ficha fica guardada só no teu browser, como as outras da página de fichas. Para a levar para outro aparelho, usa «Ficheiro para importar» e, lá, «Importar».</li>
+      <li>O «PDF para imprimir» é a ficha em duas páginas A4, frente e verso: os números à frente, a história, as ligações e as cartas atrás.</li>
+      <li>As ligações (Connections) já têm resposta e falam das outras pré-geradas. Se alguma não estiver na mesa, troca o nome por outra pessoa da companhia ou apaga a resposta.</li>
+      <li>O nome, a alcunha e a história são uma sugestão: podes mudar tudo na ficha. Os números já estão certos para o nível 1.</li>
+    </ul>
+  </section>
+
+{chr(10).join(x for _, _, x in pre)}'''
 
 pages = [
     ("index.html", "Início", "Campanha Daggerheart™ Compatible no Portugal lendário do ano 950: o pitch, o mundo e as regras da mesa.", read("index.body.html"), False),
     ("mapa.html", "Mapa", "Mapa clicável do Ducado de Portucale por volta de 950, com os lugares e as distâncias.", mapa_body, True),
     ("regras.html", "Regras", "Resumo das regras do SRD 2.0 (Daggerheart™ Compatible) para os jogadores do Ducado de Portucale.", read("regras.body.html"), False),
     ("personagem.html", "Personagem", "Guia para criar personagens no Ducado de Portucale (Daggerheart™ Compatible).", body, False),
+    ("pregeradas.html", "Pré-geradas", "Seis personagens pré-geradas de nível 1 para o Ducado de Portucale, prontas a abrir na página de fichas.", pregeradas_body, True),
     ("fichas.html", "Fichas", "Fichas de personagem do Ducado de Portucale: criar, guardar, marcar durante o jogo e imprimir. Funciona sem rede.", read("fichas.body.html"), True),
     ("lendas.html", "Lendas", "O que o povo do Ducado conta sobre as criaturas das lendas.", read("lendas.body.html"), False),
     ("mesa.html", "À mesa", "Princípios de jogador, notas de mesa, sessão zero e segurança.", read("mesa.body.html"), False),
@@ -257,7 +366,7 @@ for fname, title, desc, b, wide in pages:
 # ---------- service worker (PWA): guarda tudo o que está em docs/ para funcionar sem rede ----------
 SW = r'''// Service worker do site dos jogadores: guarda o site no telemóvel ou no computador para funcionar sem rede.
 // GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro de docs/;
-// então o browser vai buscar tudo de novo e apaga a cópia antiga.
+// então o browser pergunta ao servidor por cada ficheiro, descarrega só os que mudaram e apaga a cópia antiga.
 "use strict";
 const VERSAO = "ducado-__VERSAO__";
 const FICHEIROS = __FICHEIROS__;
@@ -286,8 +395,10 @@ async function limpa(r) {
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSAO);
+    // "no-cache": o servidor confirma cada ficheiro (pela etag); o que não mudou vem da cache HTTP do browser
+    // (um 304, sem descarregar outra vez os ~3 MB do site a cada versão nova).
     await Promise.all(FICHEIROS.map(async f => {
-      const r = await fetch(new Request(f, { cache: "reload" }));
+      const r = await fetch(new Request(f, { cache: "no-cache" }));
       if (!r.ok) throw new Error(f + ": " + r.status);
       await cache.put(new URL(f, BASE).href, await limpa(r));
     }));

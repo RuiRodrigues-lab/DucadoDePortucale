@@ -1,0 +1,247 @@
+{
+  "formato": "ducado-ficha",
+  "versao": 1,
+  "exportado": "2026-12-03T15:00:09.000Z",
+  "personagens": [
+    {
+      "id": "pregen-mendo",
+      "criada": "2026-12-03T15:00:08.000Z",
+      "mudada": "2026-12-03T15:00:08.000Z",
+      "classe": "Seraph",
+      "nome": "Mendo Soares",
+      "pronomes": "o Manso",
+      "heritage": "Human Hearthborne",
+      "subclasse": "Divine Wielder",
+      "nivel": "1",
+      "tracos": {
+        "agility": "+1",
+        "strength": "+2",
+        "finesse": "−1",
+        "instinct": "+0",
+        "presence": "+1",
+        "knowledge": "+0"
+      },
+      "tracosMarcados": {
+        "agility": false,
+        "strength": false,
+        "finesse": false,
+        "instinct": false,
+        "presence": false,
+        "knowledge": false
+      },
+      "evasion": "7",
+      "armor": "4",
+      "armorMarcados": 0,
+      "limiares": {
+        "major": "9",
+        "severe": "17"
+      },
+      "hp": {
+        "max": 7,
+        "marcados": 0
+      },
+      "stress": {
+        "max": 7,
+        "marcados": 0
+      },
+      "hope": 2,
+      "hopeFeature": "Life Support: Spend 3 Hope to clear a Hit Point on an ally within Close range.",
+      "experiences": [
+        {
+          "texto": "Amigo de toda a gente",
+          "bonus": "+2"
+        },
+        {
+          "texto": "Relíquias e santos",
+          "bonus": "+2"
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        }
+      ],
+      "ouro": {
+        "handfuls": 1,
+        "bags": 0,
+        "chest": 0
+      },
+      "classFeature": "Prayer Dice: At the beginning of each session, roll a number of d4s equal to your subclass’s Spellcast trait and place them on your character sheet in the space provided. These are your Prayer Dice. You can spend any number of Prayer Dice to aid yourself or an ally within Far range. You can use a spent die’s value to reduce incoming damage, add to a roll’s result after the roll is made, or gain Hope equal to the result. At the end of each session, clear all unspent Prayer Dice.",
+      "proficiency": 1,
+      "armas": {
+        "primaria": {
+          "nome": "Greatsword",
+          "traco": "Strength Melee",
+          "dano": "1d10+3 phy",
+          "feature": "Massive: −1 to Evasion; on a successful attack, roll an additional damage die and discard the lowest result."
+        },
+        "secundaria": {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": ""
+        }
+      },
+      "armadura": {
+        "nome": "Banded Armor",
+        "limiares": "8 / 16",
+        "score": "4",
+        "feature": "Bulky: −1 to Evasion; when you take Severe damage, you must mark a Stress."
+      },
+      "inventario": "Uma tocha, 15 m de corda, mantimentos\nÁgua da fonte santa (Minor Health Potion: clear 1d4 Hit Points)\nA sigil of your god",
+      "armasInv": [
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        },
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        }
+      ],
+      "background": [
+        {
+          "pergunta": "Which god did you devote yourself to? What incredible feat did they perform for you in a moment of desperation?",
+          "resposta": "Ao Deus da igreja da aldeia, como toda a gente. A diferença é que, quando a casa do moleiro ardeu, o Mendo entrou para tirar as crianças e saiu com a trave a arder nos braços, sem uma queimadura."
+        },
+        {
+          "pergunta": "In what strange or unique way do you communicate with your god?",
+          "resposta": "Pelos sinos: ouve respostas no toque dos sinos, mesmo quando ninguém os toca. Desde que as oferendas da Fonte do Ídolo, em Braga, começaram a ser respondidas, os sinos de lá calam-se quando ele passa."
+        },
+        {
+          "pergunta": "Quem lá ainda espera que voltes?",
+          "resposta": "A mãe, que lhe guarda o lugar à mesa, e meia aldeia, que vem pedir-lhe milagres para as vacas."
+        }
+      ],
+      "ligacoes": [
+        {
+          "pergunta": "What promise did you make me agree to, should you die on the battlefield?",
+          "resposta": "Loba: que, se ela morrer, o Mendo a enterra no Gerês, virada para o vale, e não numa igreja."
+        },
+        {
+          "pergunta": "Why do you ask me so many questions about my god?",
+          "resposta": "Marina: ela fala com os mortos da família e quer saber se o Deus dele também os ouve."
+        },
+        {
+          "pergunta": "You’ve told me to protect one member of our party above all others, even yourself. Who are they and why?",
+          "resposta": "Trastamiro: disse-lhe para proteger a Zuleima acima de todos, e não quis dizer porquê."
+        }
+      ],
+      "descricao": "Lavrador largo, de mãos grossas do arado, com um espadalhão às costas e uma cruz de pau ao pescoço. Fala devagar, sorri muito e come por três.",
+      "notas": "",
+      "ditos": [
+        "",
+        "",
+        ""
+      ],
+      "cartas": {
+        "ancestralidade": "Human",
+        "mistaA": "",
+        "mistaB": "",
+        "comunidade": "Hearthborne",
+        "subclasse": "Divine Wielder",
+        "dominio": [
+          "Mending Touch",
+          "Forceful Push",
+          ""
+        ]
+      },
+      "mesa": {
+        "viradas": {},
+        "tokens": {}
+      },
+      "criacao": {
+        "primaria": "Greatsword",
+        "secundaria": "",
+        "armadura": "Banded Armor",
+        "pocao": "Minor Health Potion",
+        "item": "A sigil of your god",
+        "magias": "",
+        "golpe": "",
+        "auto": {
+          "evasion": "7",
+          "armor": "4",
+          "major": "9",
+          "severe": "17",
+          "primaria": "{\"nome\":\"Greatsword\",\"traco\":\"Strength Melee\",\"dano\":\"1d10+3 phy\",\"feature\":\"Massive: −1 to Evasion; on a successful attack, roll an additional damage die and discard the lowest result.\"}",
+          "secundaria": "{\"nome\":\"\",\"traco\":\"\",\"dano\":\"\",\"feature\":\"\"}",
+          "armadura": "{\"nome\":\"Banded Armor\",\"limiares\":\"8 / 16\",\"score\":\"4\",\"feature\":\"Bulky: −1 to Evasion; when you take Severe damage, you must mark a Stress.\"}"
+        }
+      },
+      "classeExtra": {
+        "patrono": "",
+        "esfera": "",
+        "favor": 3,
+        "oracao": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "unstoppable": "",
+        "padrao": "",
+        "combo": "d4"
+      },
+      "efeitos": {
+        "dodge": false,
+        "noMercy": false,
+        "mantle": false,
+        "fury": false,
+        "unstoppable": false,
+        "tava": false,
+        "elemento": ""
+      },
+      "extra": {
+        "comp": {
+          "nome": "",
+          "animal": "",
+          "evasion": "10",
+          "exp": [
+            {
+              "texto": "",
+              "bonus": ""
+            },
+            {
+              "texto": "",
+              "bonus": ""
+            }
+          ],
+          "ataque": "",
+          "dado": "d6",
+          "alcance": "Melee",
+          "tipo": "phy",
+          "stress": 0,
+          "stressMax": 3
+        },
+        "stances": {
+          "conhecidas": [
+            "",
+            ""
+          ],
+          "ativa": "",
+          "focus": 0,
+          "favored": ""
+        },
+        "beastform": "",
+        "evolucao": ""
+      }
+    }
+  ]
+}

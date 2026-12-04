@@ -1,10 +1,11 @@
 # Cabeçalhos de segurança que o Netlify envia com todas as páginas e ficheiros do site.
 # O Netlify lê este ficheiro e não o publica; o service worker também não o guarda.
 # Content-Security-Policy: só scripts do próprio site (nada de scripts inline nem de outros sites),
-# folhas de estilo e letras do site (e os atributos style dos pinos do mapa), imagens do site;
-# nada vem de outros sites e nenhuma página o pode pôr numa moldura (iframe).
+# folhas de estilo, letras e imagens só do site; nada vem de outros sites e nenhuma página o pode pôr numa moldura (iframe).
+# O 'unsafe-inline' dos estilos fica: os pinos do mapa têm atributos style, e o selo que o Netlify injeta nas páginas
+# (/.netlify/scripts/hud) esconde-se com estilos inline; sem ele, o selo aparecia como uma caixa vazia no fundo das páginas.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
