@@ -2,7 +2,7 @@
 // GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro de docs/;
 // então o browser pergunta ao servidor por cada ficheiro, descarrega só os que mudaram e apaga a cópia antiga.
 "use strict";
-const VERSAO = "ducado-046d4029fd5d";
+const VERSAO = "ducado-671f8df07f36";
 const FICHEIROS = [
   "estilo.css",
   "favicon.ico",

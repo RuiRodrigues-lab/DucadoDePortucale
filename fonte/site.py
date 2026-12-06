@@ -30,6 +30,9 @@ SITE = "https://ducado.netlify.app/"
 NOME = "Ducado de Portucale"
 PARTILHA = "img/partilha.jpg"      # 1200 × 630, gerada pelo icones.py (sem "Daggerheart": a licença não o deixa em títulos)
 PARTILHA_ALT = "O título Ducado de Portucale ao lado do mapa do Ducado no ano 950, do rio Lima ao Mondego."
+# A verificação do Google Search Console, na página inicial. É o segundo método; o primeiro é o ficheiro
+# docs/google714248eed761958e.html. Não apagar nenhum dos dois: o Google confirma-os de tempos a tempos.
+GOOGLE = "T6tZu_dvnxWjKeBhYAo40U3GswSrRKxlwEVIviEE7Rg"
 
 
 def url(fname):
@@ -49,6 +52,7 @@ def page(fname, title, desc, body, wide=False):
                  "url": SITE, "inLanguage": "pt-PT", "description": desc}
         # um bloco de dados, não um script: o browser não o corre (a CSP continua sem scripts inline)
         ld = '<script type="application/ld+json">' + json.dumps(dados, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+        ld += f'<meta name="google-site-verification" content="{GOOGLE}">\n'
     return f"""<!doctype html>
 <html lang="pt-PT">
 <head>
