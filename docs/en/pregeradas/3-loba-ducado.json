@@ -1,0 +1,247 @@
+{
+  "formato": "ducado-ficha",
+  "versao": 1,
+  "exportado": "2026-12-03T15:00:09.000Z",
+  "personagens": [
+    {
+      "id": "pregen-loba",
+      "criada": "2026-12-03T15:00:07.000Z",
+      "mudada": "2026-12-03T15:00:07.000Z",
+      "classe": "Ranger",
+      "nome": "Loba Velasques",
+      "pronomes": "Olho-Vivo (Sharp-Eye)",
+      "heritage": "Human/Halfling Ridgeborne",
+      "subclasse": "Wayfinder",
+      "nivel": "1",
+      "tracos": {
+        "agility": "+2",
+        "strength": "+0",
+        "finesse": "+1",
+        "instinct": "+1",
+        "presence": "−1",
+        "knowledge": "+0"
+      },
+      "tracosMarcados": {
+        "agility": false,
+        "strength": false,
+        "finesse": false,
+        "instinct": false,
+        "presence": false,
+        "knowledge": false
+      },
+      "evasion": "14",
+      "armor": "3",
+      "armorMarcados": 0,
+      "limiares": {
+        "major": "6",
+        "severe": "12"
+      },
+      "hp": {
+        "max": 6,
+        "marcados": 0
+      },
+      "stress": {
+        "max": 7,
+        "marcados": 0
+      },
+      "hope": 2,
+      "hopeFeature": "Hold Them Off: Spend 3 Hope when you succeed on an attack with a weapon to use that same roll against two additional adversaries within range of the attack.",
+      "experiences": [
+        {
+          "texto": "Mountain shepherd",
+          "bonus": "+2"
+        },
+        {
+          "texto": "Huntress",
+          "bonus": "+2"
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        }
+      ],
+      "ouro": {
+        "handfuls": 1,
+        "bags": 0,
+        "chest": 0
+      },
+      "classFeature": "Ranger’s Focus: Spend a Hope and make an attack against a target. On a success, deal your attack’s normal damage and temporarily make the attack’s target your Focus. Until this feature ends or you make a different creature your Focus, you gain the following benefits against your Focus:\n◦ You know precisely what direction they are in.\n◦ When you deal damage to them, they must mark a Stress.\n◦ When you fail an attack against them, you can end your Ranger’s Focus feature to reroll your Duality Dice.",
+      "proficiency": 1,
+      "armas": {
+        "primaria": {
+          "nome": "Longbow",
+          "traco": "Agility Very Far",
+          "dano": "1d8+3 phy",
+          "feature": "Cumbersome: −1 to Finesse"
+        },
+        "secundaria": {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": ""
+        }
+      },
+      "armadura": {
+        "nome": "Gambeson Armor",
+        "limiares": "5 / 11",
+        "score": "3",
+        "feature": "Flexible: +1 to Evasion"
+      },
+      "inventario": "A torch, 50 feet of rope, supplies\nMonastery brandy (Minor Stamina Potion: clear 1d4 Stress)\nA seemingly broken compass",
+      "armasInv": [
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        },
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        }
+      ],
+      "background": [
+        {
+          "pergunta": "Which mountains do you come from, and what creature lives there?",
+          "resposta": "The Gerês, above Vieira do Minho. On the crags there are olharapos (one-eyed giants) and a peeira who guards the wolves. Now the wolves only leave one man's flocks alone, and Loba wants to know why."
+        },
+        {
+          "pergunta": "Your first kill almost killed you, too. What was it, and what part of you was never the same after that event?",
+          "resposta": "An old wolf, in a hungry winter. She still has its teeth marks on her arms and has never killed a wolf since: she says they're even."
+        },
+        {
+          "pergunta": "You’ve traveled many dangerous lands, but what is the one place you refuse to go?",
+          "resposta": "The sea. She's never seen it, and a fisherman from the Ribeira swore to her that it has no bottom."
+        }
+      ],
+      "ligacoes": [
+        {
+          "pergunta": "What friendly competition do we have?",
+          "resposta": "Zuleima: who hits first, Loba's bow or Zuleima's fire. It's 14 to 12, and each of them keeps count her own way."
+        },
+        {
+          "pergunta": "Why do you act differently when we’re alone than when others are around?",
+          "resposta": "Mendo: alone with her, he stops playing the saint. He tells jokes and swears like a muleteer."
+        },
+        {
+          "pergunta": "What threat have you asked me to watch for, and why are you worried about it?",
+          "resposta": "Marina: her former owner, who says he has papers and wants her back. Loba knows his face."
+        }
+      ],
+      "descricao": "Short, tough and quiet, with a cloak made from the hide of the wolf that nearly killed her and eyes that never stop moving. She carries a yew longbow taller than she is and a compass that seems broken.",
+      "notas": "",
+      "ditos": [
+        "",
+        "",
+        ""
+      ],
+      "cartas": {
+        "ancestralidade": "Mista",
+        "mistaA": "Human",
+        "mistaB": "Halfling",
+        "comunidade": "Ridgeborne",
+        "subclasse": "Wayfinder",
+        "dominio": [
+          "Untouchable",
+          "Nature’s Tongue",
+          ""
+        ]
+      },
+      "mesa": {
+        "viradas": {},
+        "tokens": {}
+      },
+      "criacao": {
+        "primaria": "Longbow",
+        "secundaria": "",
+        "armadura": "Gambeson Armor",
+        "pocao": "Minor Stamina Potion",
+        "item": "A seemingly broken compass",
+        "magias": "",
+        "golpe": "",
+        "auto": {
+          "evasion": "14",
+          "armor": "3",
+          "major": "6",
+          "severe": "12",
+          "primaria": "{\"nome\":\"Longbow\",\"traco\":\"Agility Very Far\",\"dano\":\"1d8+3 phy\",\"feature\":\"Cumbersome: −1 to Finesse\"}",
+          "secundaria": "{\"nome\":\"\",\"traco\":\"\",\"dano\":\"\",\"feature\":\"\"}",
+          "armadura": "{\"nome\":\"Gambeson Armor\",\"limiares\":\"5 / 11\",\"score\":\"3\",\"feature\":\"Flexible: +1 to Evasion\"}"
+        }
+      },
+      "classeExtra": {
+        "patrono": "",
+        "esfera": "",
+        "favor": 3,
+        "oracao": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "unstoppable": "",
+        "padrao": "",
+        "combo": "d4"
+      },
+      "efeitos": {
+        "dodge": false,
+        "noMercy": false,
+        "mantle": false,
+        "fury": false,
+        "unstoppable": false,
+        "tava": false,
+        "elemento": ""
+      },
+      "extra": {
+        "comp": {
+          "nome": "",
+          "animal": "",
+          "evasion": "10",
+          "exp": [
+            {
+              "texto": "",
+              "bonus": ""
+            },
+            {
+              "texto": "",
+              "bonus": ""
+            }
+          ],
+          "ataque": "",
+          "dado": "d6",
+          "alcance": "Melee",
+          "tipo": "phy",
+          "stress": 0,
+          "stressMax": 3
+        },
+        "stances": {
+          "conhecidas": [
+            "",
+            ""
+          ],
+          "ativa": "",
+          "focus": 0,
+          "favored": ""
+        },
+        "beastform": "",
+        "evolucao": ""
+      }
+    }
+  ]
+}

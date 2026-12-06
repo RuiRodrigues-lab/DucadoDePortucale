@@ -1,0 +1,247 @@
+{
+  "formato": "ducado-ficha",
+  "versao": 1,
+  "exportado": "2026-12-03T15:00:09.000Z",
+  "personagens": [
+    {
+      "id": "pregen-zuleima",
+      "criada": "2026-12-03T15:00:06.000Z",
+      "mudada": "2026-12-03T15:00:06.000Z",
+      "classe": "Sorcerer",
+      "nome": "Zuleima bint Yusuf",
+      "pronomes": "Meia-Noite (Midnight)",
+      "heritage": "Human/Halfling Reborne",
+      "subclasse": "Primal Origin",
+      "nivel": "1",
+      "tracos": {
+        "agility": "+0",
+        "strength": "−1",
+        "finesse": "+0",
+        "instinct": "+2",
+        "presence": "+1",
+        "knowledge": "+1"
+      },
+      "tracosMarcados": {
+        "agility": false,
+        "strength": false,
+        "finesse": false,
+        "instinct": false,
+        "presence": false,
+        "knowledge": false
+      },
+      "evasion": "10",
+      "armor": "2",
+      "armorMarcados": 0,
+      "limiares": {
+        "major": "7",
+        "severe": "13"
+      },
+      "hp": {
+        "max": 6,
+        "marcados": 0
+      },
+      "stress": {
+        "max": 7,
+        "marcados": 0
+      },
+      "hope": 2,
+      "hopeFeature": "Volatile Magic: Spend 3 Hope to reroll any number of your damage dice on an attack that deals magic damage.",
+      "experiences": [
+        {
+          "texto": "Alleys of Portucale",
+          "bonus": "+2"
+        },
+        {
+          "texto": "Born suspicious",
+          "bonus": "+2"
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        }
+      ],
+      "ouro": {
+        "handfuls": 1,
+        "bags": 0,
+        "chest": 0
+      },
+      "classFeature": "Arcane Sense: You can sense the presence of magical people and objects within Close range.\n\nMinor Illusion: Make a Spellcast Roll (10). On a success, you create a minor visual illusion no larger than yourself within Close range. This illusion is convincing to anyone at Close range or farther.\n\nChannel Raw Power: Once per long rest, you can place a domain card from your loadout into your vault and choose to either:\n◦ Gain Hope equal to the level of the card.\n◦ Enhance a spell that deals damage, gaining a bonus to your damage roll equal to twice the level of the card.",
+      "proficiency": 1,
+      "armas": {
+        "primaria": {
+          "nome": "Hand Runes",
+          "traco": "Instinct Very Close",
+          "dano": "1d10 mag",
+          "feature": ""
+        },
+        "secundaria": {
+          "nome": "Focus Runes",
+          "traco": "Instinct Very Close",
+          "dano": "1d6 mag",
+          "feature": "Focused: +1 to primary weapon damage to targets within Very Close range"
+        }
+      },
+      "armadura": {
+        "nome": "Mage Robes",
+        "limiares": "4 / 10",
+        "score": "2",
+        "feature": "Enchanted: Gain a bonus to your damage thresholds equal to your Spellcast trait."
+      },
+      "inventario": "A torch, 50 feet of rope, supplies\nMonastery brandy (Minor Stamina Potion: clear 1d4 Stress)\nA family heirloom",
+      "armasInv": [
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        },
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        }
+      ],
+      "background": [
+        {
+          "pergunta": "What did you do that made the people in your community wary of you?",
+          "resposta": "In Mérida, at her mother's funeral, every lamp in the Mozarab church lit up at once. No one ever sold her olive oil again."
+        },
+        {
+          "pergunta": "What mentor taught you to control your untamed magic, and why are they no longer able to guide you?",
+          "resposta": "Ester, an old Jewish woman from the alleys of Portucale, who taught her to hold fire without getting burned. One day she stopped showing up, and no one in the Ribeira can say where she went."
+        },
+        {
+          "pergunta": "Which community did you lose, and why?",
+          "resposta": "The Mozarabs of Mérida. After a raid from León, Mérida's Christians came under suspicion of helping the raiders, and her family fled north. In the south they were the Christians; here they're the ones who speak Arabic."
+        }
+      ],
+      "ligacoes": [
+        {
+          "pergunta": "Why do you trust me so deeply?",
+          "resposta": "Trastamiro: he saw her work magic to save a stranger. She never asked him to keep quiet about it, and he has anyway."
+        },
+        {
+          "pergunta": "What did I do that makes you cautious around me?",
+          "resposta": "Loba: by accident, she set fire to the shepherd's hut where they were sleeping in the Gerês. With Loba still inside."
+        },
+        {
+          "pergunta": "Why do we keep our shared past a secret?",
+          "resposta": "Froila: she and her family crossed the border in his cart, hidden under the instruments. Smuggling people gets you hanged."
+        }
+      ],
+      "descricao": "Short and dark, with a striped veil and hands tattooed with henna. When she gets angry, the tattoos glow and the lamps around her flicker. Around her neck, her mother's ring.",
+      "notas": "",
+      "ditos": [
+        "",
+        "",
+        ""
+      ],
+      "cartas": {
+        "ancestralidade": "Mista",
+        "mistaA": "Human",
+        "mistaB": "Halfling",
+        "comunidade": "Reborne",
+        "subclasse": "Primal Origin",
+        "dominio": [
+          "Unleash Chaos",
+          "Rune Ward",
+          ""
+        ]
+      },
+      "mesa": {
+        "viradas": {},
+        "tokens": {}
+      },
+      "criacao": {
+        "primaria": "Hand Runes",
+        "secundaria": "Focus Runes",
+        "armadura": "Mage Robes",
+        "pocao": "Minor Stamina Potion",
+        "item": "A family heirloom",
+        "magias": "",
+        "golpe": "",
+        "auto": {
+          "evasion": "10",
+          "armor": "2",
+          "major": "7",
+          "severe": "13",
+          "primaria": "{\"nome\":\"Hand Runes\",\"traco\":\"Instinct Very Close\",\"dano\":\"1d10 mag\",\"feature\":\"\"}",
+          "secundaria": "{\"nome\":\"Focus Runes\",\"traco\":\"Instinct Very Close\",\"dano\":\"1d6 mag\",\"feature\":\"Focused: +1 to primary weapon damage to targets within Very Close range\"}",
+          "armadura": "{\"nome\":\"Mage Robes\",\"limiares\":\"4 / 10\",\"score\":\"2\",\"feature\":\"Enchanted: Gain a bonus to your damage thresholds equal to your Spellcast trait.\"}"
+        }
+      },
+      "classeExtra": {
+        "patrono": "",
+        "esfera": "",
+        "favor": 3,
+        "oracao": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "unstoppable": "",
+        "padrao": "",
+        "combo": "d4"
+      },
+      "efeitos": {
+        "dodge": false,
+        "noMercy": false,
+        "mantle": false,
+        "fury": false,
+        "unstoppable": false,
+        "tava": false,
+        "elemento": ""
+      },
+      "extra": {
+        "comp": {
+          "nome": "",
+          "animal": "",
+          "evasion": "10",
+          "exp": [
+            {
+              "texto": "",
+              "bonus": ""
+            },
+            {
+              "texto": "",
+              "bonus": ""
+            }
+          ],
+          "ataque": "",
+          "dado": "d6",
+          "alcance": "Melee",
+          "tipo": "phy",
+          "stress": 0,
+          "stressMax": 3
+        },
+        "stances": {
+          "conhecidas": [
+            "",
+            ""
+          ],
+          "ativa": "",
+          "focus": 0,
+          "favored": ""
+        },
+        "beastform": "",
+        "evolucao": ""
+      }
+    }
+  ]
+}

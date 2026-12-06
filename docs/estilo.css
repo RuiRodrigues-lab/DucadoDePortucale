@@ -77,6 +77,25 @@ p { margin: 0; }
 }
 .site-nav a:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
 .site-nav a[aria-current="page"] { opacity: 1; background: rgba(255, 255, 255, .16); font-weight: 700; }
+/* O seletor de língua (PT · EN), no canto de cima à direita do cabeçalho */
+.site-header .inner { position: relative; padding-right: calc(max(16px, env(safe-area-inset-right, 0px)) + 5.75rem); }
+.lingua {
+  position: absolute; top: .7rem; right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; border: 1px solid rgba(232, 189, 98, .45); border-radius: 999px; overflow: hidden;
+  font-family: var(--caps); font-size: .95rem; letter-spacing: .06em; line-height: 1;
+}
+.lingua a { display: block; padding: .5rem .65rem; color: var(--header-fg); text-decoration: none; opacity: .8; }
+.lingua a:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
+.lingua a[aria-current="true"] { opacity: 1; background: rgba(232, 189, 98, .2); font-weight: 700; }
+/* nos telemóveis estreitos o nome do site encolhe um pouco, para caber ao lado do seletor */
+.brand { font-size: clamp(1rem, 5.2vw, 1.35rem); }
+/* em ecrãs largos cabe tudo numa linha: o nome, o menu e o seletor no fim, à direita */
+@media (min-width: 68rem) {
+  .site-header .inner { padding-right: max(16px, env(safe-area-inset-right, 0px)); column-gap: 1rem; }
+  .site-nav { margin-left: auto; }
+  .site-nav a { padding-inline: .55rem; }
+  .lingua { position: static; }
+}
 
 /* Corpo das páginas */
 .wrap {

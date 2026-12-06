@@ -1,0 +1,201 @@
+  <header class="page-head">
+    <p class="eyebrow">SRD 2.0 · p.46–53</p>
+    <h1>Game rules</h1>
+    <p class="lead">A summary to keep at hand during play. The rules are those of the SRD 2.0, with two house rules: one about Fear (see <a href="#hope-fear">Hope and Fear</a>) and one about Avoid Death (see <a href="#morte">Death</a>).</p>
+    <nav class="steps plain-links" aria-label="On this page">
+      <a href="#rolar">Rolling the dice</a>
+      <a href="#hope-fear">Hope and Fear</a>
+      <a href="#vantagem">Advantage</a>
+      <a href="#especiais">Special rolls</a>
+      <a href="#spotlight">Spotlight</a>
+      <a href="#combate">Combat</a>
+      <a href="#dano">Damage and HP</a>
+      <a href="#condicoes">Conditions</a>
+      <a href="#alcances">Ranges</a>
+      <a href="#descanso">Rest</a>
+      <a href="#morte">Death</a>
+      <a href="#ouro">Gold</a>
+    </nav>
+  </header>
+
+  <section id="rolar">
+    <h2 class="section-head">Rolling the dice</h2>
+    <p>You only roll when what you're attempting is difficult or risky. If it's easy, or if failing wouldn't be interesting, it simply happens.</p>
+    <p>You roll the <strong>Duality Dice</strong>: two d12s of different colors, one for <strong>Hope</strong> and one for <strong>Fear</strong>. You add them together, plus your trait, and compare the total to the <strong>Difficulty</strong>.</p>
+    <ol class="plain">
+      <li><strong>Trait:</strong> the GM says which one applies (Agility, Strength, Finesse, Instinct, Presence or Knowledge).</li>
+      <li><strong>Difficulty:</strong> the GM decides. They may not say it, but they tell you what's at stake if you fail.</li>
+      <li><strong>Extras:</strong> Experiences, advantage and other bonuses are declared <strong>before</strong> you roll.</li>
+      <li><strong>Roll and announce:</strong> "13 with Fear", "17 with Hope" or "Critical!".</li>
+    </ol>
+    <div class="results">
+      <div class="result hope"><strong>Success with Hope</strong><span>You succeed and gain 1 Hope. The spotlight stays with the players.</span></div>
+      <div class="result fear"><strong>Success with Fear</strong><span>You succeed, but at a cost or with a complication. The GM gains 1 Fear and takes the spotlight.</span></div>
+      <div class="result hope"><strong>Failure with Hope</strong><span>You fail with a minor consequence and gain 1 Hope. The spotlight passes to the GM.</span></div>
+      <div class="result fear"><strong>Failure with Fear</strong><span>You fail with a serious consequence. The GM gains 1 Fear and takes the spotlight.</span></div>
+      <div class="result crit"><strong>Critical (matching dice)</strong><span>An automatic success with a bonus: you gain 1 Hope and clear 1 Stress. On an attack, you deal critical damage. It counts as "with Hope".</span></div>
+    </div>
+    <p class="note">"With Hope" means the Hope die came up higher; "with Fear", that the Fear die did. Every roll changes the scene: there are no rolls where "nothing happens".</p>
+  </section>
+
+  <section id="hope-fear">
+    <h2 class="section-head">Hope and Fear</h2>
+    <div class="two-col">
+      <div class="box">
+        <h3>Hope (yours)</h3>
+        <p>You start with 2 and can have up to <strong>6</strong>. It carries over from one session to the next. You spend it to:</p>
+        <ul class="plain">
+          <li><strong>Help an Ally:</strong> you describe how you help and roll a d6 advantage die for an ally's roll.</li>
+          <li><strong>Use an Experience:</strong> you add its modifier (+2). You can use several, 1 Hope each.</li>
+          <li><strong>Tag Team (3 Hope):</strong> once per session, you combine your action with another character's.</li>
+          <li><strong>Hope features:</strong> your class's cost 3 Hope.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Fear (the GM's)</h3>
+        <p>The GM gains 1 Fear whenever someone rolls with Fear, and can have up to <strong>12</strong>. They spend it to make stronger moves, spotlight more adversaries or use their most dangerous features.</p>
+        <p class="note">The GM also makes a move when you fail, when you do something with consequences, or when everyone looks to them to see what happens.</p>
+        <p class="callout"><strong>House rule:</strong> the GM can spend 1 Fear to give <strong>disadvantage</strong> to one of your rolls, or <strong>advantage</strong> to an adversary's roll. The GM says so before the roll.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="vantagem">
+    <h2 class="section-head">Advantage and disadvantage</h2>
+    <ul class="plain">
+      <li><strong>Advantage:</strong> you roll a d6 and <strong>add</strong> it. <strong>Disadvantage:</strong> you roll a d6 and <strong>subtract</strong> it. This applies to action rolls and reaction rolls.</li>
+      <li>You never roll more than one of these dice, however many sources you have. Advantage and disadvantage cancel each other out one for one, so you never roll both on the same roll.</li>
+      <li>The exception is <strong>Help an Ally</strong> (action rolls only): each ally who helps spends 1 Hope and rolls their own advantage die. You add only the highest result of all those dice, including yours if you have advantage. The die is a d6 unless a feature says otherwise (some features roll a d8 or d10).</li>
+      <li><strong>Adversaries:</strong> with advantage, the GM rolls an extra d20 and keeps the higher; with disadvantage, they roll an extra d20 and keep the lower.</li>
+      <li><strong>House rule:</strong> the GM can spend 1 Fear to give you disadvantage, or to give an adversary advantage. It follows the rules above: you roll the d6 disadvantage die; the adversary rolls the extra d20.</li>
+    </ul>
+  </section>
+
+  <section id="especiais">
+    <h2 class="section-head">Special rolls</h2>
+    <div class="table-scroll">
+      <table class="compact">
+        <thead><tr><th>Roll</th><th>How it works</th></tr></thead>
+        <tbody>
+          <tr><td>Reaction roll</td><td>Only when an effect calls for it (an adversary feature, a hazard, a spell), for example “Agility Reaction Roll (14)”. <strong>Standard attacks don't call for a reaction roll:</strong> the adversary rolls against your Evasion. It generates no Hope or Fear, and no one can Help an Ally. On a critical, you ignore the effects you would suffer even on a success (for example, half damage or marking Stress), but you don't gain Hope or clear Stress.</td></tr>
+          <tr><td>Group action</td><td>Several characters do something together. One leads and rolls; the others make reaction rolls. The leader gets +1 for each one who succeeds and −1 for each one who fails.</td></tr>
+          <tr><td>Tag Team</td><td>3 Hope, once per session per player. Both characters roll and choose one of the results for both actions. With Hope, everyone involved gains 1 Hope; with Fear, the GM gains 1 Fear for each of them. On an attack, the damage is added together.</td></tr>
+          <tr><td>Spellcast roll</td><td>Uses your Spellcast trait (it comes from your subclass). You only make one when a feature calls for it. If it can deal damage, it's also an attack.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="spotlight">
+    <h2 class="section-head">The spotlight</h2>
+    <p>There's no initiative and no fixed number of actions. Whoever has the <strong>spotlight</strong> describes what they do, and attention moves to someone else as the scene unfolds. When someone fails or rolls with Fear, the GM takes the spotlight and makes a move. When they're done, the spotlight goes back to the players.</p>
+  </section>
+
+  <section id="combate">
+    <h2 class="section-head">Combat</h2>
+    <ul class="plain">
+      <li><strong>Attacking:</strong> you roll with your weapon's or spell's trait against the adversary's <strong>Difficulty</strong>. Unarmed, you use Strength or Finesse (the GM chooses).</li>
+      <li><strong>Being attacked:</strong> the GM rolls against your <strong>Evasion</strong>.</li>
+      <li><strong>Weapon damage:</strong> you roll as many dice as your <strong>Proficiency</strong> (at level 1, it's 1) and add the modifier. A "d8+2" weapon deals 1d8+2. Unarmed: [Proficiency]d4.</li>
+      <li><strong>Critical damage:</strong> you roll normal damage and add the highest the dice could roll. E.g.: a critical 1d8+2 = 1d8+2+8.</li>
+      <li><strong>Types:</strong> physical (phy) and magic (mag). Weapons deal phy, spells deal mag, unless stated otherwise.</li>
+      <li><strong>Resistance</strong> to a damage type: you halve that damage. <strong>Immunity:</strong> you ignore that damage.</li>
+    </ul>
+  </section>
+
+  <section id="dano">
+    <h2 class="section-head">Damage, HP, Armor and Stress</h2>
+    <p>Damage isn't taken straight off your HP: it's compared to your <strong>damage thresholds</strong> (your armor's plus your level).</p>
+    <div class="table-scroll">
+      <table class="compact">
+        <thead><tr><th>Final damage</th><th>Severity</th><th class="num">Marks</th></tr></thead>
+        <tbody>
+          <tr><td>Below the Major threshold</td><td>Minor</td><td class="num">1 HP</td></tr>
+          <tr><td>Equal to or above Major</td><td>Major</td><td class="num">2 HP</td></tr>
+          <tr><td>Equal to or above Severe</td><td>Severe</td><td class="num">3 HP</td></tr>
+          <tr><td>0 or less</td><td>—</td><td class="num">nothing</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="plain">
+      <li><strong>Armor Slots:</strong> when you take damage, you can mark 1 Armor Slot to reduce its severity by one step (Severe → Major → Minor → nothing). You have as many slots as your Armor Score. Without armor, your Armor Score is 0, your Major threshold is your level and your Severe is double that.</li>
+      <li><strong>Last HP:</strong> you fall and make a <a href="#morte">death move</a>.</li>
+      <li><strong>Stress:</strong> you start with 6 slots. You mark it to use certain features, or as the cost of a roll. When you mark your last one, you become <strong>Vulnerable</strong> until you clear at least 1. If you must mark Stress and can't, you mark 1 HP instead.</li>
+    </ul>
+  </section>
+
+  <section id="condicoes">
+    <h2 class="section-head">Conditions</h2>
+    <div class="two-col">
+      <div class="box"><h3>Hidden</h3><p>No one can see you or knows where you are. Rolls against you have disadvantage. You stop being Hidden if you're seen, if you reveal yourself or if you attack.</p></div>
+      <div class="box"><h3>Restrained</h3><p>You can't move, but you can act from where you are.</p></div>
+      <div class="box"><h3>Vulnerable</h3><p>All rolls against you have advantage.</p></div>
+      <div class="box"><h3>Temporary</h3><p>A condition marked as temporary can be cleared with an action: usually a successful roll with the right trait.</p></div>
+    </div>
+  </section>
+
+  <section id="alcances">
+    <h2 class="section-head">Ranges (gridless map)</h2>
+    <p>We play with miniatures on a <strong>gridless</strong> map, at a scale of 1 inch = 5 feet. Measure from figure to figure. Each range goes <strong>up to</strong> the limit in the table and starts where the previous one ends, so there are no distances “between ranges”:</p>
+    <div class="table-scroll">
+      <table class="compact">
+        <thead><tr><th>Range</th><th>In the fiction</th><th>On the table (up to)</th></tr></thead>
+        <tbody>
+          <tr><td>Melee</td><td>Within arm's reach</td><td>Touching (up to 1 inch)</td></tr>
+          <tr><td>Very Close</td><td>Up to 10 feet</td><td>3 inches: about the short side of a playing card</td></tr>
+          <tr><td>Close</td><td>Up to 30 feet</td><td>6 inches: about a pencil</td></tr>
+          <tr><td>Far</td><td>Up to 100 feet</td><td>12 inches: about the long side of a sheet of paper</td></tr>
+          <tr><td>Very Far</td><td>Up to 300 feet</td><td>More than 12 inches, but still within the scene</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="plain">
+      <li><strong>Moving under pressure:</strong> out of danger, you move without rolling. In danger, when you make an action roll (including a Spellcast Roll), you can move up to Close as part of it. To go farther than Close, or to move without taking another action, you need to succeed on an Agility Roll.</li>
+      <li><strong>Area of effect:</strong> unless stated otherwise, the targets must be within Very Close of a single point.</li>
+      <li><strong>Line of sight and cover:</strong> to attack at range you need to see the target. If something partly blocks it, it has cover and you attack with disadvantage.</li>
+    </ul>
+  </section>
+
+  <section id="descanso">
+    <h2 class="section-head">Rest and downtime</h2>
+    <p>On each rest, each character makes <strong>two downtime moves</strong> (they can repeat the same one). After three short rests in a row, the next one must be a long rest. An interrupted short rest doesn't count; an interrupted long rest counts as a short one.</p>
+    <div class="two-col">
+      <div class="box">
+        <h3>Short rest (about 1 hour)</h3>
+        <ul class="plain">
+          <li><strong>Tend to Wounds:</strong> clear 1d4+1 HP for yourself or an ally.</li>
+          <li><strong>Clear Stress:</strong> clear 1d4+1 Stress.</li>
+          <li><strong>Repair Armor:</strong> clear 1d4+1 Armor Slots.</li>
+          <li><strong>Prepare:</strong> gain 1 Hope; 2 Hope if you prepare with others.</li>
+        </ul>
+        <p class="note">The "+1" is the tier: the whole campaign is tier 1. The GM gains 1d4 Fear.</p>
+      </div>
+      <div class="box">
+        <h3>Long rest (several hours)</h3>
+        <ul class="plain">
+          <li><strong>Tend to All Wounds:</strong> clear all HP for yourself or an ally.</li>
+          <li><strong>Clear All Stress:</strong> clear all Stress.</li>
+          <li><strong>Repair All Armor:</strong> clear all Armor Slots.</li>
+          <li><strong>Prepare:</strong> as in a short rest.</li>
+          <li><strong>Work on a Project:</strong> advance a long project, with the GM's approval.</li>
+        </ul>
+        <p class="note">The GM gains 1d4 Fear plus 1 per character.</p>
+      </div>
+    </div>
+    <p class="note"><strong>While traveling</strong> we use the SRD's optional travel rule (p.204): away from a safe place there are only short rests, and each one is a whole day stopped in the same spot. A long rest happens in a safe place: a sanctuary or a settlement (a village, a town, a city or a monastery). Sleeping on the road doesn't count as a rest.</p>
+  </section>
+
+  <section id="morte">
+    <h2 class="section-head">Death</h2>
+    <p>When you mark your last HP, you choose a <strong>death move</strong>:</p>
+    <div class="two-col">
+      <div class="box"><h3>Blaze of Glory</h3><p>You take one last action, which is an automatic critical success (with the GM's approval). Then you die.</p></div>
+      <div class="box"><h3>Risk It All</h3><p>Roll your Duality Dice. <strong>Hope die higher:</strong> you stay up and clear a total of HP and Stress equal to the Hope die's value, split however you like (for example, with a 5: 3 HP and 2 Stress). <strong>Fear die higher:</strong> you die. <strong>Matching:</strong> you stay up and clear all HP and all Stress.</p></div>
+      <div class="box span-all"><h3>Avoid Death</h3><p class="callout"><strong>House rule:</strong> you can only choose Avoid Death if <strong>another PC</strong> made you mark your last HP. Against adversaries, hazards and environments, you choose Blaze of Glory or Risk It All.</p><p>You fall unconscious and the situation gets worse. You wake up when an ally clears some of your HP or after a long rest. Roll your Hope die: if it's equal to or below your level (1), you gain a <strong>scar</strong> and permanently cross out a Hope slot.</p></div>
+    </div>
+  </section>
+
+  <section id="ouro">
+    <h2 class="section-head">Gold</h2>
+    <p>Gold is counted in <strong>handfuls</strong>, <strong>bags</strong> and <strong>chests</strong>: 10 handfuls make 1 bag and 10 bags make 1 chest. You start with 1 handful. You can't have more than 1 chest.</p>
+  </section>

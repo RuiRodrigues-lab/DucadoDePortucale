@@ -1,10 +1,23 @@
 // Guarda o site para funcionar sem rede e poder ser instalado como app (sw.js, gerado pelo site.py).
 // Só funciona em https ou em localhost; aberto como ficheiro, o site trabalha como antes.
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
-  });
-}
+// O sw.js está ao lado deste script, na raiz do site: as páginas inglesas (em en/) registam o mesmo.
+(function () {
+  var sw = document.currentScript ? new URL("sw.js", document.currentScript.src).href : "sw.js";
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register(sw).catch(function () {});
+    });
+  }
+})();
+
+// Os textos que este script escreve, em português ou em inglês (a língua da página).
+var EN = document.documentElement.lang === "en";
+function T(pt, en) { return EN ? en : pt; }
+
+// O seletor PT · EN leva para a mesma página na outra língua, no mesmo sítio da página (o #… do endereço).
+document.querySelectorAll(".lingua a:not([aria-current])").forEach(function (a) {
+  a.addEventListener("click", function () { if (location.hash) a.hash = location.hash; });
+});
 
 // Mapa clicável: tocar num lugar mostra a descrição por baixo do mapa.
 (function () {
@@ -49,7 +62,7 @@ if ("serviceWorker" in navigator) {
         var linha = document.createElement("p");
         linha.className = "perto";
         var rotulo = document.createElement("span");
-        rotulo.textContent = "Aqui perto";
+        rotulo.textContent = T("Aqui perto", "Nearby");
         linha.appendChild(rotulo);
         perto.forEach(function (o) {
           var b = document.createElement("button");
@@ -65,7 +78,7 @@ if ("serviceWorker" in navigator) {
     more.className = "note";
     var ver = document.createElement("a");
     ver.href = "#" + id;
-    ver.textContent = "Ver na lista de lugares";
+    ver.textContent = T("Ver na lista de lugares", "See it in the list of places");
     more.appendChild(ver);
     panel.appendChild(more);
     panel.hidden = false;

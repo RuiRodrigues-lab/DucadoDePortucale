@@ -1,5 +1,6 @@
 # Gera os ícones da app (PWA) do site: docs/img/icone-192.png, icone-512.png, icone-180.png (iPhone),
-# docs/favicon.ico e a imagem de partilha docs/img/partilha.jpg (a partir do mapa e das letras de docs/fontes/).
+# docs/favicon.ico e as imagens de partilha docs/img/partilha.jpg e partilha-en.jpg (a da versão inglesa),
+# a partir do mapa e das letras de docs/fontes/.
 # Uso: python -I fonte/icones.py <pasta-com-Pillow>     (só é preciso correr se o desenho ou o mapa mudarem)
 # O fundo vai até às bordas e o desenho fica dentro do círculo central (40% do lado), por isso
 # o mesmo ícone serve de "any" e de "maskable" (o Android pode cortá-lo em círculo ou em gota).
@@ -46,7 +47,14 @@ print("escrito favicon.ico")
 # A imagem que aparece quando se partilha uma ligação do site (WhatsApp, Discord, redes sociais, motores de busca):
 # 1200 × 630, o tamanho que todos aceitam. O mapa do Ducado numa moldura de ouro e o título nas letras do site.
 # Sem a palavra "Daggerheart" (a licença não a deixa em títulos nem na capa).
-def partilha():
+# Os textos de cada língua: (linha de cima, as duas linhas de baixo, o ficheiro).
+TEXTOS = {
+    "pt": ("PORTUGAL LENDÁRIO · ANO 950", ("Uma campanha de RPG de mesa", "com as lendas portuguesas"), "partilha.jpg"),
+    "en": ("LEGENDARY PORTUGAL · YEAR 950", ("A tabletop RPG campaign", "built on Portuguese legends"), "partilha-en.jpg"),
+}
+
+def partilha(lingua):
+    cima, baixo, ficheiro = TEXTOS[lingua]
     W, H, M = 1200, 630, 44
     FT = os.path.join(OUT, "..", "fontes")
     fonte = lambda f, px: ImageFont.truetype(os.path.join(FT, f), px)
@@ -64,13 +72,13 @@ def partilha():
     d.rectangle((x - 7, M - 7, x + mw + 6, M + mh + 6), outline=OURO, width=3)
     d.rectangle((x - 13, M - 13, x + mw + 12, M + mh + 12), outline=OURO2, width=1)
     tx = 72
-    d.text((tx, 118), "PORTUGAL LENDÁRIO · ANO 950", font=fonte("alegreya-sans-sc-500-latin.woff2", 30), fill=OURO2)
+    d.text((tx, 118), cima, font=fonte("alegreya-sans-sc-500-latin.woff2", 30), fill=OURO2)
     for i, linha in enumerate(("Ducado de", "Portucale")):
         d.text((tx, 168 + i * 108), linha, font=fonte("uncial-antiqua-400-latin.woff2", 88), fill=OURO)
-    for i, linha in enumerate(("Uma campanha de RPG de mesa", "com as lendas portuguesas")):
+    for i, linha in enumerate(baixo):
         d.text((tx, 402 + i * 44), linha, font=fonte("alegreya-sans-400-latin.woff2", 36), fill=(236, 230, 248))
     d.text((tx, 528), "ducado.netlify.app", font=fonte("alegreya-sans-500-latin.woff2", 28), fill=(169, 156, 198))
-    im.save(os.path.join(OUT, "partilha.jpg"), quality=86, optimize=True, progressive=True)
-    print("escrito img/partilha.jpg")
+    im.save(os.path.join(OUT, ficheiro), quality=86, optimize=True, progressive=True)
+    print("escrito img/" + ficheiro)
 
-partilha()
+for lingua in TEXTOS: partilha(lingua)

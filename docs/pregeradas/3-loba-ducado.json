@@ -77,10 +77,10 @@
       "proficiency": 1,
       "armas": {
         "primaria": {
-          "nome": "Arcane Rifle",
+          "nome": "Longbow",
           "traco": "Agility Very Far",
-          "dano": "1d10+3 mag",
-          "feature": "Aimed: Your attack has disadvantage if the target is within Very Close range of you or within Melee range of one of your allies. You can mark a Stress to ignore this penalty."
+          "dano": "1d8+3 phy",
+          "feature": "Cumbersome: −1 to Finesse"
         },
         "secundaria": {
           "nome": "",
@@ -121,7 +121,7 @@
         },
         {
           "pergunta": "Your first kill almost killed you, too. What was it, and what part of you was never the same after that event?",
-          "resposta": "Um lobo velho, num inverno de fome. Ficou com os dentes dele marcados no braço e nunca mais matou um lobo: diz que ficaram quites."
+          "resposta": "Um lobo velho, num inverno de fome. Ficou com os dentes dele marcados nos braços e nunca mais matou um lobo: diz que ficaram quites."
         },
         {
           "pergunta": "You’ve traveled many dangerous lands, but what is the one place you refuse to go?",
@@ -131,7 +131,7 @@
       "ligacoes": [
         {
           "pergunta": "What friendly competition do we have?",
-          "resposta": "Zuleima: quem acerta primeiro, a espingarda da Loba ou o fogo da Zuleima. Vão em 14 a 12, e cada uma conta à sua maneira."
+          "resposta": "Zuleima: quem acerta primeiro, o arco da Loba ou o fogo da Zuleima. Vão em 14 a 12, e cada uma conta à sua maneira."
         },
         {
           "pergunta": "Why do you act differently when we’re alone than when others are around?",
@@ -142,7 +142,7 @@
           "resposta": "Marina: o antigo dono dela, que diz ter papéis e a quer de volta. A Loba conhece-lhe a cara."
         }
       ],
-      "descricao": "Baixa, rija e calada, com uma capa feita da pele do lobo que quase a matou e olhos que nunca param. Traz uma espingarda rúnica embrulhada em pano encerado, que diz ter encontrado numa mamoa do Gerês, e uma bússola que parece avariada.",
+      "descricao": "Baixa, rija e calada, com uma capa feita da pele do lobo que quase a matou e olhos que nunca param. Traz um arco de teixo mais alto do que ela e uma bússola que parece avariada.",
       "notas": "",
       "ditos": [
         "",
@@ -166,7 +166,7 @@
         "tokens": {}
       },
       "criacao": {
-        "primaria": "Arcane Rifle",
+        "primaria": "Longbow",
         "secundaria": "",
         "armadura": "Gambeson Armor",
         "pocao": "Minor Stamina Potion",
@@ -178,7 +178,7 @@
           "armor": "3",
           "major": "6",
           "severe": "12",
-          "primaria": "{\"nome\":\"Arcane Rifle\",\"traco\":\"Agility Very Far\",\"dano\":\"1d10+3 mag\",\"feature\":\"Aimed: Your attack has disadvantage if the target is within Very Close range of you or within Melee range of one of your allies. You can mark a Stress to ignore this penalty.\"}",
+          "primaria": "{\"nome\":\"Longbow\",\"traco\":\"Agility Very Far\",\"dano\":\"1d8+3 phy\",\"feature\":\"Cumbersome: −1 to Finesse\"}",
           "secundaria": "{\"nome\":\"\",\"traco\":\"\",\"dano\":\"\",\"feature\":\"\"}",
           "armadura": "{\"nome\":\"Gambeson Armor\",\"limiares\":\"5 / 11\",\"score\":\"3\",\"feature\":\"Flexible: +1 to Evasion\"}"
         }

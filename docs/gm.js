@@ -6,6 +6,15 @@
 (function () {
   "use strict";
   var CHAVE = "ducado.gm.v1";
+  // Língua da página: o mesmo script serve o ecrã em português e em inglês (en/gm.html).
+  var EN = document.documentElement.lang === "en";
+  // T("português", "English", a, b…): o texto na língua da página, com {0}, {1}… trocados por a, b… (de uma só vez)
+  function T(pt, en) {
+    var a = arguments;
+    return (EN ? en : pt).replace(/\{(\d)\}/g, function (m, k) { return String(a[2 + Number(k)]); });
+  }
+  function Q(nome) { return EN ? "“" + nome + "”" : "«" + nome + "»"; }   // um nome entre aspas
+  var POVOS = { judeu: "Jewish", mouro: "Moorish", "moçárabe": "Mozarab", normando: "Norman" };
   var D = window.GM_DADOS || { adversarios: [], nomes: { d100: [], d12: [], d20: [] } };
   var ADV = Object.create(null);      // sem protótipo: um "ref" guardado como "__proto__" ou "constructor" não é um adversário
   D.adversarios.forEach(function (a) { ADV[a.nome] = a; });
@@ -16,7 +25,8 @@
   var CUSTO = { Social: 1, Support: 1, Horde: 2, Ranged: 2, Skulk: 2, Standard: 2, Leader: 3, Bruiser: 4, Solo: 5 };
   var AVANCO = { ff: { progress: 0, consequence: 3 }, fh: { progress: 0, consequence: 2 }, sf: { progress: 1, consequence: 1 },
                  sh: { progress: 2, consequence: 0 }, cr: { progress: 3, consequence: 0 } };
-  var RESULTADO = { ff: "Falha com Fear", fh: "Falha com Hope", sf: "Sucesso com Fear", sh: "Sucesso com Hope", cr: "Crítico", descanso: "Descanso" };
+  var RESULTADO = EN ? { ff: "Failure with Fear", fh: "Failure with Hope", sf: "Success with Fear", sh: "Success with Hope", cr: "Critical", descanso: "Rest" }
+                     : { ff: "Falha com Fear", fh: "Falha com Hope", sf: "Sucesso com Fear", sh: "Sucesso com Hope", cr: "Crítico", descanso: "Descanso" };
   var NOME_TIPO = { standard: "Standard", consequence: "Consequence", progress: "Progress", long: "Long-term" };
   var NOME_LOOP = { igual: "Loop", mais: "Loop +1", menos: "Loop −1" };
 
@@ -97,7 +107,8 @@
   var aviso = false;
   function guarda() {
     try { localStorage.setItem(CHAVE, JSON.stringify(E)); }
-    catch (x) { if (!aviso) { aviso = true; window.alert("Não foi possível guardar neste browser (espaço cheio ou modo privado). O ecrã funciona, mas esquece tudo ao fechar."); } }
+    catch (x) { if (!aviso) { aviso = true; window.alert(T("Não foi possível guardar neste browser (espaço cheio ou modo privado). O ecrã funciona, mas esquece tudo ao fechar.",
+                                                       "This browser couldn't save (storage full or private mode). The screen works, but forgets everything when closed.")); } }
   }
 
   // ---------------------------------------------------------------- desfazer e avisos
@@ -111,8 +122,8 @@
   function desenhaDesfazer() {
     var b = $("desfazer"), u = pilha[pilha.length - 1];
     b.disabled = !u;
-    b.title = u ? "Desfazer: " + u.o : "Desfazer";
-    b.setAttribute("aria-label", u ? "Desfazer: " + u.o : "Desfazer a última mudança");
+    b.title = u ? T("Desfazer: {0}", "Undo: {0}", u.o) : T("Desfazer", "Undo");
+    b.setAttribute("aria-label", u ? T("Desfazer: {0}", "Undo: {0}", u.o) : T("Desfazer a última mudança", "Undo the last change"));
   }
   var toast = $("gm-toast"), toastT = 0;
   function avisa(msg) {
@@ -130,7 +141,7 @@
     E = JSON.parse(u.e);
     Object.keys(fica).forEach(function (k) { E[k] = fica[k]; });
     guarda(); desenhaFear(f0); flutua(E.fear - f0); desenhaCds(); desenhaLuta(); desenhaDesfazer();
-    avisa("Desfeito: " + u.o + ".");
+    avisa(T("Desfeito: {0}.", "Undone: {0}.", u.o));
   });
 
   // Mantém o foco do teclado no mesmo botão depois de redesenhar uma lista.
@@ -277,7 +288,7 @@
         s.classList.remove("gm-mira");
       });
       b.setAttribute("aria-valuenow", String(f));
-      b.setAttribute("aria-valuetext", f + " de 12");
+      b.setAttribute("aria-valuetext", T("{0} de 12", "{0} of 12", f));
     });
     [quadro, hudFear].forEach(function (x) {
       x.style.setProperty("--f", String(f / 12));   // o brilho que aquece com a Fear
@@ -292,21 +303,22 @@
     var antes = E.fear, f = Math.max(0, Math.min(12, novo));
     if (f !== antes) { marca(oQue); vibra(8); }
     E.fear = f;
-    E.fearLog = msg + " Fear: " + antes + " → " + f + (novo > 12 ? " (máximo 12)." : ".") + (depois ? " " + depois : "");
+    E.fearLog = msg + " Fear: " + antes + " → " + f + (novo > 12 ? T(" (máximo 12).", " (maximum 12).") : ".") + (depois ? " " + depois : "");
     guarda(); desenhaFear(antes); flutua(f - antes);
     avisa(E.fearLog);
   }
   // Pede a Fear «n» com o − e o +, o teclado ou a barra: fora de 0 a 12, abana e diz porquê.
   function pedeFear(n, msg, oQue) {
-    if (n > 12) return nao("Já tens 12 Fear, o máximo.");
-    if (n < 0) return nao("Não tens Fear para gastar.");
+    if (n > 12) return nao(T("Já tens 12 Fear, o máximo.", "You already have 12 Fear, the maximum."));
+    if (n < 0) return nao(T("Não tens Fear para gastar.", "You have no Fear to spend."));
     if (n !== E.fear) mudaFear(n, msg, oQue);
   }
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-fear]");
     if (!b) return;
     var d = Number(b.dataset.fear);
-    pedeFear(E.fear + d, d < 0 ? "Gastaste " + -d + "." : "Ganhaste " + d + ".", d < 0 ? "gastar " + -d + " Fear" : "ganhar " + d + " Fear");
+    pedeFear(E.fear + d, d < 0 ? T("Gastaste {0}.", "Spent {0}.", -d) : T("Ganhaste {0}.", "Gained {0}.", d),
+      d < 0 ? T("gastar {0} Fear", "spend {0} Fear", -d) : T("ganhar {0} Fear", "gain {0} Fear", d));
   });
 
   // A barra: tocar num segmento põe a Fear nesse valor (tocar no último aceso apaga-o); arrastar segue o dedo.
@@ -325,8 +337,8 @@
   // Fim de um toque ou de um arrasto: uma só entrada para desfazer, com o estado de antes do gesto.
   function fecha(a, copia) {
     if (E.fear === a) return;
-    marca("Fear marcada à mão", copia);
-    E.fearLog = "Marcado à mão. Fear: " + a + " → " + E.fear + ".";
+    marca(T("Fear marcada à mão", "Fear set by hand"), copia);
+    E.fearLog = T("Marcado à mão.", "Set by hand.") + " Fear: " + a + " → " + E.fear + ".";
     $("fear-log").textContent = E.fearLog;
     guarda(); flutua(E.fear - a);
     avisa(E.fearLog);
@@ -376,7 +388,7 @@
         k === "Home" ? 0 : k === "End" ? 12 : null;
       if (n === null) return;
       ev.preventDefault();
-      pedeFear(n, "Marcado à mão.", "Fear marcada à mão");
+      pedeFear(n, T("Marcado à mão.", "Set by hand."), T("Fear marcada à mão", "Fear set by hand"));
     });
   }
   barras.forEach(ligaBarra);
@@ -417,18 +429,18 @@
   // Os descansos e o início fecham o painel, para se ver a faixa mudar; os PCs mudam-se com ele aberto.
   $("fear-short").addEventListener("click", function () {
     var d = rola(4);
-    mudaFear(E.fear + d, "Short rest: 1d4 = " + d + ".", "Fear do short rest");
+    mudaFear(E.fear + d, "Short rest: 1d4 = " + d + ".", T("Fear do short rest", "short rest Fear"));
     fechaMais();
   });
   $("fear-long").addEventListener("click", function () {
     var d = rola(4);
-    mudaFear(E.fear + d + E.pcs, "Long rest: 1d4 = " + d + ", + " + E.pcs + " PCs = " + (d + E.pcs) + ".", "Fear do long rest",
-      "Podes avançar um countdown long-term.");
+    mudaFear(E.fear + d + E.pcs, "Long rest: 1d4 = " + d + ", + " + E.pcs + " PCs = " + (d + E.pcs) + ".", T("Fear do long rest", "long rest Fear"),
+      T("Podes avançar um countdown long-term.", "You can advance a long-term countdown."));
     fechaMais();
   });
   $("fear-inicio").addEventListener("click", function () {
-    if (E.fear > 0 && E.fear !== E.pcs && !window.confirm("Começar a campanha com " + E.pcs + " Fear (1 por PC)? Agora tens " + E.fear + ".")) return;
-    mudaFear(E.pcs, "Início da campanha: 1 por PC.", "início da campanha");
+    if (E.fear > 0 && E.fear !== E.pcs && !window.confirm(T("Começar a campanha com {0} Fear (1 por PC)? Agora tens {1}.", "Start the campaign with {0} Fear (1 per PC)? You have {1} now.", E.pcs, E.fear))) return;
+    mudaFear(E.pcs, T("Início da campanha: 1 por PC.", "Campaign start: 1 per PC."), T("início da campanha", "campaign start"));
     fechaMais();
   });
 
@@ -462,16 +474,16 @@
     if (n <= 0 || c.disparou) return null;
     var antes = c.valor;
     c.valor = Math.max(0, c.valor - n);
-    if (c.valor > 0) return "«" + c.nome + "» " + antes + " → " + c.valor;
+    if (c.valor > 0) return Q(c.nome) + " " + antes + " → " + c.valor;
     if (c.loop) {
       c.voltas += 1;
       if (c.loop === "mais") c.inicio += 1;
       else if (c.loop === "menos") c.inicio = Math.max(1, c.inicio - 1);
       c.valor = c.inicio;
-      return "«" + c.nome + "» DISPAROU! Volta a " + c.inicio + " (volta " + (c.voltas + 1) + ")";
+      return T("{0} DISPAROU! Volta a {1} (volta {2})", "{0} TRIGGERED! Back to {1} (loop {2})", Q(c.nome), c.inicio, c.voltas + 1);
     }
     c.disparou = true;
-    return "«" + c.nome + "» DISPAROU!";
+    return T("{0} DISPAROU!", "{0} TRIGGERED!", Q(c.nome));
   }
   // Um resultado de action roll: nas rolagens com Fear o GM ganha 1 Fear; os countdowns avançam pela tabela.
   function avancaTodos(res) {
@@ -479,7 +491,7 @@
     var msgs = [], fear = "", f0 = E.fear;
     if (res === "ff" || res === "sf") {
       E.fear = Math.min(12, f0 + 1);
-      fear = "Fear " + f0 + " → " + E.fear + (f0 === 12 ? " (já está no máximo)" : "");
+      fear = "Fear " + f0 + " → " + E.fear + (f0 === 12 ? T(" (já está no máximo)", " (already at the maximum)") : "");
       E.fearLog = RESULTADO[res] + ": +1. " + fear + ".";
     }
     E.cds.forEach(function (c) {
@@ -490,7 +502,7 @@
       var m = avanca(c, n);
       if (m) msgs.push(m);
     });
-    var semCd = E.cds.length ? "nenhum countdown avança" : "não há countdowns";
+    var semCd = E.cds.length ? T("nenhum countdown avança", "no countdown advances") : T("não há countdowns", "there are no countdowns");
     E.cdLog = RESULTADO[res] + ": " + (msgs.length ? msgs.join("; ") : semCd) + ".";
     guarda(); desenhaFear(f0); flutua(E.fear - f0); desenhaCds();
     if (E.fear !== f0) vibra(8);
@@ -509,17 +521,17 @@
       topo.appendChild(chips);
       li.appendChild(topo);
       var meio = el("div", "gm-cd-meio");
-      meio.appendChild(botao("gm-btn gm-redondo", "−1", { cd: String(c.id), acao: "menos" }, "Avançar «" + c.nome + "» 1"));
+      meio.appendChild(botao("gm-btn gm-redondo", "−1", { cd: String(c.id), acao: "menos" }, T("Avançar {0} 1", "Advance {0} by 1", Q(c.nome))));
       var v = el("output", "gm-cd-valor", c.disparou ? "0" : String(c.valor));
-      v.setAttribute("aria-label", "«" + c.nome + "» está em " + (c.disparou ? 0 : c.valor));
+      v.setAttribute("aria-label", T("{0} está em {1}", "{0} is at {1}", Q(c.nome), c.disparou ? 0 : c.valor));
       meio.appendChild(v);
-      meio.appendChild(el("span", "gm-mini", "de " + c.inicio));
-      meio.appendChild(botao("gm-btn gm-redondo", "+1", { cd: String(c.id), acao: "mais" }, "Recuar «" + c.nome + "» 1"));
+      meio.appendChild(el("span", "gm-mini", T("de {0}", "of {0}", c.inicio)));
+      meio.appendChild(botao("gm-btn gm-redondo", "+1", { cd: String(c.id), acao: "mais" }, T("Recuar {0} 1", "Move {0} back by 1", Q(c.nome))));
       var pes = el("span", "gm-cd-pes");
-      var repor = botao("gm-btn gm-redondo gm-pequeno", "↺", { cd: String(c.id), acao: "repor" }, "Repor «" + c.nome + "» no início");
-      repor.title = "Repor no início";
-      var tirar = botao("gm-btn gm-redondo gm-pequeno gm-x", "×", { cd: String(c.id), acao: "tirar" }, "Tirar «" + c.nome + "»");
-      tirar.title = "Tirar";
+      var repor = botao("gm-btn gm-redondo gm-pequeno", "↺", { cd: String(c.id), acao: "repor" }, T("Repor {0} no início", "Reset {0} to the start", Q(c.nome)));
+      repor.title = T("Repor no início", "Reset to the start");
+      var tirar = botao("gm-btn gm-redondo gm-pequeno gm-x", "×", { cd: String(c.id), acao: "tirar" }, T("Tirar {0}", "Remove {0}", Q(c.nome)));
+      tirar.title = T("Tirar", "Remove");
       pes.appendChild(repor); pes.appendChild(tirar);
       meio.appendChild(pes);
       li.appendChild(meio);
@@ -531,7 +543,7 @@
         for (var k = 0; k < passos; k++) tr.appendChild(el("i", !c.disparou && k < c.valor ? "gm-on" : null));
         li.appendChild(tr);
       }
-      if (c.disparou) li.appendChild(el("p", "gm-aviso", "Disparou: acontece o efeito."));
+      if (c.disparou) li.appendChild(el("p", "gm-aviso", T("Disparou: acontece o efeito.", "Triggered: the effect happens.")));
       lista.appendChild(li);
     });
     $("cd-vazio").hidden = E.cds.length > 0;
@@ -544,10 +556,10 @@
     var nome = $("cd-nome").value.trim();
     if (!nome) return;
     var ini = lim($("cd-inicio").value, 1, 99, 4);
-    marca("criar «" + nome.slice(0, 60) + "»");
+    marca(T("criar {0}", "create {0}", Q(nome.slice(0, 60))));
     E.cds.push({ id: E.prox++, nome: nome.slice(0, 60), tipo: $("cd-tipo").value, inicio: ini, inicio0: ini, valor: ini,
                  loop: $("cd-loop").value, voltas: 0, disparou: false });
-    E.cdLog = "Criado «" + nome.slice(0, 60) + "», começa em " + ini + ".";
+    E.cdLog = T("Criado {0}, começa em {1}.", "Created {0}, starts at {1}.", Q(nome.slice(0, 60)), ini);
     $("cd-nome").value = "";
     guarda(); desenhaCds();
     avisa(E.cdLog);
@@ -556,7 +568,7 @@
   $("cd-aleatorio").addEventListener("click", function () {
     var d = rola(6);
     $("cd-inicio").value = String(d);
-    avisa("Início aleatório: d6 = " + d + ".");
+    avisa(T("Início aleatório", "Random start") + ": d6 = " + d + ".");
   });
   document.addEventListener("click", function (ev) {
     var r = ev.target.closest("[data-res]");
@@ -567,22 +579,22 @@
     if (!c) return;
     var a = b.dataset.acao;
     if (a === "menos") {
-      if (c.disparou) { E.cdLog = "«" + c.nome + "» já disparou: usa Repor."; avisa(E.cdLog); desenhaCds(); return; }
-      marca("avançar «" + c.nome + "»");
+      if (c.disparou) { E.cdLog = T("{0} já disparou: usa Repor.", "{0} has already triggered: use Reset.", Q(c.nome)); avisa(E.cdLog); desenhaCds(); return; }
+      marca(T("avançar {0}", "advance {0}", Q(c.nome)));
       E.cdLog = avanca(c, 1);
     } else if (a === "mais") {
-      marca("recuar «" + c.nome + "»");
+      marca(T("recuar {0}", "move back {0}", Q(c.nome)));
       if (c.disparou) { c.disparou = false; c.valor = 1; } else c.valor = Math.min(99, c.valor + 1);
-      E.cdLog = "«" + c.nome + "» volta para " + c.valor + ".";
+      E.cdLog = T("{0} volta para {1}.", "{0} goes back to {1}.", Q(c.nome), c.valor);
     } else if (a === "repor") {
-      marca("repor «" + c.nome + "»");
+      marca(T("repor {0}", "reset {0}", Q(c.nome)));
       c.inicio = c.inicio0; c.valor = c.inicio0; c.voltas = 0; c.disparou = false;
-      E.cdLog = "«" + c.nome + "» reposto em " + c.valor + ".";
+      E.cdLog = T("{0} reposto em {1}.", "{0} reset to {1}.", Q(c.nome), c.valor);
     } else if (a === "tirar") {
-      marca("tirar «" + c.nome + "»");
+      marca(T("tirar {0}", "remove {0}", Q(c.nome)));
       var i = E.cds.indexOf(c);
       E.cds = E.cds.filter(function (x) { return x !== c; });
-      E.cdLog = "Tirado «" + c.nome + "».";
+      E.cdLog = T("Tirado {0}.", "Removed {0}.", Q(c.nome));
       guarda(); desenhaCds();
       avisa(E.cdLog);
       focaSeguinte(E.cds, i, "cd", $("cd-novo-caixa").querySelector("summary"));
@@ -597,7 +609,7 @@
     var ativos = E.cds.filter(function (c) { return !c.disparou; }).sort(function (a, b) { return a.valor - b.valor; });
     var s = ativos.slice(0, 2).map(function (c) { return c.nome + " " + c.valor; }).join(" · ");
     var disp = E.cds.length - ativos.length;
-    var t = s + (disp ? (s ? " · " : "") + disp + " disparado" + (disp > 1 ? "s" : "") : "");
+    var t = s + (disp ? (s ? " · " : "") + disp + (EN ? " triggered" : " disparado" + (disp > 1 ? "s" : "")) : "");
     $$("[data-barra-cd]").forEach(function (x) { x.textContent = t; });
     $("hud-cd").hidden = !t;
   }
@@ -606,7 +618,7 @@
   var abertas = {};          // fichas abertas nas cartas dos adversários (só nesta visita)
   var sel = $("adv-escolha");
   TIPOS.forEach(function (t) {
-    var g = el("optgroup"); g.label = t + (t === "Minion" ? " (1 BP por grupo)" : " (" + CUSTO[t] + " BP)");
+    var g = el("optgroup"); g.label = t + (t === "Minion" ? T(" (1 BP por grupo)", " (1 BP per group)") : " (" + CUSTO[t] + " BP)");
     D.adversarios.filter(function (a) { return a.tipo === t; }).forEach(function (a) {
       var o = el("option", null, a.nome + " · Dif " + a.dificuldade + " · HP " + a.hp);
       o.value = a.nome; g.appendChild(o);
@@ -627,17 +639,19 @@
     return f ? /^Horde \((.+)\)$/.exec(f.nome)[1] : "";
   }
   function aplicaDano(a, dano) {
-    if (!(dano > 0)) return "0 de dano: não marca nada.";
+    if (!(dano > 0)) return T("0 de dano: não marca nada.", "0 damage: nothing is marked.");
     if (a.tipo === "Minion" || a.lim === "None") {
       a.hpM = a.hp;
       var x = minionX(a), extra = x ? Math.floor(dano / x) : 0;
-      return dano + " de dano: Minion derrotado." + (extra ? " Derrota mais " + extra + " Minion" + (extra > 1 ? "s" : "") + " ao alcance do ataque (Minion (" + x + "))." : "");
+      return T("{0} de dano: Minion derrotado.", "{0} damage: Minion defeated.", dano) +
+        (extra ? T(" Derrota mais {0} Minion{1} ao alcance do ataque (Minion ({2})).", " Defeats {0} more Minion{1} within the attack's range (Minion ({2})).", extra, extra > 1 ? "s" : "", x) : "");
     }
     // "None" num threshold (por exemplo o Octopus, 3/None) quer dizer que essa gravidade não existe
     var t = a.lim.split("/"), maj = Number(t[0]), sev = Number(t[1]);
     var m = isFinite(sev) && dano >= sev ? 3 : isFinite(maj) && dano >= maj ? 2 : 1;
     a.hpM = Math.min(a.hp, a.hpM + m);
-    return dano + " de dano: " + (m === 3 ? "Severe" : m === 2 ? "Major" : "Minor") + ", marca " + m + " HP." + (a.hpM >= a.hp ? " Derrotado!" : "");
+    return T("{0} de dano: {1}, marca {2} HP.", "{0} damage: {1}, marks {2} HP.", dano, m === 3 ? "Severe" : m === 2 ? "Major" : "Minor", m) +
+      (a.hpM >= a.hp ? T(" Derrotado!", " Defeated!") : "");
   }
   function bp() {
     var advs = E.luta.advs, conta = {};
@@ -657,7 +671,7 @@
       var b = el("button", "gm-marca");
       b.type = "button"; b.dataset.adv = String(a.id); b.dataset[campo] = String(k);
       b.setAttribute("aria-pressed", k <= marcados ? "true" : "false");
-      b.setAttribute("aria-label", a.nome + ": " + rotulo + " " + k + " de " + max);
+      b.setAttribute("aria-label", a.nome + ": " + rotulo + " " + T("{0} de {1}", "{0} of {1}", k, max));
       g.appendChild(b);
     }
     linha.appendChild(g);
@@ -682,8 +696,8 @@
     var topo = el("div", "gm-adv-topo");
     topo.appendChild(el("strong", null, a.nome));
     topo.appendChild(el("span", "chip", a.tipo + (a.porHP ? " · " + a.porHP + "/HP" : "")));
-    if (morto) topo.appendChild(el("span", "chip gm-chip-morto", "Derrotado"));
-    topo.appendChild(botao("gm-btn gm-redondo gm-pequeno gm-x", "×", { adv: String(a.id), acao: "tirar" }, "Tirar " + a.nome + " da luta"));
+    if (morto) topo.appendChild(el("span", "chip gm-chip-morto", T("Derrotado", "Defeated")));
+    topo.appendChild(botao("gm-btn gm-redondo gm-pequeno gm-x", "×", { adv: String(a.id), acao: "tirar" }, T("Tirar {0} da luta", "Remove {0} from the fight", a.nome)));
     art.appendChild(topo);
     var t = a.lim === "None" ? ["—", "—"] : a.lim.split("/").map(function (x) { return x === "None" ? "—" : x; });
     var st = el("div", "gm-tiles");
@@ -697,18 +711,19 @@
     if (a.stress) art.appendChild(pipsLinha(a, "st", a.stress, a.stM, "Stress"));
     // SRD: o HP e o Stress dos adversários «function the same way they do for PCs» (último Stress e Stress que já não cabe).
     if (a.stress && a.stM >= a.stress && !morto)
-      art.appendChild(el("p", "gm-mini gm-aviso", "Stress todo marcado: fica Vulnerable até limpar 1 Stress. Se tiver de marcar mais Stress, marca 1 HP em vez disso."));
+      art.appendChild(el("p", "gm-mini gm-aviso", T("Stress todo marcado: fica Vulnerable até limpar 1 Stress. Se tiver de marcar mais Stress, marca 1 HP em vez disso.",
+        "All Stress marked: Vulnerable until it clears 1 Stress. If it has to mark more Stress, it marks 1 HP instead.")));
     if (a.tipo === "Horde" && a.porHP) {
       var meia = a.hpM * 2 >= a.hp, hd = hordaDano(a);
-      art.appendChild(el("p", "gm-mini" + (meia ? " gm-aviso" : ""), "Criaturas: " + a.porHP * (a.hp - a.hpM) + "." +
-        (meia ? " Metade ou mais dos HP marcados: o ataque faz " + (hd || "o dano do Horde") + "." : "")));
+      art.appendChild(el("p", "gm-mini" + (meia ? " gm-aviso" : ""), T("Criaturas: {0}.", "Creatures: {0}.", a.porHP * (a.hp - a.hpM)) +
+        (meia ? T(" Metade ou mais dos HP marcados: o ataque faz {0}.", " Half or more of the HP marked: the attack deals {0}.", hd || T("o dano do Horde", "the Horde damage")) : "")));
     }
     var f = el("form", "gm-dano");
     f.dataset.adv = String(a.id);
     var inp = el("input"); inp.type = "number"; inp.min = "0"; inp.max = "200"; inp.inputMode = "numeric"; inp.name = "dano";
-    inp.placeholder = "Dano final";
-    inp.setAttribute("aria-label", "Dano final em " + a.nome);
-    var ok = el("button", "gm-btn", "Aplicar"); ok.type = "submit";
+    inp.placeholder = T("Dano final", "Final damage");
+    inp.setAttribute("aria-label", T("Dano final em {0}", "Final damage to {0}", a.nome));
+    var ok = el("button", "gm-btn", T("Aplicar", "Apply")); ok.type = "submit";
     f.appendChild(inp); f.appendChild(ok);
     art.appendChild(f);
     if (a.log) art.appendChild(el("p", "note gm-log", a.log));
@@ -716,7 +731,7 @@
       var d = el("details", "gm-ficha");
       d.dataset.ficha = String(a.id);
       if (abertas[a.id]) d.open = true;
-      d.appendChild(el("summary", null, "Ficha do SRD: " + s.nome));
+      d.appendChild(el("summary", null, T("Ficha do SRD: ", "SRD stat block: ") + s.nome));
       d.appendChild(el("p", "gm-desc", s.descricao));
       d.appendChild(rotulado("Motives & Tactics: ", s.motivos));
       if (s.experiencia) d.appendChild(rotulado("Experience: ", s.experiencia));
@@ -734,7 +749,8 @@
     $("bp-gasto").textContent = String(r.gasto);
     $("bp-orcamento").textContent = String(r.orc);
     var resto = r.orc - r.gasto;
-    $("bp-resto").textContent = resto > 0 ? "(sobram " + resto + ")" : resto < 0 ? "(passaste " + -resto + ": luta mais difícil)" : "(certinho)";
+    $("bp-resto").textContent = resto > 0 ? T("(sobram {0})", "({0} left)", resto) :
+    resto < 0 ? T("(passaste {0}: luta mais difícil)", "({0} over: a harder fight)", -resto) : T("(certinho)", "(spot on)");
     $("bp-resto").className = "gm-mini" + (resto < 0 ? " gm-mau" : "");
     $("bp-barra").style.width = (r.orc > 0 ? Math.min(100, 100 * r.gasto / r.orc) : 100) + "%";
     $("bp-medidor").classList.toggle("gm-passou", resto < 0);
@@ -742,11 +758,11 @@
     $("bp-sem").classList.toggle("gm-ativo", r.sem);
     // resumo à vista, com o quadro dos ajustes fechado
     var aj = [E.pcs + " PCs"];
-    if (E.luta.facil) aj.push("−1 mais fácil");
-    if (E.luta.dificil) aj.push("+2 mais difícil");
-    if (E.luta.dano) aj.push("−2 dano extra");
-    if (r.solos) aj.push("−2 dois ou mais Solos");
-    if (r.sem) aj.push("+1 sem Bruisers, Hordes, Leaders nem Solos");
+    if (E.luta.facil) aj.push(T("−1 mais fácil", "−1 easier"));
+    if (E.luta.dificil) aj.push(T("+2 mais difícil", "+2 harder"));
+    if (E.luta.dano) aj.push(T("−2 dano extra", "−2 extra damage"));
+    if (r.solos) aj.push(T("−2 dois ou mais Solos", "−2 two or more Solos"));
+    if (r.sem) aj.push(T("+1 sem Bruisers, Hordes, Leaders nem Solos", "+1 no Bruisers, Hordes, Leaders or Solos"));
     $("bp-resumo").textContent = aj.join(" · ");
     $("bp-facil").checked = E.luta.facil; $("bp-dificil").checked = E.luta.dificil; $("bp-dano").checked = E.luta.dano;
     esvazia(lista);
@@ -756,7 +772,7 @@
     repoeFoco(foco);
   }
   ["facil", "dificil", "dano"].forEach(function (k) {
-    $("bp-" + k).addEventListener("change", function () { marca("ajuste dos Battle Points"); E.luta[k] = this.checked; guarda(); desenhaLuta(); });
+    $("bp-" + k).addEventListener("change", function () { marca(T("ajuste dos Battle Points", "Battle Points adjustment")); E.luta[k] = this.checked; guarda(); desenhaLuta(); });
   });
   // O número de um adversário com o nome base: "Dire Wolf" é o 1, "Dire Wolf 3" é o 3; outro nome dá 0.
   function numero(nome, base) {
@@ -765,7 +781,7 @@
     return m && m[1] === base ? Number(m[2]) : 0;
   }
   function junta(dados, qtd) {
-    marca("juntar " + (qtd > 1 ? qtd + " × " : "") + dados.nomeBase);
+    marca(T("juntar ", "add ") + (qtd > 1 ? qtd + " × " : "") + dados.nomeBase);
     var iguais = E.luta.advs.filter(function (x) { return x.ref === dados.ref && numero(x.nome, dados.nomeBase) > 0; });
     var k = Math.max.apply(null, [0].concat(iguais.map(function (x) { return numero(x.nome, dados.nomeBase); })));   // continua depois do maior
     if (iguais.length === 1 && iguais[0].nome === dados.nomeBase) iguais[0].nome = dados.nomeBase + " 1";
@@ -778,7 +794,7 @@
     }
     guarda(); desenhaLuta();
     var r = bp();
-    avisa("Juntaste " + (qtd > 1 ? qtd + " × " : "") + dados.nomeBase + ". Battle Points: " + r.gasto + " de " + r.orc + ".");
+    avisa(T("Juntaste ", "Added ") + (qtd > 1 ? qtd + " × " : "") + dados.nomeBase + ". Battle Points: " + T("{0} de {1}.", "{0} of {1}.", r.gasto, r.orc));
   }
   $("adv-srd").addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -802,18 +818,19 @@
     $("mao-nome").value = "";
   });
   $("luta-curar").addEventListener("click", function () {
-    marca("limpar HP e Stress");
+    marca(T("limpar HP e Stress", "clear HP and Stress"));
     E.luta.advs.forEach(function (a) { a.hpM = 0; a.stM = 0; a.log = ""; });
     guarda(); desenhaLuta();
-    avisa("HP e Stress limpos em todos os adversários.");
+    avisa(T("HP e Stress limpos em todos os adversários.", "HP and Stress cleared on every adversary."));
   });
   $("luta-limpar").addEventListener("click", function () {
     if (!E.luta.advs.length) return;
-    marca("acabar a luta");
+    marca(T("acabar a luta", "end the fight"));
     var n = E.luta.advs.length;
     E.luta.advs = []; abertas = {};
     guarda(); desenhaLuta();
-    avisa("Luta acabada: " + n + " adversário" + (n > 1 ? "s tirados" : " tirado") + ". Podes desfazer.");
+    avisa(EN ? "Fight over: " + n + " adversar" + (n > 1 ? "ies" : "y") + " removed. You can undo."
+             : "Luta acabada: " + n + " adversário" + (n > 1 ? "s tirados" : " tirado") + ". Podes desfazer.");
     sel.focus();
   });
   $("luta-lista").addEventListener("click", function (ev) {
@@ -822,19 +839,19 @@
     var a = porId(E.luta.advs, b.dataset.adv);
     if (!a) return;
     if (b.dataset.acao === "tirar") {
-      marca("tirar " + a.nome);
+      marca(T("tirar {0}", "remove {0}", a.nome));
       var i = E.luta.advs.indexOf(a);
       E.luta.advs = E.luta.advs.filter(function (x) { return x !== a; });
       delete abertas[a.id];
       guarda(); desenhaLuta();
-      avisa("Tirado " + a.nome + ".");
+      avisa(T("Tirado {0}.", "Removed {0}.", a.nome));
       focaSeguinte(E.luta.advs, i, "adv", sel);   // luta vazia: volta à escolha de fichas
       return;
     } else if (b.dataset.hp) {
-      marca("HP de " + a.nome);
+      marca(T("HP de {0}", "{0}'s HP", a.nome));
       var n = Number(b.dataset.hp); a.hpM = a.hpM >= n ? n - 1 : n;
     } else if (b.dataset.st) {
-      marca("Stress de " + a.nome);
+      marca(T("Stress de {0}", "{0}'s Stress", a.nome));
       var m = Number(b.dataset.st); a.stM = a.stM >= m ? m - 1 : m;
     } else return;
     guarda(); desenhaLuta();
@@ -845,7 +862,7 @@
     ev.preventDefault();
     var a = porId(E.luta.advs, f.dataset.adv);
     if (!a) return;
-    marca("dano em " + a.nome);
+    marca(T("dano em {0}", "damage to {0}", a.nome));
     a.log = aplicaDano(a, lim(f.elements.dano.value, 0, 200, 0));
     guarda(); desenhaLuta();
     avisa(a.nome + ": " + a.log);
@@ -947,16 +964,16 @@
     ev.preventDefault();
     var h = rola(12), f = rola(12), mod = lim($("dd-mod").value, -10, 20, 0), van = Number($("dd-van").value), d6 = van ? rola(6) : 0;
     var total = h + f + mod + van * d6, dif = lim($("dd-dif").value, 1, 40, 0);
-    var conta = "Hope " + h + " + Fear " + f + (van ? (van > 0 ? " + " : " − ") + d6 + " (" + (van > 0 ? "vantagem" : "desvantagem") + ")" : "") +
+    var conta = "Hope " + h + " + Fear " + f + (van ? (van > 0 ? " + " : " − ") + d6 + " (" + (van > 0 ? T("vantagem", "advantage") : T("desvantagem", "disadvantage")) + ")" : "") +
                 (mod ? " " + sinalSolto(mod) : "") + " = " + total + ".";
     var ds = [dado(h, "gm-dado-hope", "Hope"), dado(f, "gm-dado-fear", "Fear")];
-    if (van) ds.push(dado((van > 0 ? "+" : "−") + d6, null, van > 0 ? "vantagem" : "desvant."));
+    if (van) ds.push(dado((van > 0 ? "+" : "−") + d6, null, van > 0 ? T("vantagem", "advantage") : T("desvant.", "disadv.")));
     if (mod) ds.push(dado(sinal(mod), "gm-dado-mod", "mod."));
     var res;
-    if (h === f) res = el("strong", "gm-crit-txt", "Crítico! Sucesso automático (conta com Hope).");
+    if (h === f) res = el("strong", "gm-crit-txt", T("Crítico! Sucesso automático (conta com Hope).", "Critical! Automatic success (counts as with Hope)."));
     else {
       var com = h > f ? "Hope" : "Fear";
-      res = el("strong", h > f ? "gm-hope-txt" : "gm-fear-txt", dif ? (total >= dif ? "Sucesso" : "Falha") + " com " + com + "." : total + " com " + com + ".");
+      res = el("strong", h > f ? "gm-hope-txt" : "gm-fear-txt", dif ? (total >= dif ? T("Sucesso", "Success") : T("Falha", "Failure")) + T(" com ", " with ") + com + "." : total + T(" com ", " with ") + com + ".");
     }
     saida("dd-saida", [linhaDados(ds, total), res, conta]);
   });
@@ -965,13 +982,13 @@
     var a = rola(20), van = Number($("gm-van").value), b = van ? rola(20) : 0;
     var fica = van > 0 ? Math.max(a, b) : van < 0 ? Math.min(a, b) : a;
     var atk = lim($("gm-atk").value, -10, 20, 0), total = fica + atk, eva = lim($("gm-eva").value, 1, 30, 0);
-    var conta = "d20: " + a + (van ? " e " + b + " (fica o " + (van > 0 ? "maior" : "menor") + ")" : "") + " " + sinalSolto(atk) + " = " + total + ".";
+    var conta = "d20: " + a + (van ? T(" e {0} (fica o {1})", " and {0} (keep the {1})", b, van > 0 ? T("maior", "highest") : T("menor", "lowest")) : "") + " " + sinalSolto(atk) + " = " + total + ".";
     var ds = [dado(a, "gm-dado-d20" + (van && a !== fica ? " gm-dado-fora" : ""), "d20")];
     if (van) ds.push(dado(b, "gm-dado-d20" + (b !== fica || a === b ? " gm-dado-fora" : ""), "d20"));
     ds.push(dado(sinal(atk), "gm-dado-mod", "ATK"));
     var res;
-    if (fica === 20) res = el("strong", "gm-crit-txt", "20 natural: acerta e é crítico (soma o máximo dos dados de dano).");
-    else if (eva) res = el("strong", total >= eva ? "gm-fear-txt" : "gm-hope-txt", total >= eva ? "Acerta (Evasion " + eva + ")." : "Falha (Evasion " + eva + ").");
+    if (fica === 20) res = el("strong", "gm-crit-txt", T("20 natural: acerta e é crítico (soma o máximo dos dados de dano).", "Natural 20: a hit and a critical (add the maximum of the damage dice)."));
+    else if (eva) res = el("strong", total >= eva ? "gm-fear-txt" : "gm-hope-txt", (total >= eva ? T("Acerta", "Hit") : T("Falha", "Miss")) + " (Evasion " + eva + ").");
     else res = null;
     saida("gm-saida", [linhaDados(ds, total), res, conta]);
   });
@@ -987,7 +1004,7 @@
   }
   function mostraExpr(expr) {
     var r = rolaExpr(expr);
-    if (r === null) { saida("dados-saida", ["Escreve algo como 2d8+3, 1d20 ou d100."]); return; }
+    if (r === null) { saida("dados-saida", [T("Escreve algo como 2d8+3, 1d20 ou d100.", "Type something like 2d8+3, 1d20 or d100.")]); return; }
     var ds = r.ds.length <= 12 ? r.ds.map(function (v) { return dado(v, null, "d" + r.lados); }) : [];
     if (r.mod && ds.length) ds.push(dado(sinal(r.mod), "gm-dado-mod", "mod."));
     saida("dados-saida", [ds.length ? linhaDados(ds, r.total) : el("p", "gm-dados-total", String(r.total)), r.conta + r.total + "."]);
@@ -1017,7 +1034,7 @@
     else {
       var pais = t.d100.filter(function (x) { return x.povo === n.povo && x.genero === "m" && x.nome !== n.nome; });
       var pai = pais.length ? pais[rola(pais.length) - 1].nome : "";
-      if (pai && n.povo === "normando") s = n.genero === "m" ? s + " " + pai + "son" : s + ", filha de " + pai;
+      if (pai && n.povo === "normando") s = n.genero === "m" ? s + " " + pai + "son" : s + T(", filha de ", ", daughter of ") + pai;
       else if (pai) s += (n.genero === "m" ? " ibn " : " bint ") + pai;
     }
     if ($("nome-alcunha").checked) s += ", " + concorda(t.d20[rola(20) - 1], n.genero);
@@ -1026,8 +1043,8 @@
   function linhaNome(n) {
     var li = el("li");
     li.appendChild(el("strong", null, n.txt));
-    if (n.livro) { var c = el("span", "gm-livro", " †"); c.title = "Já é uma personagem do livro do GM"; li.appendChild(c); }
-    li.appendChild(el("span", "gm-mini", " d100: " + (n.dado === 100 ? "00" : (n.dado < 10 ? "0" : "") + n.dado) + (n.povo ? " · " + n.povo : "")));
+    if (n.livro) { var c = el("span", "gm-livro", " †"); c.title = T("Já é uma personagem do livro do GM", "Already a character in the GM's book"); li.appendChild(c); }
+    li.appendChild(el("span", "gm-mini", " d100: " + (n.dado === 100 ? "00" : (n.dado < 10 ? "0" : "") + n.dado) + (n.povo ? " · " + (EN && tem(POVOS, n.povo) ? POVOS[n.povo] : n.povo) : "")));
     return li;
   }
   function desenhaNomes() {

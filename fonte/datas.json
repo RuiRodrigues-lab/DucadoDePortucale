@@ -1,38 +1,74 @@
 {
  "index.html": [
-  "dae28bb897ffcda4",
+  "d1b6756953af47a3",
   "2026-12-06"
  ],
  "mapa.html": [
-  "ea716d395ab75fe2",
+  "6f0687e62ee4887c",
   "2026-12-06"
  ],
  "regras.html": [
-  "2b6f4881dd3af947",
+  "60eef3283b6f8ac5",
   "2026-12-06"
  ],
  "personagem.html": [
-  "e13a05a44cf08521",
+  "a14e6fee02de60cf",
   "2026-12-06"
  ],
  "pregeradas.html": [
-  "b87c46d36644f4c1",
+  "738dbc5f3754516d",
   "2026-12-06"
  ],
  "fichas.html": [
-  "67a2a5fa69bca09c",
+  "b875107de02e7ad2",
   "2026-12-06"
  ],
  "lendas.html": [
-  "8027020138399ee2",
+  "edd3700f57ee8535",
   "2026-12-06"
  ],
  "mesa.html": [
-  "a157c7f9aa2ad5a3",
+  "6d74ea52fea502f5",
   "2026-12-06"
  ],
  "gm.html": [
-  "43116ef3f811c453",
+  "19c570f000a23d05",
+  "2026-12-06"
+ ],
+ "en/index.html": [
+  "60c19036557157cf",
+  "2026-12-06"
+ ],
+ "en/mapa.html": [
+  "28f412cd2bb37872",
+  "2026-12-06"
+ ],
+ "en/regras.html": [
+  "ca5f94730de4f1a1",
+  "2026-12-06"
+ ],
+ "en/personagem.html": [
+  "934bc78292014d26",
+  "2026-12-06"
+ ],
+ "en/pregeradas.html": [
+  "8de5b5fce05a4822",
+  "2026-12-06"
+ ],
+ "en/fichas.html": [
+  "dcf1fae2d8cff553",
+  "2026-12-06"
+ ],
+ "en/lendas.html": [
+  "d6241f94f7cee012",
+  "2026-12-06"
+ ],
+ "en/mesa.html": [
+  "6364a54bede7edaf",
+  "2026-12-06"
+ ],
+ "en/gm.html": [
+  "aa0c3f6086059855",
   "2026-12-06"
  ]
 }

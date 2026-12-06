@@ -1,0 +1,247 @@
+{
+  "formato": "ducado-ficha",
+  "versao": 1,
+  "exportado": "2026-12-03T15:00:09.000Z",
+  "personagens": [
+    {
+      "id": "pregen-trastamiro",
+      "criada": "2026-12-03T15:00:09.000Z",
+      "mudada": "2026-12-03T15:00:09.000Z",
+      "classe": "Guardian",
+      "nome": "Trastamiro Bermudes",
+      "pronomes": "Cabeça-de-Ferro (Ironhead)",
+      "heritage": "Giant Frostborne",
+      "subclasse": "Stalwart",
+      "nivel": "1",
+      "tracos": {
+        "agility": "+1",
+        "strength": "+2",
+        "finesse": "+0",
+        "instinct": "+1",
+        "presence": "+0",
+        "knowledge": "−1"
+      },
+      "tracosMarcados": {
+        "agility": false,
+        "strength": false,
+        "finesse": false,
+        "instinct": false,
+        "presence": false,
+        "knowledge": false
+      },
+      "evasion": "8",
+      "armor": "5",
+      "armorMarcados": 0,
+      "limiares": {
+        "major": "11",
+        "severe": "21"
+      },
+      "hp": {
+        "max": 8,
+        "marcados": 0
+      },
+      "stress": {
+        "max": 6,
+        "marcados": 0
+      },
+      "hope": 2,
+      "hopeFeature": "Frontline Tank: Spend 3 Hope to clear 2 Armor Slots.",
+      "experiences": [
+        {
+          "texto": "I leave no one behind",
+          "bonus": "+2"
+        },
+        {
+          "texto": "The Serra da Estrela",
+          "bonus": "+2"
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        }
+      ],
+      "ouro": {
+        "handfuls": 1,
+        "bags": 0,
+        "chest": 0
+      },
+      "classFeature": "Unstoppable: Once per long rest, you can become Unstoppable. You gain an Unstoppable Die. At level 1, your Unstoppable Die is a d4. Place it on your character sheet in the space provided, starting with the 1 value facing up. After you make a damage roll that deals 1 or more Hit Points to a target, increase the Unstoppable Die value by one. When the die’s value would exceed its maximum value or when the scene ends, remove the die and drop out of Unstoppable. At level 5, your Unstoppable Die increases to a d6.\nWhile Unstoppable, you gain the following benefits:\n◦ You reduce the severity of physical damage by one threshold (Severe to Major, Major to Minor, Minor to None).\n◦ You add the current value of the Unstoppable Die to your damage roll.\n◦ You can’t be Restrained or Vulnerable.\nTip: If your Unstoppable Die is a d4 and the 4 is currently facing up, you remove the die the next time you would increase it. However, if your Unstoppable Die has increased to a d6 and the 4 is currently facing up, you’ll turn it to 5 the next time you would increase it. In this case, you’ll remove the die after you would need to increase it higher than 6.",
+      "proficiency": 1,
+      "armas": {
+        "primaria": {
+          "nome": "Heavy-Frame Wheelchair",
+          "traco": "Strength Very Close",
+          "dano": "1d12+3 phy",
+          "feature": "Heavy: −1 to Evasion · Reach (Giant): Melee counts as Very Close"
+        },
+        "secundaria": {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": ""
+        }
+      },
+      "armadura": {
+        "nome": "No armor (Bare Bones)",
+        "limiares": "9 / 19",
+        "score": "3 + Strength",
+        "feature": ""
+      },
+      "inventario": "A torch, 50 feet of rope, supplies\nHoly spring water (Minor Health Potion: clear 1d4 Hit Points)\nA totem from your mentor",
+      "armasInv": [
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        },
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        }
+      ],
+      "background": [
+        {
+          "pergunta": "Who from your community did you fail to protect, and why do you still think of them?",
+          "resposta": "His cousin Aloito came down from the Estrela to work as a stonemason on the Duchess's monastery, in Vimaranes. Trastamiro promised to go with him and didn't. Aloito hasn't sent word for weeks."
+        },
+        {
+          "pergunta": "You consider an aspect of yourself to be a weakness. What is it, and how has it affected you?",
+          "resposta": "He doesn't know how to ask for help. He'd rather break down a door than ask someone to open the side gate."
+        },
+        {
+          "pergunta": "Which winter does no one in your family forget?",
+          "resposta": "The great snowstorm, when the village was cut off and he went down the mountain alone, in his chair, to fetch help from the valley. That's why they call him Cabeça-de-Ferro, Ironhead."
+        }
+      ],
+      "ligacoes": [
+        {
+          "pergunta": "How did I save your life the first time we met?",
+          "resposta": "Mendo: in a brawl at the Braga fair, five against Mendo, and Trastamiro's chair cleared a path through the stalls like a battering ram."
+        },
+        {
+          "pergunta": "What small gift did you give me that you notice I always carry with me?",
+          "resposta": "Zuleima: a striped wool blanket, woven in Mérida, that he always keeps folded over the back of his chair. She says it's for the Estrela winters."
+        },
+        {
+          "pergunta": "What lie have you told me about yourself that I absolutely believe?",
+          "resposta": "Froila: that he's the bastard son of a count of Castile. Trastamiro believes it and calls him “my lord” when people are watching."
+        }
+      ],
+      "descricao": "A giant from the Serra da Estrela: even sitting down, he looks down on everyone. A red beard, a voice like thunder and a chair of iron and oak that the village blacksmith made for him, which he uses as a battering ram.",
+      "notas": "",
+      "ditos": [
+        "",
+        "",
+        ""
+      ],
+      "cartas": {
+        "ancestralidade": "Giant",
+        "mistaA": "",
+        "mistaB": "",
+        "comunidade": "Frostborne",
+        "subclasse": "Stalwart",
+        "dominio": [
+          "Bare Bones",
+          "Forceful Push",
+          ""
+        ]
+      },
+      "mesa": {
+        "viradas": {},
+        "tokens": {}
+      },
+      "criacao": {
+        "primaria": "Heavy-Frame Wheelchair",
+        "secundaria": "",
+        "armadura": "sem",
+        "pocao": "Minor Health Potion",
+        "item": "A totem from your mentor",
+        "magias": "",
+        "golpe": "",
+        "auto": {
+          "evasion": "8",
+          "armor": "5",
+          "major": "11",
+          "severe": "21",
+          "primaria": "{\"nome\":\"Heavy-Frame Wheelchair\",\"traco\":\"Strength Very Close\",\"dano\":\"1d12+3 phy\",\"feature\":\"Heavy: −1 to Evasion · Reach (Giant): Melee counts as Very Close\"}",
+          "secundaria": "{\"nome\":\"\",\"traco\":\"\",\"dano\":\"\",\"feature\":\"\"}",
+          "armadura": "{\"nome\":\"No armor (Bare Bones)\",\"limiares\":\"9 / 19\",\"score\":\"3 + Strength\",\"feature\":\"\"}"
+        }
+      },
+      "classeExtra": {
+        "patrono": "",
+        "esfera": "",
+        "favor": 3,
+        "oracao": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "unstoppable": "",
+        "padrao": "",
+        "combo": "d4"
+      },
+      "efeitos": {
+        "dodge": false,
+        "noMercy": false,
+        "mantle": false,
+        "fury": false,
+        "unstoppable": false,
+        "tava": false,
+        "elemento": ""
+      },
+      "extra": {
+        "comp": {
+          "nome": "",
+          "animal": "",
+          "evasion": "10",
+          "exp": [
+            {
+              "texto": "",
+              "bonus": ""
+            },
+            {
+              "texto": "",
+              "bonus": ""
+            }
+          ],
+          "ataque": "",
+          "dado": "d6",
+          "alcance": "Melee",
+          "tipo": "phy",
+          "stress": 0,
+          "stressMax": 3
+        },
+        "stances": {
+          "conhecidas": [
+            "",
+            ""
+          ],
+          "ativa": "",
+          "focus": 0,
+          "favored": ""
+        },
+        "beastform": "",
+        "evolucao": ""
+      }
+    }
+  ]
+}

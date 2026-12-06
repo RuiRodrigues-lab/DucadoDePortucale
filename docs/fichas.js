@@ -4,6 +4,14 @@
   "use strict";
   var CHAVE = "ducado.fichas.v1";
   var FORMATO = "ducado-ficha";
+  // Língua da página: o mesmo script serve as fichas em português e em inglês (en/fichas.html, com en/fichas-dados.js).
+  var EN = document.documentElement.lang === "en";
+  // T("português", "English", a, b…): o texto na língua da página, com {0}, {1}… trocados por a, b… (de uma só vez)
+  function T(pt, en) {
+    var a = arguments;
+    return (EN ? en : pt).replace(/\{(\d)\}/g, function (m, k) { return String(a[2 + Number(k)]); });
+  }
+  function Q(t) { return EN ? "\u201c" + t + "\u201d" : "\u00ab" + t + "\u00bb"; }   // um texto entre aspas
   var D = window.DADOS || { classes: [], tracos: [] };
   var TRACOS = D.tracos.map(function (t) { return t.nome.toLowerCase(); });
   var lista = document.getElementById("lista-fichas");
@@ -151,14 +159,14 @@
       localStorage.setItem(CHAVE, JSON.stringify({ versao: 1, personagens: estado.personagens, atual: estado.atual }));
       return true;
     } catch (e) {
-      mostraEstado("Não foi possível guardar: exporta a ficha para não a perderes.");
+      mostraEstado(T("Não foi possível guardar: exporta a ficha para não a perderes.", "Couldn't save: export the sheet so you don't lose it."));
       return false;
     }
   }
   function agenda() {
     clearTimeout(pendente);
-    mostraEstado("A guardar…");
-    pendente = setTimeout(function () { if (guarda() && $("#estado").textContent === "A guardar…") mostraEstado("Guardado"); }, 400);
+    mostraEstado(T("A guardar…", "Saving…"));
+    pendente = setTimeout(function () { if (guarda() && $("#estado").textContent === T("A guardar…", "Saving…")) mostraEstado(T("Guardado", "Saved")); }, 400);
   }
   function guardaJa() { if (pendente) guarda(); }
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") guardaJa(); });
@@ -189,7 +197,7 @@
   }
   function data(iso) {
     var d = new Date(iso);
-    return isNaN(d) ? "" : d.toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    return isNaN(d) ? "" : d.toLocaleString(EN ? "en-US" : "pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   }
 
   // ---------- lista de personagens ----------
@@ -205,20 +213,20 @@
     $("#lista-vazia").hidden = estado.personagens.length > 0;
     $("#exportar-todas").disabled = !estado.personagens.length;
     estado.personagens.slice().sort(function (a, b) { return b.mudada.localeCompare(a.mudada); }).forEach(function (p) {
-      var nome = p.nome || "Sem nome";
+      var nome = p.nome || T("Sem nome", "No name");
       var c = el("article", "card ficha-item" + (p.id === estado.atual && !ficha.hidden ? " atual" : ""));
       var topo = el("div", "card-top");
       topo.appendChild(el("strong", "", nome));
-      topo.appendChild(el("span", "chip", p.classe || "Sem classe"));
+      topo.appendChild(el("span", "chip", p.classe || T("Sem classe", "No class")));
       c.appendChild(topo);
       var sub = [p.heritage, p.subclasse].filter(Boolean).join(" · ");
       if (sub) c.appendChild(el("p", "who", sub));
-      c.appendChild(el("p", "note", "Mudada a " + data(p.mudada)));
+      c.appendChild(el("p", "note", T("Mudada a {0}", "Changed on {0}", data(p.mudada))));
       var acoes = el("div", "acoes-item");
-      acoes.appendChild(botao("Abrir", "Abrir a ficha de " + nome, function () { abre(p.id, true); }));
-      acoes.appendChild(botao("Duplicar", "Duplicar a ficha de " + nome, function () { duplica(p.id); }));
-      acoes.appendChild(botao("Exportar", "Exportar a ficha de " + nome, function () { exporta([p]); }));
-      acoes.appendChild(botao("Apagar", "Apagar a ficha de " + nome, function () { apaga(p.id); }, "perigo"));
+      acoes.appendChild(botao(T("Abrir", "Open"), T("Abrir a ficha de {0}", "Open {0}'s sheet", nome), function () { abre(p.id, true); }));
+      acoes.appendChild(botao(T("Duplicar", "Duplicate"), T("Duplicar a ficha de {0}", "Duplicate {0}'s sheet", nome), function () { duplica(p.id); }));
+      acoes.appendChild(botao(T("Exportar", "Export"), T("Exportar a ficha de {0}", "Export {0}'s sheet", nome), function () { exporta([p]); }));
+      acoes.appendChild(botao(T("Apagar", "Delete"), T("Apagar a ficha de {0}", "Delete {0}'s sheet", nome), function () { apaga(p.id); }, "perigo"));
       c.appendChild(acoes);
       lista.appendChild(c);
     });
@@ -247,20 +255,21 @@
     if (!o) return;
     var p = normaliza(JSON.parse(JSON.stringify(o)));
     p.id = novoId(); p.criada = p.mudada = agora();
-    p.nome = (o.nome || "Sem nome") + " (cópia)";
+    p.nome = (o.nome || T("Sem nome", "No name")) + T(" (cópia)", " (copy)");
     estado.personagens.push(p);
     abre(p.id, true);
-    mensagem("Ficha duplicada: " + p.nome + ".");
+    mensagem(T("Ficha duplicada: {0}.", "Sheet duplicated: {0}.", p.nome));
   }
   function apaga(id) {
     var p = estado.personagens.filter(function (x) { return x.id === id; })[0];
     if (!p) return;
-    if (!window.confirm("Apagar a ficha \"" + (p.nome || "Sem nome") + "\"? Não dá para desfazer. Se quiseres guardar uma cópia, exporta-a primeiro.")) return;
+    if (!window.confirm(T("Apagar a ficha \"{0}\"? Não dá para desfazer. Se quiseres guardar uma cópia, exporta-a primeiro.",
+                          "Delete the sheet \"{0}\"? This can't be undone. If you want to keep a copy, export it first.", p.nome || T("Sem nome", "No name")))) return;
     estado.personagens = estado.personagens.filter(function (x) { return x.id !== id; });
     if (estado.atual === id) { estado.atual = null; ficha.hidden = true; }
     guarda();
     desenhaLista();
-    mensagem("Ficha apagada: " + (p.nome || "Sem nome") + ".");
+    mensagem(T("Ficha apagada: {0}.", "Sheet deleted: {0}.", p.nome || T("Sem nome", "No name")));
     // O botão carregado desapareceu com a ficha: o foco passa para a primeira ficha da lista (ou para "Nova personagem").
     ($("#lista-fichas button") || $("#nova")).focus({ preventScroll: true });
   }
@@ -271,7 +280,7 @@
     guardaJa();
     var dados = { formato: FORMATO, versao: 1, exportado: agora(), personagens: pers };
     var blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
-    var nome = pers.length === 1 ? (slug(pers[0].nome) || "personagem") + "-ducado" : "fichas-ducado-" + agora().slice(0, 10);
+    var nome = pers.length === 1 ? (slug(pers[0].nome) || T("personagem", "character")) + "-ducado" : "fichas-ducado-" + agora().slice(0, 10);
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = nome + ".json";
@@ -279,13 +288,13 @@
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-    mensagem(pers.length === 1 ? "Exportada: " + a.download + "." : "Exportadas " + pers.length + " fichas: " + a.download + ".");
+    mensagem(pers.length === 1 ? T("Exportada: {0}.", "Exported: {0}.", a.download) : T("Exportadas {0} fichas: {1}.", "Exported {0} sheets: {1}.", pers.length, a.download));
   }
   function le(f) {
     return new Promise(function (ok, falha) {
       var r = new FileReader();
       r.onload = function () { ok(String(r.result)); };
-      r.onerror = function () { falha(new Error("não foi possível ler o ficheiro")); };
+      r.onerror = function () { falha(new Error(T("não foi possível ler o ficheiro", "the file couldn't be read"))); };
       r.readAsText(f);
     });
   }
@@ -295,19 +304,19 @@
   // Junta às fichas deste browser as de um ficheiro exportado (já lido); devolve os ids com que ficaram.
   function junta(texto) {
     var o, ids = [];
-    try { o = JSON.parse(texto); } catch (e) { throw new Error("não é um ficheiro de fichas do Ducado"); }
-    if (!o || o.formato !== FORMATO || !Array.isArray(o.personagens)) throw new Error("não é um ficheiro de fichas do Ducado");
-    if (o.personagens.length > MAX_FICHAS) throw new Error("tem " + o.personagens.length + " fichas, e o máximo é " + MAX_FICHAS);
+    try { o = JSON.parse(texto); } catch (e) { throw new Error(T("não é um ficheiro de fichas do Ducado", "it isn't a Ducado sheets file")); }
+    if (!o || o.formato !== FORMATO || !Array.isArray(o.personagens)) throw new Error(T("não é um ficheiro de fichas do Ducado", "it isn't a Ducado sheets file"));
+    if (o.personagens.length > MAX_FICHAS) throw new Error(T("tem {0} fichas, e o máximo é {1}", "it has {0} sheets, and the maximum is {1}", o.personagens.length, MAX_FICHAS));
     var ps = o.personagens.map(normaliza);
     var novas = ps.filter(function (p) { return !estado.personagens.some(function (x) { return x.id === p.id; }); }).length;
     if (estado.personagens.length + novas > MAX_FICHAS)
-      throw new Error("ficavam " + (estado.personagens.length + novas) + " fichas neste browser, e o máximo é " + MAX_FICHAS + "; apaga algumas primeiro");
+      throw new Error(T("ficavam {0} fichas neste browser, e o máximo é {1}; apaga algumas primeiro", "this browser would have {0} sheets, and the maximum is {1}; delete some first", estado.personagens.length + novas, MAX_FICHAS));
     ps.forEach(function (p) {
       var i = -1;
       estado.personagens.forEach(function (x, j) { if (x.id === p.id) i = j; });
       if (i >= 0) {
-        var ja = estado.personagens[i].nome || "Sem nome";
-        if (window.confirm("Já tens a ficha \"" + ja + "\". Substituir pela do ficheiro?\n(Cancelar fica com as duas.)")) estado.personagens[i] = p;
+        var ja = estado.personagens[i].nome || T("Sem nome", "No name");
+        if (window.confirm(T("Já tens a ficha \"{0}\". Substituir pela do ficheiro?\n(Cancelar fica com as duas.)", "You already have the sheet \"{0}\". Replace it with the one from the file?\n(Cancel keeps both.)", ja))) estado.personagens[i] = p;
         else if (estado.personagens.length < MAX_FICHAS) { p.id = novoId(); estado.personagens.push(p); }
         else return;               // ficar com as duas passava do máximo: fica a que já cá estava
       } else estado.personagens.push(p);
@@ -319,7 +328,7 @@
     var n = 0, erros = [];
     return ficheiros.reduce(function (cadeia, f) {
       return cadeia.then(function () {
-        if (f.size > 2000000) throw new Error("é grande demais para ser uma ficha");
+        if (f.size > 2000000) throw new Error(T("é grande demais para ser uma ficha", "it's too big to be a sheet"));
         return le(f);
       }).then(function (texto) {
         n += junta(texto).length;
@@ -328,8 +337,8 @@
       guarda();
       desenhaLista();
       if (atual()) preenche();
-      var feito = n === 0 ? "Nenhuma ficha importada." : n === 1 ? "Importada 1 ficha." : "Importadas " + n + " fichas.";
-      mensagem(feito + (erros.length ? " Não importado: " + erros.join("; ") + "." : ""));
+      var feito = n === 0 ? T("Nenhuma ficha importada.", "No sheets imported.") : n === 1 ? T("Importada 1 ficha.", "Imported 1 sheet.") : T("Importadas {0} fichas.", "Imported {0} sheets.", n);
+      mensagem(feito + (erros.length ? T(" Não importado: ", " Not imported: ") + erros.join("; ") + "." : ""));
     });
   }
 
@@ -343,7 +352,7 @@
     handfuls: { total: 9, valor: "ouro.handfuls", nome: "Handful" },
     bags: { total: 9, valor: "ouro.bags", nome: "Bag" },
     chest: { total: 1, valor: "ouro.chest", nome: "Chest" },
-    compStress: { total: 6, valor: "extra.comp.stress", nome: "Stress do companheiro", max: function (p) { return lim(p.extra.comp.stressMax, 0, 6); } },
+    compStress: { total: 6, valor: "extra.comp.stress", nome: T("Stress do companheiro", "Companion Stress"), max: function (p) { return lim(p.extra.comp.stressMax, 0, 6); } },
     focus: { total: 6, valor: "extra.stances.focus", nome: "Focus" },
     favor: { total: 6, valor: "classeExtra.favor", nome: "Favor" }
   };
@@ -359,7 +368,7 @@
       var m = el("button", "marca");
       m.type = "button";
       m.setAttribute("data-marca", k);
-      m.setAttribute("aria-label", "Trait marcado: " + t.nome);
+      m.setAttribute("aria-label", T("Trait marcado: ", "Marked trait: ") + t.nome);
       topo.appendChild(m);
       d.appendChild(topo);
       var i = el("input", "");
@@ -399,7 +408,7 @@
         b.classList.toggle("marcado", marcado);
         b.classList.toggle("indisponivel", !livre);
         b.setAttribute("aria-pressed", marcado ? "true" : "false");
-        b.setAttribute("aria-label", t.nome + " " + n + (livre ? "" : " (não disponível)"));
+        b.setAttribute("aria-label", t.nome + " " + n + (livre ? "" : T(" (não disponível)", " (not available)")));
       });
     });
     $$(".marca").forEach(function (b) {
@@ -431,7 +440,7 @@
     $("#evasion-inicial").textContent = c ? "Start at " + c.evasion : "";
     $("#verso-classe").textContent = p.classe || "Class";
     $("#verso-nome").textContent = p.nome;
-    document.title = (p.nome ? p.nome + " · " : "") + "Fichas · Ducado de Portucale";
+    document.title = (p.nome ? p.nome + " · " : "") + T("Fichas", "Sheets") + " · Ducado de Portucale";
   }
   function preenche() {
     var p = atual();
@@ -456,7 +465,7 @@
     var cf = $("[data-campo='classFeature']", ficha);
     if (cf) cf.closest("section").classList.toggle("texto-longo", (p.classFeature || "").length > 900);
     var sp0 = spellTrait(p), od = $("#oracao-n");
-    if (od) od.textContent = sp0 ? "(" + Math.max(0, tracoEfetivo(p, sp0.toLowerCase())) + "d4 no início de cada sessão: o teu " + sp0 + ")" : "";
+    if (od) od.textContent = sp0 ? "(" + Math.max(0, tracoEfetivo(p, sp0.toLowerCase())) + T("d4 no início de cada sessão: o teu ", "d4 at the start of each session: your ") + sp0 + ")" : "";
     mostraEfeitos(p, imprimindo);
   }
   function textoFeature(f) { return f ? f.nome + ": " + f.texto : ""; }
@@ -551,7 +560,7 @@
     var aviso = "";
     if (campo === "classeExtra.unstoppable" && p.efeitos.unstoppable && (valor(v) || 0) > maxUnstoppable(p)) {
       acaba(p, "unstoppable"); preenche();
-      aviso = "O Unstoppable Die passou de " + maxUnstoppable(p) + ": o dado sai e acabou o Unstoppable.";
+      aviso = T("O Unstoppable Die passou de {0}: o dado sai e acabou o Unstoppable.", "The Unstoppable Die went past {0}: the die is removed and Unstoppable ends.", maxUnstoppable(p));
     }
     if (campo.indexOf("cartas.") === 0) {
       // Os campos Heritage e Subclass da frente acompanham as cartas, se ainda não foram escritos à mão.
@@ -600,7 +609,7 @@
       var sai = t.valor === "hp.marcados" && v < maxDe(t, p) && get(p, t.valor) >= maxDe(t, p) ? saiNoUltimoHP(p) : [];
       if (sai.length) preenche();
       muda(p);
-      if (sai.length) mostraEstado("Último HP marcado: saíste da " + sai.join(" e da ") + ".");
+      if (sai.length) mostraEstado(EN ? "Last HP marked: you left " + sai.join(" and ") + "." : "Último HP marcado: saíste da " + sai.join(" e da ") + ".");
       return;
     }
     var m = e.target.closest(".marca");
@@ -641,7 +650,7 @@
     }
     if (c.ancestralidade === "Mista") {
       var A = procura(D.ancestralidades, c.mistaA), B = procura(D.ancestralidades, c.mistaB);
-      if (A && B) porFeatures("anc:mista", "Ancestry", A.nome + " / " + B.nome, "Ancestralidade mista", [A.features[0], B.features[1]]);
+      if (A && B) porFeatures("anc:mista", "Ancestry", A.nome + " / " + B.nome, T("Ancestralidade mista", "Mixed ancestry"), [A.features[0], B.features[1]]);
     } else {
       var a = procura(D.ancestralidades, c.ancestralidade);
       if (a) porFeatures("anc:" + a.nome, "Ancestry", a.nome, a.ducado, a.features);
@@ -696,7 +705,7 @@
       f.texto.split("\n").forEach(function (t, i) { corpo.appendChild(paragrafo(i ? t : f.nome + ": " + t)); });
     });
     else k.texto.split("\n").forEach(function (t) { corpo.appendChild(paragrafo(t)); });
-    if (k.ditos) corpo.appendChild(el("p", "c-ditos", "Os meus ditos: " + k.ditos.map(function (d0) { return "«" + d0 + "»"; }).join(" · ")));
+    if (k.ditos) corpo.appendChild(el("p", "c-ditos", T("Os meus ditos: ", "My sayings: ") + k.ditos.map(Q).join(" · ")));
     art.appendChild(corpo);
     art.appendChild(el("p", "c-rodape", (k.dominio ? k.dominio + " · Level " + k.nivel : "SRD 2.0") + (k.limite ? " · " + (k.parte ? k.parte + ": " : "") + USO[k.limite]
       : k.recarga ? " · " + (k.parte ? k.parte + ": " : "") + RECARGA[k.recarga] : "")));
@@ -712,12 +721,12 @@
   }
   function desenhaEscolhas(p) {
     var ancs = D.ancestralidades || [];
-    opcoes($("#escolha-ancestralidade"), ancs.map(function (a) { return [a.nome, a.nome + " · " + a.ducado]; }).concat([["Mista", "Mixed · Mista (duas ancestralidades)"]]), "Escolhe");
-    opcoes($("#escolha-mista-a"), ancs.map(function (a) { return [a.nome, a.nome + ": " + a.features[0].nome]; }), "Escolhe");
-    opcoes($("#escolha-mista-b"), ancs.map(function (a) { return [a.nome, a.nome + ": " + a.features[1].nome]; }), "Escolhe");
-    opcoes($("#escolha-comunidade"), (D.comunidades || []).map(function (c) { return [c.nome, c.nome + " · " + c.ducado]; }), "Escolhe");
+    opcoes($("#escolha-ancestralidade"), ancs.map(function (a) { return [a.nome, a.nome + " · " + a.ducado]; }).concat([["Mista", T("Mixed · Mista (duas ancestralidades)", "Mixed (two ancestries)")]]), T("Escolhe", "Choose"));
+    opcoes($("#escolha-mista-a"), ancs.map(function (a) { return [a.nome, a.nome + ": " + a.features[0].nome]; }), T("Escolhe", "Choose"));
+    opcoes($("#escolha-mista-b"), ancs.map(function (a) { return [a.nome, a.nome + ": " + a.features[1].nome]; }), T("Escolhe", "Choose"));
+    opcoes($("#escolha-comunidade"), (D.comunidades || []).map(function (c) { return [c.nome, c.nome + " · " + c.ducado]; }), T("Escolhe", "Choose"));
     var cl = classe(p.classe);
-    opcoes($("#escolha-subclasse"), cl ? cl.subclasses.map(function (s) { return [s.nome, s.nome]; }) : [], cl ? "Escolhe" : "Escolhe a classe primeiro");
+    opcoes($("#escolha-subclasse"), cl ? cl.subclasses.map(function (s) { return [s.nome, s.nome]; }) : [], cl ? T("Escolhe", "Choose") : T("Escolhe a classe primeiro", "Choose the class first"));
     $$(".mista-parte").forEach(function (x) { x.hidden = p.cartas.ancestralidade !== "Mista"; });
     $$(".ditos-parte").forEach(function (x) { x.hidden = p.cartas.comunidade !== "Orderborne"; });
   }
@@ -725,14 +734,14 @@
   function desenhaCartas(p) {
     // As 6 cartas possíveis (nível 1 dos dois domínios da classe), para escolher 2.
     escolhaDominio(p, $("#cartas-possiveis"), "h3");
-    $("#contagem-dominio").textContent = "(" + p.cartas.dominio.filter(Boolean).length + " de " + maxDominio(p) + ")";
+    $("#contagem-dominio").textContent = "(" + T("{0} de {1}", "{0} of {1}", p.cartas.dominio.filter(Boolean).length, maxDominio(p)) + ")";
     desenhaMesa(p);
   }
   // nivel: o do título das cartas (ver cartaEl): h3 na secção «Cartas», h4 no assistente, abaixo do h3 do passo
   function escolhaDominio(p, poss, nivel) {
     var cl = classe(p.classe), escolhidas = p.cartas.dominio.filter(Boolean);
     poss.textContent = "";
-    if (!cl) poss.appendChild(el("p", "note", "Escolhe primeiro a classe."));
+    if (!cl) poss.appendChild(el("p", "note", T("Escolhe primeiro a classe.", "Choose the class first.")));
     else (D.cartas || []).filter(function (c) { return cl.dominios.indexOf(c.dominio) >= 0; }).forEach(function (c) {
       var slot = el("div", "c-slot"), sim = escolhidas.indexOf(c.nome) >= 0, face = el("div", "c-face");
       face.appendChild(cartaEl(deDominio(c), nivel));
@@ -740,7 +749,7 @@
       var lab = el("label", "c-escolher" + (sim ? " escolhida" : "")), cb = el("input", "");
       cb.type = "checkbox"; cb.checked = sim; cb.setAttribute("data-escolhe", c.nome);
       cb.disabled = !sim && escolhidas.length >= maxDominio(p);
-      lab.appendChild(cb); lab.appendChild(document.createTextNode(sim ? " Escolhida" : " Escolher"));
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(sim ? T(" Escolhida", " Chosen") : T(" Escolher", " Choose")));
       slot.appendChild(lab);
       poss.appendChild(slot);
     });
@@ -756,38 +765,38 @@
       var slot = el("div", "c-slot" + (virada ? " virada" : "")), face = el("div", "c-face");
       face.appendChild(cartaEl(k, "h3"));
       if (cu.length) {
-        if (virada) face.appendChild(el("span", "c-usada", "Usadas"));
+        if (virada) face.appendChild(el("span", "c-usada", T("Usadas", "Used")));
         slot.appendChild(face);
         var us = el("div", "c-controlos c-usos");
         k.usos.forEach(function (u, i) {
           var gasto = !!p.mesa.viradas[cu[i]], bu = el("button", "botao pequeno c-uso", u);
           bu.type = "button"; bu.setAttribute("data-uso", cu[i]); bu.setAttribute("aria-pressed", gasto ? "true" : "false");
-          bu.setAttribute("aria-label", u + (gasto ? ": usada (toca para desfazer)" : ": marcar como usada"));
+          bu.setAttribute("aria-label", u + (gasto ? T(": usada (toca para desfazer)", ": used (tap to undo)") : T(": marcar como usada", ": mark as used")));
           us.appendChild(bu);
         });
         slot.appendChild(us);
       }
       var b = el("button", "c-virar");
       b.type = "button"; b.setAttribute("data-chave", k.chave); b.setAttribute("aria-pressed", virada ? "true" : "false");
-      b.setAttribute("aria-label", k.parte ? (virada ? "Endireitar " + k.nome + " (" + k.parte + " volta a estar disponível)" : "Virar de lado " + k.nome + " (" + k.parte + " usado)")
-                                          : (virada ? "Endireitar " : "Virar de lado (usada) ") + k.nome);
+      b.setAttribute("aria-label", k.parte ? (virada ? T("Endireitar {0} ({1} volta a estar disponível)", "Turn {0} upright ({1} available again)", k.nome, k.parte) : T("Virar de lado {0} ({1} usado)", "Turn {0} sideways ({1} used)", k.nome, k.parte))
+                                          : (virada ? T("Endireitar ", "Turn upright: ") : T("Virar de lado (usada) ", "Turn sideways (used): ")) + k.nome);
       if (!cu.length) face.appendChild(b);
-      if (virada && !cu.length) face.appendChild(el("span", "c-usada", k.parte ? "Usado: " + k.parte : "Usada"));
+      if (virada && !cu.length) face.appendChild(el("span", "c-usada", k.parte ? T("Usado: ", "Used: ") + k.parte : T("Usada", "Used")));
       if (!cu.length) slot.appendChild(face);
       var ctl = el("div", "c-controlos");
       if (k.tokens) {
         var n = p.mesa.tokens[k.chave] || 0;
         var menos = el("button", "c-token", "−"), mais = el("button", "c-token", "+");
         menos.type = mais.type = "button";
-        menos.setAttribute("data-chave", k.chave); menos.setAttribute("data-mais", "-1"); menos.setAttribute("aria-label", "Tirar um token de " + k.nome);
-        mais.setAttribute("data-chave", k.chave); mais.setAttribute("data-mais", "1"); mais.setAttribute("aria-label", "Pôr um token em " + k.nome);
+        menos.setAttribute("data-chave", k.chave); menos.setAttribute("data-mais", "-1"); menos.setAttribute("aria-label", T("Tirar um token de ", "Remove a token from ") + k.nome);
+        mais.setAttribute("data-chave", k.chave); mais.setAttribute("data-mais", "1"); mais.setAttribute("aria-label", T("Pôr um token em ", "Add a token to ") + k.nome);
         var mx = maxTokens(p, k);
         mais.disabled = n >= mx; menos.disabled = n <= 0;
-        var tk = el("span", "c-tokens", n + (n === 1 ? " token" : " tokens") + (mx < 20 ? " (máx. " + mx + ")" : ""));
+        var tk = el("span", "c-tokens", n + (n === 1 ? " token" : " tokens") + (mx < 20 ? T(" (máx. {0})", " (max. {0})", mx) : ""));
         ctl.appendChild(menos); ctl.appendChild(tk); ctl.appendChild(mais);
       }
-      var ler = el("button", "botao pequeno c-ler", "Ampliar");
-      ler.type = "button"; ler.setAttribute("data-chave", k.chave); ler.setAttribute("aria-label", "Ampliar " + k.nome);
+      var ler = el("button", "botao pequeno c-ler", T("Ampliar", "Enlarge"));
+      ler.type = "button"; ler.setAttribute("data-chave", k.chave); ler.setAttribute("aria-label", T("Ampliar ", "Enlarge ") + k.nome);
       ctl.appendChild(ler);
       slot.appendChild(ctl);
       mesa.appendChild(slot);
@@ -830,7 +839,7 @@
     }
     return 20;
   }
-  var NOME_DESCANSO = { curto: "Short rest", longo: "Long rest", sessao: "Fim de sessão", todas: "Endireitar todas" };
+  var NOME_DESCANSO = { curto: "Short rest", longo: "Long rest", sessao: T("Fim de sessão", "End of session"), todas: T("Endireitar todas", "All upright") };
   function descanso(tipo) {
     var p = atual();
     if (!p) return;
@@ -843,31 +852,31 @@
       });
     });
     var fim = tipo === "todas" ? [] : acabaEfeitos(p, tipo), mais = [];
-    if (disponiveis.length) mais.push("de novo disponíveis: " + disponiveis.join(", "));
+    if (disponiveis.length) mais.push(T("de novo disponíveis: ", "available again: ") + disponiveis.join(", "));
     // As features que fazem algo sozinhas num descanso ou no fim da sessão (SRD):
     var ks = cartasDe(p), tem = function (n) { return ks.filter(function (k) { return k.nome === n; })[0]; };
     if ((tipo === "curto" || tipo === "longo") && p.cartas.comunidade === "Frostborne" && p.hp.marcados > 0) {
-      p.hp.marcados = lim(p.hp.marcados, 0, 12) - 1; mais.push("Hardy: limpaste 1 HP");      // "When you take a rest, you clear a Hit Point."
+      p.hp.marcados = lim(p.hp.marcados, 0, 12) - 1; mais.push(T("Hardy: limpaste 1 HP", "Hardy: you cleared 1 HP"));      // "When you take a rest, you clear a Hit Point."
     }
     var iw = tem("Inspirational Words");
-    if (tipo === "longo" && iw) { p.mesa.tokens[iw.chave] = maxTokens(p, iw); mais.push("Inspirational Words: " + p.mesa.tokens[iw.chave] + " tokens (a tua Presence)"); }
+    if (tipo === "longo" && iw) { p.mesa.tokens[iw.chave] = maxTokens(p, iw); mais.push("Inspirational Words: " + p.mesa.tokens[iw.chave] + T(" tokens (a tua Presence)", " tokens (your Presence)")); }
     if (tipo === "sessao" && nsl) { var h0 = p.hope; p.hope = lim(p.hope + nsl, 0, 6); mais.push("Slayer: " + nsl + " Slayer Dice → +" + (p.hope - h0) + " Hope"); }
     // Seraph: "At the end of each session, clear all unspent Prayer Dice."
     var od = p.classeExtra.oracao || [], npd = od.filter(function (x) { return String(x).trim(); }).length;
     if (tipo === "sessao" && p.classe === "Seraph" && npd) {
       p.classeExtra.oracao = od.map(function () { return ""; });
-      mais.push("Prayer Dice: " + (npd === 1 ? "1 dado por gastar limpo" : npd + " dados por gastar limpos"));
+      mais.push("Prayer Dice: " + (npd === 1 ? T("1 dado por gastar limpo", "1 unspent die cleared") : T("{0} dados por gastar limpos", "{0} unspent dice cleared", npd)));
     }
     // Companheiro (Beastbound): ao marcar o último Stress sai de cena e "remain[s] unavailable until the start of your next
     // long rest, where they return with 1 Stress cleared."
     var cp = p.extra.comp, cpm = lim(cp.stressMax, 0, 6);
     if (tipo === "longo" && p.cartas.subclasse === "Beastbound" && cpm && lim(cp.stress, 0, 6) >= cpm) {
-      cp.stress = cpm - 1; mais.push((cp.nome || "O companheiro") + " volta com 1 Stress limpo");
+      cp.stress = cpm - 1; mais.push((cp.nome || T("O companheiro", "Your companion")) + T(" volta com 1 Stress limpo", " comes back with 1 Stress cleared"));
     }
     muda(p);
     preenche();
-    mostraEstado(NOME_DESCANSO[tipo] + ": " + (n === 1 ? "1 carta endireitada" : n + " cartas endireitadas") + (t ? ", tokens limpos em " + t : "") +
-      (fim.length ? "; acabou: " + fim.join(", ") : "") + (mais.length ? "; " + mais.join("; ") : "") + ".");
+    mostraEstado(NOME_DESCANSO[tipo] + ": " + (n === 1 ? T("1 carta endireitada", "1 card turned upright") : T("{0} cartas endireitadas", "{0} cards turned upright", n)) + (t ? T(", tokens limpos em ", ", tokens cleared on ") + t : "") +
+      (fim.length ? T("; acabou: ", "; ended: ") + fim.join(", ") : "") + (mais.length ? "; " + mais.join("; ") : "") + ".");
   }
   var dialogo = $("#carta-grande");
   function amplia(chave) {
@@ -946,11 +955,16 @@
     { id: "noMercy", nome: "No Mercy", custo: "3 Hope", fim: "descanso", para: function (p) { return p.classe === "Warrior"; } },
     { id: "mantle", nome: "Patron’s Mantle", custo: "1 Favor", fim: "cena", para: function (p) { return p.classe === "Warlock" && p.cartas.subclasse === "Pact of the Endless"; } },
     { id: "fury", nome: "Patron’s Fury", custo: "1 Favor", fim: "cena", para: function (p) { return p.classe === "Warlock" && p.cartas.subclasse === "Pact of the Wrathful"; } },
-    { id: "unstoppable", nome: "Unstoppable", custo: "1 vez por long rest", fim: "cena", para: function (p) { return p.classe === "Guardian"; } },
+    { id: "unstoppable", nome: "Unstoppable", custo: T("1 vez por long rest", "once per long rest"), fim: "cena", para: function (p) { return p.classe === "Guardian"; } },
     { id: "tava", nome: "Tava’s Armor", custo: "1 Hope", fim: "descanso", para: function (p) { return temCarta(p, "Book of Ava"); } },
     { id: "elemento", nome: "Elemental Incarnation", custo: "1 Stress", fim: "descanso", para: function (p) { return p.classe === "Druid" && p.cartas.subclasse === "Warden of the Elements"; } }
   ];
-  var ELEMENTOS = {
+  var ELEMENTOS = EN ? {
+    Fire: "an adversary within {M} that deals damage to you takes 1d10 magic damage.",
+    Earth: "+{P} to your damage thresholds (your Proficiency).",
+    Water: "when you deal damage to an adversary within {M}, the other adversaries within Very Close mark 1 Stress.",
+    Air: "you hover and have advantage on Agility Rolls."
+  } : {
     Fire: "um adversário em {M} que te cause dano leva 1d10 magic damage.",
     Earth: "+{P} aos damage thresholds (a tua Proficiency).",
     Water: "quando causas dano a um adversário em {M}, os outros adversários em Very Close marcam 1 Stress.",
@@ -962,42 +976,44 @@
   // O que está em jogo agora: os bónus a somar e a lista para o quadro.
   function efeitosDe(p) {
     var r = { lista: [], ev: 0, limiares: 0, ataque: 0, dano: [], tracos: {}, forma: formaAtiva(p) };
-    var e = p.efeitos, b = r.forma, prof = valor(p.proficiency) || 1, T = tier(p), st = p.extra.stances, c = p.criacao;
+    var e = p.efeitos, b = r.forma, prof = valor(p.proficiency) || 1, TIER = tier(p), st = p.extra.stances, c = p.criacao;
     function nota(chave, nome, texto) { r.lista.push({ chave: chave, nome: nome, texto: texto }); }
     function traco(k, n) { r.tracos[k] = (r.tracos[k] || 0) + n; }
     // O equipamento escolhido: os ±N a um trait (Cumbersome, Very Heavy). Em Beastform contam na mesma, como as outras features
     // das armas (Evasion, Armor): a feature vale "while the weapon is equipped", e a forma só impede usar as armas.
-    equipTracos(p, function (a, n, nome) { traco(nome.toLowerCase(), n); nota("", a.nome, textoValor(n) + " " + nome + " (" + a.feature.nome + "), enquanto estiver equipado."); });
+    equipTracos(p, function (a, n, nome) { traco(nome.toLowerCase(), n); nota("", a.nome, textoValor(n) + " " + nome + " (" + a.feature.nome + ")" + T(", enquanto estiver equipado.", ", while it's equipped.")); });
     if (b) {
       var evo = TRACOS.indexOf(p.extra.evolucao) >= 0 ? p.extra.evolucao : "";
       r.ev += b.evasion; traco(b.traco.toLowerCase(), b.bonus); if (evo) traco(evo, 1);
       nota("forma", "Beastform: " + b.nome, "Evasion +" + b.evasion + ", " + b.traco + " +" + b.bonus + (evo ? ", " + nomeTraco(evo) + " +1 (Evolution)" : "") +
-        " e o ataque da forma no lugar das armas (" + b.tracoAtaque + " " + alcance(p, b.alcance) + ", " + prof + b.dano + "). Armor e thresholds não mudam.");
+        T(" e o ataque da forma no lugar das armas ({0}). Armor e thresholds não mudam.", " and the form's attack instead of your weapons ({0}). Armor and thresholds don't change.", b.tracoAtaque + " " + alcance(p, b.alcance) + ", " + prof + b.dano));
     }
-    if (efeitoDisponivel(p, "dodge") && e.dodge) { r.ev += 2; nota("dodge", "Rogue’s Dodge", "+2 Evasion até um ataque te acertar (ou até descansares)."); }
-    if (efeitoDisponivel(p, "noMercy") && e.noMercy) { r.ataque += 1; nota("noMercy", "No Mercy", "+1 às attack rolls até descansares."); }
-    if (efeitoDisponivel(p, "mantle") && e.mantle) { r.limiares += T; nota("mantle", "Patron’s Mantle", "+" + T + " aos damage thresholds e advantage para intimidar, até levares Severe damage ou a cena acabar."); }
+    if (efeitoDisponivel(p, "dodge") && e.dodge) { r.ev += 2; nota("dodge", "Rogue’s Dodge", T("+2 Evasion até um ataque te acertar (ou até descansares).", "+2 Evasion until an attack hits you (or until you rest).")); }
+    if (efeitoDisponivel(p, "noMercy") && e.noMercy) { r.ataque += 1; nota("noMercy", "No Mercy", T("+1 às attack rolls até descansares.", "+1 to attack rolls until you rest.")); }
+    if (efeitoDisponivel(p, "mantle") && e.mantle) { r.limiares += TIER; nota("mantle", "Patron’s Mantle", "+" + TIER + T(" aos damage thresholds e advantage para intimidar, até levares Severe damage ou a cena acabar.", " to your damage thresholds and advantage to intimidate, until you take Severe damage or the scene ends.")); }
     if (efeitoDisponivel(p, "fury") && e.fury) {
-      var pd = T + ((valor(p.nivel) || 1) >= 5 ? "d8" : "d6");
-      r.dano.push("+" + pd); nota("fury", "Patron’s Fury", "+" + pd + " (Patron Dice) a cada dano, até causares Severe damage ou a cena acabar.");
+      var pd = TIER + ((valor(p.nivel) || 1) >= 5 ? "d8" : "d6");
+      r.dano.push("+" + pd); nota("fury", "Patron’s Fury", "+" + pd + T(" (Patron Dice) a cada dano, até causares Severe damage ou a cena acabar.", " (Patron Dice) to each damage roll, until you deal Severe damage or the scene ends."));
     }
     if (efeitoDisponivel(p, "unstoppable") && e.unstoppable) {
       var u = valor(p.classeExtra.unstoppable) || 1, mu = maxUnstoppable(p);
-      r.dano.push("+" + u); nota("unstoppable", "Unstoppable", "+" + u + " ao dano (o valor do Unstoppable Die, um d" + mu + "); o dano físico desce um threshold; não podes ficar Restrained nem Vulnerable. O dado sobe 1 cada vez que o teu dano marca HP; se passar de " + mu + ", sai e acaba o Unstoppable.");
+      r.dano.push("+" + u); nota("unstoppable", "Unstoppable", "+" + u + T(" ao dano (o valor do Unstoppable Die, um d{0}); o dano físico desce um threshold; não podes ficar Restrained nem Vulnerable. O dado sobe 1 cada vez que o teu dano marca HP; se passar de {0}, sai e acaba o Unstoppable.",
+        " to damage (the value of the Unstoppable Die, a d{0}); physical damage drops by one threshold; you can't be Restrained or Vulnerable. The die goes up by 1 each time your damage marks HP; if it goes past {0}, it's removed and Unstoppable ends.", mu));
     }
     // "Spend a Hope to give a target you can touch a +1 bonus to their Armor Score until their next rest or you cast Tava’s Armor again."
-    if (efeitoDisponivel(p, "tava") && e.tava) nota("tava", "Tava’s Armor", "+1 Armor Score em quem tocaste (tu ou outra personagem), até ao próximo descanso dessa pessoa ou até a lançares outra vez. A Armor da tua ficha não muda: se o escudo for teu, conta tu o +1.");
+    if (efeitoDisponivel(p, "tava") && e.tava) nota("tava", "Tava’s Armor", T("+1 Armor Score em quem tocaste (tu ou outra personagem), até ao próximo descanso dessa pessoa ou até a lançares outra vez. A Armor da tua ficha não muda: se o escudo for teu, conta tu o +1.",
+      "+1 Armor Score for whoever you touched (you or another character), until that person's next rest or until you cast it again. The Armor on your sheet doesn't change: if the shield is yours, count the +1 yourself."));
     if (efeitoDisponivel(p, "elemento") && tem(ELEMENTOS, e.elemento)) {
       if (e.elemento === "Earth") r.limiares += prof;
-      nota("elemento", "Elemental Incarnation: " + e.elemento, ELEMENTOS[e.elemento].replace("{P}", prof).replace("{M}", alcance(p, "Melee")) + " Até levares Severe damage ou descansares.");
+      nota("elemento", "Elemental Incarnation: " + e.elemento, ELEMENTOS[e.elemento].replace("{P}", prof).replace("{M}", alcance(p, "Melee")) + T(" Até levares Severe damage ou descansares.", " Until you take Severe damage or rest."));
     }
     if (p.cartas.subclasse === "Martial Artist" && st.ativa) {
-      var s0 = procura((D.stances || {}).tier1, st.ativa), quando = " Até levares Severe damage, marcares o último HP, mudares de stance ou a cena acabar.";
+      var s0 = procura((D.stances || {}).tier1, st.ativa), quando = T(" Até levares Severe damage, marcares o último HP, mudares de stance ou a cena acabar.", " Until you take Severe damage, mark your last HP, change stance or the scene ends.");
       if (st.ativa === "Favored") {
         var k = st.favored, v = k ? (valor(p.tracos[k]) || 0) + (r.tracos[k] || 0) : null;
         if (v) r.dano.push((v > 0 ? "+" : "−") + Math.abs(v));
-        nota("stance", "Stance: Favored", (k ? textoValor(v) + " ao dano (" + nomeTraco(k) + ")." : "escolhe o trait que soma ao dano.") + quando);
-      } else if (st.ativa === "Reliable") { r.ataque += 1; nota("stance", "Stance: Reliable", "+1 às attack rolls." + quando); }
+        nota("stance", "Stance: Favored", (k ? textoValor(v) + T(" ao dano ({0}).", " to damage ({0}).", nomeTraco(k)) : T("escolhe o trait que soma ao dano.", "choose the trait you add to damage.")) + quando);
+      } else if (st.ativa === "Reliable") { r.ataque += 1; nota("stance", "Stance: Reliable", T("+1 às attack rolls.", "+1 to attack rolls.") + quando); }
       else if (s0) nota("stance", "Stance: " + s0.nome, s0.texto + quando);
     }
     return r;
@@ -1051,20 +1067,20 @@
     var tracos = D.tracos.map(function (t) { return [t.nome.toLowerCase(), t.nome]; });
     if (efeitoDisponivel(p, "elemento")) escolha("Elemental Incarnation (1 Stress)", "efeitos.elemento", p.efeitos.elemento, Object.keys(ELEMENTOS).map(function (k) { return [k, k]; }));
     if (p.classe === "Druid") {
-      escolha("Beastform (1 Stress, ou 3 Hope com Evolution)", "extra.beastform", p.extra.beastform, (D.beastforms || []).map(function (x) { return [x.nome, x.nome]; }));
-      if (r.forma) escolha("Evolution: +1 a", "extra.evolucao", p.extra.evolucao, tracos);
+      escolha(T("Beastform (1 Stress, ou 3 Hope com Evolution)", "Beastform (1 Stress, or 3 Hope with Evolution)"), "extra.beastform", p.extra.beastform, (D.beastforms || []).map(function (x) { return [x.nome, x.nome]; }));
+      if (r.forma) escolha(T("Evolution: +1 a", "Evolution: +1 to"), "extra.evolucao", p.extra.evolucao, tracos);
     }
     if (p.cartas.subclasse === "Martial Artist") {
       escolha("Stance (1 Focus)", "extra.stances.ativa", p.extra.stances.ativa, p.extra.stances.conhecidas.filter(Boolean).map(function (n) { return [n, n]; }));
-      if (p.extra.stances.ativa === "Favored") escolha("Favored: o trait que soma ao dano", "extra.stances.favored", p.extra.stances.favored, tracos);
+      if (p.extra.stances.ativa === "Favored") escolha(T("Favored: o trait que soma ao dano", "Favored: the trait added to damage"), "extra.stances.favored", p.extra.stances.favored, tracos);
     }
     r.lista.forEach(function (x) {
       var item = el("li", x.chave ? "" : "f-efeito-equip");
       item.appendChild(el("b", "", x.nome + ": "));
       item.appendChild(document.createTextNode(x.texto));
       if (x.chave) {
-        var a = el("button", "botao pequeno", "Acabar");
-        a.type = "button"; a.setAttribute("data-acabar", x.chave); a.setAttribute("aria-label", "Acabar " + x.nome);
+        var a = el("button", "botao pequeno", T("Acabar", "End"));
+        a.type = "button"; a.setAttribute("data-acabar", x.chave); a.setAttribute("aria-label", T("Acabar ", "End ") + x.nome);
         item.appendChild(a);
       }
       li.appendChild(item);
@@ -1089,7 +1105,7 @@
       // não se mexe no campo onde se está a escrever (a não ser que já mostrasse um efeito, e então é só de leitura)
       if (!x || (x === foco && !x.hasAttribute("data-estava"))) return;
       x.value = v; x.readOnly = true; x.classList.add("em-forma");
-      x.title = "Valor com o que está em jogo (quadro «Em jogo», no topo da ficha). O valor guardado não muda.";
+      x.title = T("Valor com o que está em jogo (quadro «Em jogo», no topo da ficha). O valor guardado não muda.", "Value with what's in play (the \u201cIn play\u201d box, at the top of the sheet). The saved value doesn't change.");
     }
     var ev = valor(p.evasion);
     if (r.ev && ev !== null) mostra("evasion", String(ev + r.ev));
@@ -1100,7 +1116,7 @@
                        secundaria: arma() } : p.armas;
     ["primaria", "secundaria"].forEach(function (q) {
       var a = linhas[q], g = p.armas[q], tem = !!(a.nome || a.dano);
-      var novo = { nome: a.nome, feature: a.feature, traco: tem && r.ataque ? a.traco + " (+" + r.ataque + " ataque)" : a.traco,
+      var novo = { nome: a.nome, feature: a.feature, traco: tem && r.ataque ? a.traco + " (+" + r.ataque + T(" ataque)", " attack)") : a.traco,
                    dano: tem && r.dano.length ? somaDano(a.dano, r.dano) : a.dano };
       ["nome", "traco", "dano", "feature"].forEach(function (k) { if (b || novo[k] !== g[k]) mostra("armas." + q + "." + k, novo[k]); });
     });
@@ -1120,7 +1136,7 @@
     if (temComp) {
       regrasEm($("#comp-regras-ataque"), C0.regras.filter(function (r) { return r.nome.indexOf("Taking") < 0; }));
       regrasEm($("#comp-regras-stress"), C0.regras.filter(function (r) { return r.nome.indexOf("Taking") === 0; }));
-      $("#comp-sugestao").textContent = "Ideias: " + (C0.exemplos || []).slice(0, 8).join(", ") + "… " + (du.companheiro ? "No Ducado: " + du.companheiro.replace(/^\([^)]*\): */, "") : "");
+      $("#comp-sugestao").textContent = T("Ideias: ", "Ideas: ") + (C0.exemplos || []).slice(0, 8).join(", ") + "… " + (du.companheiro ? T("No Ducado: ", "In the Ducado: ") + du.companheiro.replace(/^\([^)]*\): */, "") : "");
     }
     if (temStances) {
       var st = p.extra.stances, conh = st.conhecidas.filter(Boolean), lista = $("#stances-lista");
@@ -1130,7 +1146,7 @@
         var linha = el("div", "f-stance" + (sim ? " conhecida" : "") + (ativa ? " ativa" : ""));
         var lab = el("label", "f-check"), cb = el("input", "");
         cb.type = "checkbox"; cb.checked = sim; cb.disabled = !sim && conh.length >= 2; cb.setAttribute("data-conhece", s0.nome);
-        cb.setAttribute("aria-label", "Conheço a stance " + s0.nome);
+        cb.setAttribute("aria-label", T("Conheço a stance ", "I know the stance ") + s0.nome);
         lab.appendChild(cb); lab.appendChild(document.createTextNode(" Known"));
         linha.appendChild(lab);
         var t = el("p", ""); t.appendChild(el("b", "", s0.nome + ": ")); t.appendChild(document.createTextNode(s0.texto));
@@ -1139,15 +1155,15 @@
           // Favored: "a bonus to damage rolls equal to a trait of your choice"
           var fl = el("label", "f-favored no-print"), fs = el("select", "");
           fl.appendChild(el("span", "", "Trait"));
-          fs.setAttribute("data-campo", "extra.stances.favored"); fs.setAttribute("aria-label", "Trait do Favored");
+          fs.setAttribute("data-campo", "extra.stances.favored"); fs.setAttribute("aria-label", T("Trait do Favored", "Favored trait"));
           var f0 = el("option", "", "—"); f0.value = ""; fs.appendChild(f0);
           D.tracos.forEach(function (t0) { var o = el("option", "", t0.nome); o.value = t0.nome.toLowerCase(); fs.appendChild(o); });
           fs.value = st.favored || "";
           fl.appendChild(fs); t.appendChild(fl);
         }
-        var b = el("button", "botao pequeno no-print", ativa ? "Ativa" : "Entrar");
+        var b = el("button", "botao pequeno no-print", ativa ? T("Ativa", "Active") : T("Entrar", "Enter"));
         b.type = "button"; b.disabled = !sim; b.setAttribute("data-ativa", s0.nome); b.setAttribute("aria-pressed", ativa ? "true" : "false");
-        b.setAttribute("aria-label", (ativa ? "Sair da stance " : "Entrar na stance ") + s0.nome);
+        b.setAttribute("aria-label", (ativa ? T("Sair da stance ", "Leave the stance ") : T("Entrar na stance ", "Enter the stance ")) + s0.nome);
         linha.appendChild(b);
         lista.appendChild(linha);
       });
@@ -1161,8 +1177,9 @@
       var alcR = function (r) { return alcance(p, r) + (alcance(p, r) !== r ? " (Reach)" : ""); };
       $("#beastform-evolucao").hidden = !atual_;
       $("#beastform-ativa").textContent = atual_
-        ? "Em Beastform: " + atual_.nome + ". Evasion " + (ev !== null ? ev + atual_.evasion : "+" + atual_.evasion) + ", " + atual_.traco + " +" + atual_.bonus + (evo ? ", " + evo + " +1 (Evolution)" : "") + ", ataque " + alcR(atual_.alcance) + " " + atual_.tracoAtaque + " " + atual_.dano + " (com a tua Proficiency). A frente da ficha mostra estes valores até saíres da forma."
-        : "Para te transformares, marca 1 Stress (ou gasta 3 Hope, com Evolution) e escolhe a forma. Ao marcares o último HP, sais da forma.";
+        ? T("Em Beastform: ", "In Beastform: ") + atual_.nome + ". Evasion " + (ev !== null ? ev + atual_.evasion : "+" + atual_.evasion) + ", " + atual_.traco + " +" + atual_.bonus + (evo ? ", " + evo + " +1 (Evolution)" : "") + T(", ataque ", ", attack ") + alcR(atual_.alcance) + " " + atual_.tracoAtaque + " " + atual_.dano +
+          T(" (com a tua Proficiency). A frente da ficha mostra estes valores até saíres da forma.", " (with your Proficiency). The front of the sheet shows these values until you leave the form.")
+        : T("Para te transformares, marca 1 Stress (ou gasta 3 Hope, com Evolution) e escolhe a forma. Ao marcares o último HP, sais da forma.", "To transform, mark 1 Stress (or spend 3 Hope, with Evolution) and choose the form. When you mark your last HP, you leave the form.");
       (D.beastforms || []).forEach(function (b0) {
         var ativa = atual_ && atual_.nome === b0.nome, c = el("div", "f-bloco f-beast" + (ativa ? " ativa" : ""));
         c.appendChild(el("h4", "f-sub", b0.nome));
@@ -1170,7 +1187,7 @@
         c.appendChild(el("p", "f-beast-numeros", b0.traco + " +" + b0.bonus + " · Evasion +" + b0.evasion + " · " + alcR(b0.alcance) + " " + b0.tracoAtaque + " " + b0.dano));
         c.appendChild(el("p", "", "Advantage on: " + b0.vantagem));
         b0.features.forEach(function (f) { c.appendChild(paragrafo(f.nome + ": " + f.texto)); });
-        var b = el("button", "botao pequeno no-print", ativa ? "Sair da forma" : "Transformar-me");
+        var b = el("button", "botao pequeno no-print", ativa ? T("Sair da forma", "Leave the form") : T("Transformar-me", "Transform"));
         b.type = "button"; b.setAttribute("data-forma", b0.nome); b.setAttribute("aria-pressed", ativa ? "true" : "false");
         c.appendChild(b);
         bl.appendChild(c);
@@ -1213,36 +1230,36 @@
   function equipa(p, i) {
     var inv = p.armasInv[i], cat = inv.primaria ? "primaria" : inv.secundaria ? "secundaria" : "";
     // Beastform: "While transformed, you can't use weapons" (e a frente mostra o ataque da forma)
-    if (formaAtiva(p)) return "Em Beastform não usas armas: sai primeiro da forma (no quadro «Em jogo») para trocar de arma.";
-    if (!temArma(inv)) return "Escreve primeiro a arma nesse lugar do inventário.";
-    if (!cat) return "Marca primeiro se esta arma é Primary ou Secondary.";
+    if (formaAtiva(p)) return T("Em Beastform não usas armas: sai primeiro da forma (no quadro «Em jogo») para trocar de arma.", "In Beastform you don't use weapons: leave the form first (in the \u201cIn play\u201d box) to change weapons.");
+    if (!temArma(inv)) return T("Escreve primeiro a arma nesse lugar do inventário.", "First write the weapon in that inventory slot.");
+    if (!cat) return T("Marca primeiro se esta arma é Primary ou Secondary.", "First mark whether this weapon is Primary or Secondary.");
     var c = p.criacao, a = c.auto, nova0 = { nome: inv.nome, traco: inv.traco, dano: inv.dano, feature: inv.feature };
     var srd = procura(cat === "primaria" ? D.armasPrimarias : D.armasSecundarias, nova0.nome);
     var golpe = c.primaria === GOLPE || p.armas.primaria.nome === GOLPE, prAtiva = procura(D.armasPrimarias, c.primaria), extra = "";
-    if (srd && srd.magica && semMagia(p)) return srd.nome + " é uma arma mágica: só a usa quem tem spellcast trait, e a tua subclasse não tem.";
+    if (srd && srd.magica && semMagia(p)) return srd.nome + T(" é uma arma mágica: só a usa quem tem spellcast trait, e a tua subclasse não tem.", " is a magic weapon: only someone with a Spellcast trait can use it, and your subclass doesn't have one.");
     if (cat === "secundaria" && !golpe && prAtiva && prAtiva.burden === "Two-Handed" && !ignoraBurden(p))
-      return "A tua arma principal (" + prAtiva.nome + ") é de duas mãos: não dá para equipar uma secundária.";
+      return T("A tua arma principal ({0}) é de duas mãos: não dá para equipar uma secundária.", "Your primary weapon ({0}) is two-handed: you can't equip a secondary.", prAtiva.nome);
     if (cat === "primaria" && srd && srd.burden === "Two-Handed" && !ignoraBurden(p) && temArma(p.armas.secundaria)) {
       // a secundária tem de sair das mãos: vai para o outro lugar do inventário, se estiver livre
       var outro = p.armasInv[1 - i];
-      if (temArma(outro)) return srd.nome + " é de duas mãos: precisas de um lugar livre no inventário para guardar a secundária (" + (p.armas.secundaria.nome || "sem nome") + ").";
+      if (temArma(outro)) return srd.nome + T(" é de duas mãos: precisas de um lugar livre no inventário para guardar a secundária ({0}).", " is two-handed: you need a free inventory slot to store the secondary ({0}).", p.armas.secundaria.nome || T("sem nome", "no name"));
       poeNoInventario(outro, p.armas.secundaria, "secundaria");
-      extra += " " + (p.armas.secundaria.nome || "A secundária") + " foi para o outro lugar do inventário (" + srd.nome + " é de duas mãos).";
+      extra += " " + (p.armas.secundaria.nome || T("A secundária", "The secondary")) + T(" foi para o outro lugar do inventário ({0} é de duas mãos).", " went to the other inventory slot ({0} is two-handed).", srd.nome);
       p.armas.secundaria = arma(); c.secundaria = ""; a.secundaria = JSON.stringify(arma());
     }
     var antiga = (golpe && cat === "primaria") || !temArma(p.armas[cat]) ? null : p.armas[cat];
     if (golpe) {
       // I Am the Weapon: o Brawler's Strike só existe sem outras armas ativas (são os punhos: não vão para o inventário)
       p.armas.primaria = arma(); c.primaria = ""; a.primaria = JSON.stringify(arma());
-      extra += " O Brawler’s Strike acabou: só existe enquanto não tens outras armas ativas.";
+      extra += T(" O Brawler’s Strike acabou: só existe enquanto não tens outras armas ativas.", " Brawler’s Strike ended: it only exists while you have no other active weapons.");
     }
     poeNoInventario(inv, antiga, cat);
     p.armas[cat] = nova0;
     c[cat] = srd ? srd.nome : "";
     if (!srd) a[cat] = "";       // escrita à mão: as contas não lhe mexem
     aplicaEquipamento(p, srd ? cat : false);
-    return "Equipaste " + (nova0.nome || "a arma") + (antiga ? "; " + (antiga.nome || "a anterior") + " foi para o inventário" : "") + "." + extra +
-      " É grátis num descanso ou num momento de calma; a meio da luta, marca 1 Stress.";
+    return T("Equipaste ", "You equipped ") + (nova0.nome || T("a arma", "the weapon")) + (antiga ? "; " + (antiga.nome || T("a anterior", "the previous one")) + T(" foi para o inventário", " went to the inventory") : "") + "." + extra +
+      T(" É grátis num descanso ou num momento de calma; a meio da luta, marca 1 Stress.", " It's free during a rest or a calm moment; in the middle of a fight, mark 1 Stress.");
   }
   ficha.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-equipar]"), p = atual();
@@ -1317,7 +1334,7 @@
   // Reach (Giant): "Treat any weapon, ability, spell, or other feature that has a Melee range as though it has a Very Close range instead."
   function temReach(p) { return featuresAnc(p.cartas).some(function (f) { return f.nome === "Reach"; }); }
   function alcance(p, r) { return r === "Melee" && temReach(p) ? "Very Close" : r; }
-  var NOTA_REACH = "Reach (Giant): Melee conta como Very Close";
+  var NOTA_REACH = T("Reach (Giant): Melee conta como Very Close", "Reach (Giant): Melee counts as Very Close");
   function proficiencia(p) { return lim(valor(p.proficiency) || 1, 1, 6); }
   function armaNaFicha(a, trait, p) {
     // o dano usa a Proficiency (SRD, passo 5): tantos dados quantos a Proficiency
@@ -1329,17 +1346,17 @@
     if (p && p.classe === "Warrior" && / phy$/.test(a.dano)) {
       var nv = valor(p.nivel) || 1, m = /^(.*?)(?:\+(\d+))?( phy)$/.exec(dano);
       if (m) dano = m[1] + "+" + (Number(m[2] || 0) + nv) + m[3];
-      feature += (feature ? " · " : "") + "Combat Training: +" + nv + " ao dano (já somado)";
+      feature += (feature ? " · " : "") + "Combat Training: +" + nv + T(" ao dano (já somado)", " to damage (already added)");
     }
     return { nome: a.nome, traco: (a.trait === "Spellcast" ? (trait || "Spellcast") : a.trait) + " " + (p ? alcance(p, a.range) : a.range), dano: dano, feature: feature };
   }
   function inventarioDe(p) {
-    var c = p.criacao, ls = ["Uma tocha, 15 m de corda, mantimentos"], po = procura(D.pocoes, c.pocao);
+    var c = p.criacao, ls = [T("Uma tocha, 15 m de corda, mantimentos", "A torch, 50 feet of rope, supplies")], po = procura(D.pocoes, c.pocao);
     if (po) ls.push(po.ducado + " (" + po.nome + ": " + po.efeito + ")");
     if (c.item) ls.push(c.item);
     // Nomadic Pack (Wanderborne): "Add a Nomadic Pack to your inventory."
-    if (p.cartas.comunidade === "Wanderborne") ls.push("Nomadic Pack (Wanderborne: uma vez por sessão, gasta 1 Hope e tira um objeto mundano útil)");
-    if (c.magias) ls.push(c.magias + " (onde guardo as magias)");
+    if (p.cartas.comunidade === "Wanderborne") ls.push(T("Nomadic Pack (Wanderborne: uma vez por sessão, gasta 1 Hope e tira um objeto mundano útil)", "Nomadic Pack (Wanderborne: once per session, spend 1 Hope to pull out a useful mundane item)"));
+    if (c.magias) ls.push(c.magias + T(" (onde guardo as magias)", " (where I keep my spells)"));
     return ls.join("\n");
   }
   var GOLPE = "Brawler’s Strike", SEM_ARMADURA = "sem";
@@ -1418,7 +1435,7 @@
     if (c.primaria === GOLPE) {
       var pf = proficiencia(p);
       escreve(p, "armas.primaria", { nome: GOLPE, traco: (c.golpe || "Strength") + " " + alcance(p, "Melee"), dano: pf + "d8+" + pf + "d6 phy",
-        feature: "I Am the Weapon: +1 Evasion enquanto não tens outras armas ativas" + (temReach(p) ? " · " + NOTA_REACH : "") }, forcar);
+        feature: T("I Am the Weapon: +1 Evasion enquanto não tens outras armas ativas", "I Am the Weapon: +1 Evasion while you have no other active weapons") + (temReach(p) ? " · " + NOTA_REACH : "") }, forcar);
       escreve(p, "armas.secundaria", arma(), forcar);
     } else {
       // Sem arma escolhida (ou a escolha voltou a "Escolhe"), sai a que o assistente lá tinha posto.
@@ -1427,14 +1444,15 @@
     }
     escreve(p, "armadura", ar ? { nome: ar.nome, limiares: ar.limiares.replace("/", " / "), score: String(ar.score), feature: ar.feature ? ar.feature.nome + ": " + ar.feature.texto : "" }
       : c.armadura !== SEM_ARMADURA ? armaduraVazia()
-      : temCarta(p, "Bare Bones") ? { nome: "Sem armadura (Bare Bones)", limiares: ["9 / 19", "11 / 24", "13 / 31", "15 / 38"][tier(p) - 1], score: "3 + Strength", feature: "" }
-      : { nome: "Sem armadura", limiares: "", score: "0", feature: "Major = nível, Severe = 2 × nível" }, forcar);
+      : temCarta(p, "Bare Bones") ? { nome: T("Sem armadura (Bare Bones)", "No armor (Bare Bones)"), limiares: ["9 / 19", "11 / 24", "13 / 31", "15 / 38"][tier(p) - 1], score: "3 + Strength", feature: "" }
+      : { nome: T("Sem armadura", "No armor"), limiares: "", score: "0", feature: T("Major = nível, Severe = 2 × nível", "Major = level, Severe = 2 × level") }, forcar);
     aplicaDerivados(p);
   }
 
   // ---------- assistente de criação ----------
   var assist = $("#assistente"), aCorpo = $("#a-corpo");
-  var PASSOS = ["Classe", "Subclasse", "Ancestralidade e comunidade", "Traits", "Equipamento", "Cartas de domínio", "Experiences", "Quem és"];
+  var PASSOS = EN ? ["Class", "Subclass", "Ancestry and community", "Traits", "Equipment", "Domain cards", "Experiences", "Who you are"]
+                  : ["Classe", "Subclasse", "Ancestralidade e comunidade", "Traits", "Equipamento", "Cartas de domínio", "Experiences", "Quem és"];
   var VALORES = [2, 1, 1, 0, 0, -1];
   var passo = 0;
   // Sem secundária: com o Brawler's Strike, ou com uma arma de duas mãos (menos o Warrior, que ignora o burden).
@@ -1450,17 +1468,17 @@
   function falta(p, i) {
     var c = p.cartas, cr = p.criacao;
     switch (i) {
-      case 0: return classe(p.classe) ? "" : "Escolhe uma classe.";
-      case 1: return !c.subclasse ? "Escolhe uma subclasse." :
-                     (c.subclasse === "Beastbound" && !(p.extra.comp.nome && p.extra.comp.exp[0].texto && p.extra.comp.exp[1].texto)) ? "Dá um nome e duas Experiences ao companheiro." :
-                     (c.subclasse === "Martial Artist" && p.extra.stances.conhecidas.filter(Boolean).length < 2) ? "Escolhe duas stances." : "";
-      case 2: return (c.ancestralidade === "Mista" ? (c.mistaA && c.mistaB) : c.ancestralidade) ? (c.comunidade ? "" : "Falta a comunidade.") : "Falta a ancestralidade.";
-      case 3: return tracosOk(p) ? "" : "Dá um valor a cada trait: +2, +1, +1, +0, +0 e −1.";
-      case 4: return !cr.primaria ? "Falta a arma principal." : (precisaSecundaria(p) && !cr.secundaria) ? "Com uma arma de uma mão, escolhe também uma secundária." :
-                     !cr.armadura ? "Falta a armadura." : !cr.pocao ? "Falta a poção." : !cr.item ? "Falta o objeto da classe." : "";
-      case 5: return c.dominio.filter(Boolean).length === maxDominio(p) ? "" : "Escolhe " + maxDominio(p) + " cartas.";
-      case 6: return (p.experiences[0].texto && p.experiences[1].texto) ? "" : "Escreve duas Experiences.";
-      case 7: return p.nome ? "" : "Falta o nome.";
+      case 0: return classe(p.classe) ? "" : T("Escolhe uma classe.", "Choose a class.");
+      case 1: return !c.subclasse ? T("Escolhe uma subclasse.", "Choose a subclass.") :
+                     (c.subclasse === "Beastbound" && !(p.extra.comp.nome && p.extra.comp.exp[0].texto && p.extra.comp.exp[1].texto)) ? T("Dá um nome e duas Experiences ao companheiro.", "Give your companion a name and two Experiences.") :
+                     (c.subclasse === "Martial Artist" && p.extra.stances.conhecidas.filter(Boolean).length < 2) ? T("Escolhe duas stances.", "Choose two stances.") : "";
+      case 2: return (c.ancestralidade === "Mista" ? (c.mistaA && c.mistaB) : c.ancestralidade) ? (c.comunidade ? "" : T("Falta a comunidade.", "The community is missing.")) : T("Falta a ancestralidade.", "The ancestry is missing.");
+      case 3: return tracosOk(p) ? "" : T("Dá um valor a cada trait: +2, +1, +1, +0, +0 e −1.", "Give each trait a value: +2, +1, +1, +0, +0 and −1.");
+      case 4: return !cr.primaria ? T("Falta a arma principal.", "The primary weapon is missing.") : (precisaSecundaria(p) && !cr.secundaria) ? T("Com uma arma de uma mão, escolhe também uma secundária.", "With a one-handed weapon, also choose a secondary.") :
+                     !cr.armadura ? T("Falta a armadura.", "The armor is missing.") : !cr.pocao ? T("Falta a poção.", "The potion is missing.") : !cr.item ? T("Falta o objeto da classe.", "The class item is missing.") : "";
+      case 5: return c.dominio.filter(Boolean).length === maxDominio(p) ? "" : T("Escolhe {0} cartas.", "Choose {0} cards.", maxDominio(p));
+      case 6: return (p.experiences[0].texto && p.experiences[1].texto) ? "" : T("Escreve duas Experiences.", "Write two Experiences.");
+      case 7: return p.nome ? "" : T("Falta o nome.", "The name is missing.");
     }
     return "";
   }
@@ -1514,7 +1532,7 @@
   function seletor(rotulo, grupos, valorAtual, fn) {
     var lab = el("label", "a-campo"), s = el("select", "");
     lab.appendChild(el("span", "", rotulo));
-    var o0 = el("option", "", "Escolhe"); o0.value = ""; s.appendChild(o0);
+    var o0 = el("option", "", T("Escolhe", "Choose")); o0.value = ""; s.appendChild(o0);
     grupos.forEach(function (g) {
       var pai = g.titulo ? el("optgroup", "") : s;
       if (g.titulo) { pai.label = g.titulo; s.appendChild(pai); }
@@ -1543,7 +1561,7 @@
     aCorpo.appendChild(el("h3", "a-titulo", (passo + 1) + ". " + PASSOS[passo]));
     [passoClasse, passoSubclasse, passoHeranca, passoTracos, passoEquipamento, passoCartas, passoExperiences, passoQuemEs][passo](p);
     $("#a-anterior").disabled = passo === 0;
-    $("#a-seguinte").textContent = passo === PASSOS.length - 1 ? "Concluir" : "Seguinte";
+    $("#a-seguinte").textContent = passo === PASSOS.length - 1 ? T("Concluir", "Finish") : T("Seguinte", "Next");
     $("#a-falta").textContent = falta(p, passo);
   }
   function atualizaFalta(p) {
@@ -1555,7 +1573,7 @@
   }
 
   function passoClasse(p) {
-    aCorpo.appendChild(el("p", "note", "A classe dá os dois domínios, a Evasion e os HP iniciais, a hope feature e as class features."));
+    aCorpo.appendChild(el("p", "note", T("A classe dá os dois domínios, a Evasion e os HP iniciais, a hope feature e as class features.", "The class gives you its two domains, your starting Evasion and HP, the Hope feature and the class features.")));
     var g = el("div", "a-grelha");
     D.classes.forEach(function (c) {
       var ic = el("span", "a-icones");
@@ -1591,31 +1609,31 @@
   }
   function passoSubclasse(p) {
     var c = classe(p.classe);
-    if (!c) { aCorpo.appendChild(el("p", "note", "Escolhe primeiro a classe.")); return; }
+    if (!c) { aCorpo.appendChild(el("p", "note", T("Escolhe primeiro a classe.", "Choose the class first."))); return; }
     var g = el("div", "a-grelha a-largas");
     c.subclasses.forEach(function (s) {
-      var linhas = [s.descricao, s.trait ? "Spellcast trait: " + s.trait : "Sem spellcast trait (não pode usar armas mágicas)"];
+      var linhas = [s.descricao, s.trait ? "Spellcast trait: " + s.trait : T("Sem spellcast trait (não pode usar armas mágicas)", "No Spellcast trait (can't use magic weapons)")];
       var b = opcao(s.nome, linhas, p.cartas.subclasse === s.nome, "sub:" + s.nome, function () { escolheCarta(p, "subclasse", s.nome, "sub:" + s.nome); });
       b.appendChild(blocoTexto("Foundation", textoFeatures(s.foundation)));
       g.appendChild(b);
     });
     aCorpo.appendChild(g);
     var sc = procura(c.subclasses, p.cartas.subclasse);
-    if (c.nome === "Druid") aCorpo.appendChild(el("p", "note a-ok", "As Beastforms de tier 1 estão na folha extra, depois das cartas: lá escolhes a forma quando te transformas."));
+    if (c.nome === "Druid") aCorpo.appendChild(el("p", "note a-ok", T("As Beastforms de tier 1 estão na folha extra, depois das cartas: lá escolhes a forma quando te transformas.", "The tier 1 Beastforms are on the extra sheet, after the cards: that's where you choose the form when you transform.")));
     if (sc && sc.nome === "Beastbound") passoCompanheiro(p);
     if (sc && sc.nome === "Martial Artist") passoStances(p);
   }
   function passoCompanheiro(p) {
     var cp = p.extra.comp, du = D.ducado || {};
-    aCorpo.appendChild(el("h4", "a-sub", "O teu companheiro"));
-    if (du.companheiro) aCorpo.appendChild(el("p", "note", "No Ducado: " + du.companheiro.replace(/^\(só na subclasse Beastbound; [^)]*\): */, "")));
+    aCorpo.appendChild(el("h4", "a-sub", T("O teu companheiro", "Your companion")));
+    if (du.companheiro) aCorpo.appendChild(el("p", "note", T("No Ducado: ", "In the Ducado: ") + du.companheiro.replace(/^\([^)]*\): */, "")));
     var l = el("div", "a-linha");
     l.appendChild(campoTexto("Companion name", cp.nome, function (v) { cp.nome = v; muda(p); preenche(); atualizaFalta(p); }));
-    l.appendChild(campoTexto("Animal", cp.animal, function (v) { cp.animal = v; muda(p); preenche(); }, { placeholder: "um cão de gado, um falcão…" }));
+    l.appendChild(campoTexto("Animal", cp.animal, function (v) { cp.animal = v; muda(p); preenche(); }, { placeholder: T("um cão de gado, um falcão…", "a sheepdog, a falcon…") }));
     [0, 1].forEach(function (i) {
       l.appendChild(campoTexto("Experience " + (i + 1) + " (+2)", cp.exp[i].texto, function (v) { cp.exp[i].texto = v; cp.exp[i].bonus = v ? "+2" : ""; muda(p); preenche(); atualizaFalta(p); }));
     });
-    l.appendChild(campoTexto("Standard attack", cp.ataque, function (v) { cp.ataque = v; muda(p); preenche(); }, { placeholder: "morde, investe, ataca do alto…" }));
+    l.appendChild(campoTexto("Standard attack", cp.ataque, function (v) { cp.ataque = v; muda(p); preenche(); }, { placeholder: T("morde, investe, ataca do alto…", "bites, charges, strikes from above…") }));
     // SRD, passo 4 do companheiro: "Choose whether they deal physical or magic damage."
     var tl = el("label", "a-campo"), ts = el("select", "");
     tl.appendChild(el("span", "", "Damage type"));
@@ -1624,11 +1642,11 @@
     ts.addEventListener("change", function () { cp.tipo = ts.value; muda(p); preenche(); });
     tl.appendChild(ts); l.appendChild(tl);
     aCorpo.appendChild(l);
-    aCorpo.appendChild(el("p", "note", "Evasion " + ((D.companheiro || {}).evasion || 10) + ", dano " + ((D.companheiro || {}).dano || "d6") + " em " + ((D.companheiro || {}).alcance || "Melee") + ". Ideias do SRD: " + ((D.companheiro || {}).exemplos || []).join(", ") + "."));
+    aCorpo.appendChild(el("p", "note", "Evasion " + ((D.companheiro || {}).evasion || 10) + T(", dano ", ", damage ") + ((D.companheiro || {}).dano || "d6") + T(" em ", " at ") + ((D.companheiro || {}).alcance || "Melee") + T(". Ideias do SRD: ", ". Ideas from the SRD: ") + ((D.companheiro || {}).exemplos || []).join(", ") + "."));
   }
   function passoStances(p) {
     var st = p.extra.stances, conh = st.conhecidas.filter(Boolean);
-    aCorpo.appendChild(el("h4", "a-sub", "Martial Stances: escolhe duas de tier 1"));
+    aCorpo.appendChild(el("h4", "a-sub", T("Martial Stances: escolhe duas de tier 1", "Martial Stances: choose two from tier 1")));
     var g = el("div", "a-perguntas");
     ((D.stances || {}).tier1 || []).forEach(function (s0) {
       var sim = conh.indexOf(s0.nome) >= 0, lab = el("label", "a-pergunta" + (sim ? " escolhida" : "")), cb = el("input", "");
@@ -1643,24 +1661,24 @@
   }
   function passoHeranca(p) {
     var c = p.cartas;
-    aCorpo.appendChild(el("h4", "a-sub", "Ancestralidade: pessoas de vários tamanhos"));
+    aCorpo.appendChild(el("h4", "a-sub", T("Ancestralidade: pessoas de vários tamanhos", "Ancestry: people of different sizes")));
     var g = el("div", "a-grelha");
     (D.ancestralidades || []).forEach(function (a) {
       g.appendChild(opcao(a.nome, [a.ducado, a.features.map(function (f) { return f.nome; }).join(" · ")], c.ancestralidade === a.nome, "anc:" + a.nome, function () { escolheCarta(p, "ancestralidade", a.nome, "anc:" + a.nome); }));
     });
-    g.appendChild(opcao("Mista", ["Filho de pais de tamanhos diferentes", "A 1.ª feature de uma e a 2.ª de outra"], c.ancestralidade === "Mista", "anc:Mista", function () { escolheCarta(p, "ancestralidade", "Mista", "anc:Mista"); }));
+    g.appendChild(opcao(T("Mista", "Mixed"), [T("Filho de pais de tamanhos diferentes", "Child of parents of different sizes"), T("A 1.ª feature de uma e a 2.ª de outra", "The 1st feature of one and the 2nd of another")], c.ancestralidade === "Mista", "anc:Mista", function () { escolheCarta(p, "ancestralidade", "Mista", "anc:Mista"); }));
     aCorpo.appendChild(g);
     if (c.ancestralidade === "Mista") {
       var m = el("div", "a-linha");
-      m.appendChild(seletor("1.ª feature de", [{ itens: D.ancestralidades.map(function (a) { return [a.nome, a.nome + ": " + a.features[0].nome]; }) }], c.mistaA, function (v) { escolheCarta(p, "mistaA", v); }));
-      m.appendChild(seletor("2.ª feature de", [{ itens: D.ancestralidades.map(function (a) { return [a.nome, a.nome + ": " + a.features[1].nome]; }) }], c.mistaB, function (v) { escolheCarta(p, "mistaB", v); }));
+      m.appendChild(seletor(T("1.ª feature de", "1st feature from"), [{ itens: D.ancestralidades.map(function (a) { return [a.nome, a.nome + ": " + a.features[0].nome]; }) }], c.mistaA, function (v) { escolheCarta(p, "mistaA", v); }));
+      m.appendChild(seletor(T("2.ª feature de", "2nd feature from"), [{ itens: D.ancestralidades.map(function (a) { return [a.nome, a.nome + ": " + a.features[1].nome]; }) }], c.mistaB, function (v) { escolheCarta(p, "mistaB", v); }));
       aCorpo.appendChild(m);
     }
     var fs = featuresAnc(c);
     if (fs.length) aCorpo.appendChild(blocoTexto("", textoFeatures(fs)));
     var b = bonusAnc(c);
-    if (b.hp || b.stress) aCorpo.appendChild(el("p", "note a-ok", (b.hp ? "Endurance: +1 HP slot" : "") + (b.hp && b.stress ? " · " : "") + (b.stress ? "High Stamina: +1 Stress slot" : "") + " (já na ficha)."));
-    aCorpo.appendChild(el("h4", "a-sub", "Comunidade: a tua origem no Ducado"));
+    if (b.hp || b.stress) aCorpo.appendChild(el("p", "note a-ok", (b.hp ? "Endurance: +1 HP slot" : "") + (b.hp && b.stress ? " · " : "") + (b.stress ? "High Stamina: +1 Stress slot" : "") + T(" (já na ficha).", " (already on the sheet).")));
+    aCorpo.appendChild(el("h4", "a-sub", T("Comunidade: a tua origem no Ducado", "Community: where you come from in the Ducado")));
     var g2 = el("div", "a-grelha");
     (D.comunidades || []).forEach(function (co) {
       g2.appendChild(opcao(co.ducado, [co.nome + " · " + co.feature.nome, co.quem], c.comunidade === co.nome, "com:" + co.nome, function () { escolheCarta(p, "comunidade", co.nome, "com:" + co.nome); }));
@@ -1669,7 +1687,7 @@
     var co = procura(D.comunidades, c.comunidade);
     if (co) aCorpo.appendChild(blocoTexto("", textoFeature(co.feature)));
     if (co && co.nome === "Orderborne") {
-      aCorpo.appendChild(el("p", "note", "Dedicated: escreve os três ditos ou valores que a tua criação te deu. Aparecem na carta da comunidade."));
+      aCorpo.appendChild(el("p", "note", T("Dedicated: escreve os três ditos ou valores que a tua criação te deu. Aparecem na carta da comunidade.", "Dedicated: write the three sayings or values your upbringing gave you. They appear on the community card.")));
       var ld = el("div", "a-linha");
       [0, 1, 2].forEach(function (i) {
         ld.appendChild(campoTexto((i + 1) + ".º dito", p.ditos[i], function (v) { p.ditos[i] = v; muda(p); preenche(); }));
@@ -1679,7 +1697,7 @@
   }
   function passoTracos(p) {
     var tr = spellTrait(p);
-    aCorpo.appendChild(el("p", "note", "Distribui +2, +1, +1, +0, +0 e −1 pelos seis traits, como quiseres." + (tr ? " O teu spellcast trait é " + tr + ": as magias usam-no." : "")));
+    aCorpo.appendChild(el("p", "note", T("Distribui +2, +1, +1, +0, +0 e −1 pelos seis traits, como quiseres.", "Assign +2, +1, +1, +0, +0 and −1 to the six traits, however you like.") + (tr ? T(" O teu spellcast trait é {0}: as magias usam-no.", " Your Spellcast trait is {0}: your spells use it.", tr) : "")));
     var usados = TRACOS.map(function (k) { return valor(p.tracos[k]); });
     var t = el("div", "a-tracos");
     D.tracos.forEach(function (x, i) {
@@ -1698,7 +1716,7 @@
       t.appendChild(s);
     });
     aCorpo.appendChild(t);
-    var limpa = el("button", "botao pequeno", "Limpar os traits");
+    var limpa = el("button", "botao pequeno", T("Limpar os traits", "Clear the traits"));
     limpa.type = "button";
     limpa.addEventListener("click", function () { TRACOS.forEach(function (k) { p.tracos[k] = ""; }); depois(p); });
     aCorpo.appendChild(limpa);
@@ -1713,27 +1731,27 @@
       depois(p, foco);
     }
     function desc(a) { return a.nome + " — " + (a.trait === "Spellcast" ? (tr || "Spellcast") : a.trait) + " " + alcance(p, a.range) + (alcance(p, a.range) !== a.range ? " (Reach)" : "") + ", " + a.dano + ", " + a.burden; }
-    aCorpo.appendChild(el("p", "note", "Uma arma principal de duas mãos, ou uma de uma mão e uma secundária de uma mão. Com Proficiency 1, o dano é 1 dado da arma mais o modificador."));
-    if (ignoraBurden(p)) aCorpo.appendChild(el("p", "note a-ok", "Warrior (Combat Training): ignoras o burden, por isso podes juntar uma secundária a uma arma de duas mãos."));
+    aCorpo.appendChild(el("p", "note", T("Uma arma principal de duas mãos, ou uma de uma mão e uma secundária de uma mão. Com Proficiency 1, o dano é 1 dado da arma mais o modificador.", "A two-handed primary weapon, or a one-handed one and a one-handed secondary. With Proficiency 1, damage is 1 weapon die plus the modifier.")));
+    if (ignoraBurden(p)) aCorpo.appendChild(el("p", "note a-ok", T("Warrior (Combat Training): ignoras o burden, por isso podes juntar uma secundária a uma arma de duas mãos.", "Warrior (Combat Training): you ignore burden, so you can add a secondary to a two-handed weapon.")));
     var prim = D.armasPrimarias || [], sem = !tr;
-    var grupos = p.classe === "Brawler" ? [{ titulo: "Sem armas (I Am the Weapon)", itens: [[GOLPE, GOLPE + " — trait à escolha, " + alcance(p, "Melee") + (temReach(p) ? " (Reach)" : "") + ", d8+d6 phy, +1 Evasion"]] }] : [];
+    var grupos = p.classe === "Brawler" ? [{ titulo: T("Sem armas (I Am the Weapon)", "No weapons (I Am the Weapon)"), itens: [[GOLPE, GOLPE + T(" — trait à escolha, ", " — trait of your choice, ") + alcance(p, "Melee") + (temReach(p) ? " (Reach)" : "") + ", d8+d6 phy, +1 Evasion"]] }] : [];
     grupos = grupos.concat([
-      { titulo: "Armas físicas", itens: prim.filter(function (a) { return !a.magica && !a.cadeira; }).map(function (a) { return [a.nome, desc(a)]; }) },
-      { titulo: "Armas mágicas" + (sem ? " (precisam de spellcast trait)" : ""), itens: prim.filter(function (a) { return a.magica && !a.cadeira; }).map(function (a) { return [a.nome, desc(a), sem]; }) },
-      { titulo: "Cadeira de rodas de combate", itens: prim.filter(function (a) { return a.cadeira; }).map(function (a) { return [a.nome, desc(a), a.magica && sem]; }) }
+      { titulo: T("Armas físicas", "Physical weapons"), itens: prim.filter(function (a) { return !a.magica && !a.cadeira; }).map(function (a) { return [a.nome, desc(a)]; }) },
+      { titulo: T("Armas mágicas", "Magic weapons") + (sem ? T(" (precisam de spellcast trait)", " (need a Spellcast trait)") : ""), itens: prim.filter(function (a) { return a.magica && !a.cadeira; }).map(function (a) { return [a.nome, desc(a), sem]; }) },
+      { titulo: T("Cadeira de rodas de combate", "Combat wheelchair"), itens: prim.filter(function (a) { return a.cadeira; }).map(function (a) { return [a.nome, desc(a), a.magica && sem]; }) }
     ]);
     var linha = el("div", "a-linha");
     linha.appendChild(seletor("Primary", grupos, cr.primaria, function (v) { muda1("primaria", v, "eq:primaria"); }));
     var secs = [{ itens: (D.armasSecundarias || []).map(function (a) { return [a.nome, desc(a)]; }) }];
     var s2 = seletor("Secondary", secs, cr.secundaria, function (v) { muda1("secundaria", v, "eq:secundaria"); });
-    if (semSecundaria(p)) { s2.querySelector("select").disabled = true; s2.appendChild(el("small", "", cr.primaria === GOLPE ? "O Brawler's Strike só conta sem outras armas ativas." : "A principal é de duas mãos: sem secundária.")); }
+    if (semSecundaria(p)) { s2.querySelector("select").disabled = true; s2.appendChild(el("small", "", cr.primaria === GOLPE ? T("O Brawler's Strike só conta sem outras armas ativas.", "Brawler's Strike only counts with no other active weapons.") : T("A principal é de duas mãos: sem secundária.", "The primary is two-handed: no secondary."))); }
     linha.appendChild(s2);
-    var semTxt = "Sem armadura — " + (temCarta(p, "Bare Bones") ? "Bare Bones: Armor 3 + Strength, thresholds 9 / 19" : "Armor 0, thresholds = nível / 2 × nível");
+    var semTxt = T("Sem armadura — ", "No armor — ") + (temCarta(p, "Bare Bones") ? "Bare Bones: Armor 3 + Strength, thresholds 9 / 19" : T("Armor 0, thresholds = nível / 2 × nível", "Armor 0, thresholds = level / 2 × level"));
     linha.appendChild(seletor("Armor", [{ itens: [[SEM_ARMADURA, semTxt]].concat((D.armaduras || []).map(function (a) { return [a.nome, a.nome + " — " + a.limiares.replace("/", " / ") + ", score " + a.score + (a.feature ? ", " + a.feature.nome : "")]; })) }], cr.armadura, function (v) { muda1("armadura", v, "eq:armadura"); }));
     aCorpo.appendChild(linha);
     $$("select", linha).forEach(function (s, i) { s.setAttribute("data-foco", ["eq:primaria", "eq:secundaria", "eq:armadura"][i]); });
     if (cr.primaria === GOLPE) {
-      var sg = seletor("Trait do Brawler’s Strike", [{ itens: D.tracos.map(function (t) { return [t.nome, t.nome]; }) }], cr.golpe || "Strength", function (v) { cr.golpe = v; aplicaEquipamento(p, "primaria"); depois(p, "eq:golpe"); });
+      var sg = seletor(T("Trait do Brawler’s Strike", "Brawler’s Strike trait"), [{ itens: D.tracos.map(function (t) { return [t.nome, t.nome]; }) }], cr.golpe || "Strength", function (v) { cr.golpe = v; aplicaEquipamento(p, "primaria"); depois(p, "eq:golpe"); });
       sg.querySelector("select").setAttribute("data-foco", "eq:golpe");
       aCorpo.appendChild(sg);
     }
@@ -1743,13 +1761,13 @@
     if (fs.length) aCorpo.appendChild(blocoTexto("Features", textoFeatures(fs)));
     if (pr || ar || cr.primaria === GOLPE || cr.armadura === SEM_ARMADURA) {
       var m = modificadores(p, fs);
-      var r = el("p", "note a-ok", "Na ficha: Evasion " + p.evasion + (ar || cr.armadura === SEM_ARMADURA ? " · Armor " + p.armor + " · thresholds " + p.limiares.major + " / " + p.limiares.severe : "") + (cr.primaria ? " · dano " + p.armas.primaria.dano : "") + ".");
+      var r = el("p", "note a-ok", T("Na ficha: Evasion ", "On the sheet: Evasion ") + p.evasion + (ar || cr.armadura === SEM_ARMADURA ? " · Armor " + p.armor + " · thresholds " + p.limiares.major + " / " + p.limiares.severe : "") + (cr.primaria ? T(" · dano ", " · damage ") + p.armas.primaria.dano : "") + ".");
       aCorpo.appendChild(r);
-      if (m.avisos.length) aCorpo.appendChild(el("p", "note a-aviso", "Enquanto usares este equipamento: " + m.avisos.join("; ") + ". Lembra-te disto quando rolares esse trait."));
+      if (m.avisos.length) aCorpo.appendChild(el("p", "note a-aviso", T("Enquanto usares este equipamento: ", "While you use this equipment: ") + m.avisos.join("; ") + T(". Lembra-te disto quando rolares esse trait.", ". Remember this when you roll that trait.")));
     }
     // poção e objeto da classe
-    aCorpo.appendChild(el("h4", "a-sub", "Inventário"));
-    aCorpo.appendChild(el("p", "note", "Toda a gente leva uma tocha, 15 m de corda, mantimentos e 1 handful de gold. Escolhe ainda:"));
+    aCorpo.appendChild(el("h4", "a-sub", T("Inventário", "Inventory")));
+    aCorpo.appendChild(el("p", "note", T("Toda a gente leva uma tocha, 15 m de corda, mantimentos e 1 handful de gold. Escolhe ainda:", "Everyone carries a torch, 50 feet of rope, supplies and 1 handful of gold. Also choose:")));
     var gp = el("div", "a-grelha a-largas");
     (D.pocoes || []).forEach(function (po) {
       gp.appendChild(opcao(po.ducado, [po.nome + ": " + po.efeito], cr.pocao === po.nome, "pocao:" + po.nome, function () { muda1("pocao", po.nome, "pocao:" + po.nome); }));
@@ -1760,25 +1778,25 @@
       var itens = cl.itens.split(" or ").map(function (x) { x = x.trim(); return x.charAt(0).toUpperCase() + x.slice(1); });
       var gi = el("div", "a-grelha a-largas");
       itens.forEach(function (it) {
-        gi.appendChild(opcao(it, ["Objeto da classe (" + cl.nome + ")"], cr.item === it, "item:" + it, function () { muda1("item", it, "item:" + it); }));
+        gi.appendChild(opcao(it, [T("Objeto da classe ({0})", "Class item ({0})", cl.nome)], cr.item === it, "item:" + it, function () { muda1("item", it, "item:" + it); }));
       });
       aCorpo.appendChild(gi);
     }
-    if (tr) aCorpo.appendChild(campoTexto("Onde guardas as magias (opcional)", cr.magias, function (v) {
+    if (tr) aCorpo.appendChild(campoTexto(T("Onde guardas as magias (opcional)", "Where you keep your spells (optional)"), cr.magias, function (v) {
       var antes = inventarioDe(p); cr.magias = v; p.inventario = troca(p.inventario, antes, inventarioDe(p)); muda(p); preenche(); atualizaFalta(p);
-    }, { placeholder: "um livro de horas, um saquinho de ossos, um caderno…" }));
+    }, { placeholder: T("um livro de horas, um saquinho de ossos, um caderno…", "a book of hours, a little bag of bones, a notebook…") }));
   }
   function passoCartas(p) {
     aCorpo.appendChild(el("p", "note", maxDominio(p) > 2
-      ? "Escolhe três cartas de nível 1 dos dois domínios da tua classe: as duas de todos, mais a de Prepared (School of Knowledge)."
-      : "Escolhe duas cartas de nível 1 dos dois domínios da tua classe (uma de cada, ou as duas do mesmo)."));
+      ? T("Escolhe três cartas de nível 1 dos dois domínios da tua classe: as duas de todos, mais a de Prepared (School of Knowledge).", "Choose three level 1 cards from your class's two domains: the two everyone gets, plus the one from Prepared (School of Knowledge).")
+      : T("Escolhe duas cartas de nível 1 dos dois domínios da tua classe (uma de cada, ou as duas do mesmo).", "Choose two level 1 cards from your class's two domains (one from each, or both from the same one).")));
     var cont = el("div", "mesa mesa-escolha");
     cont.id = "a-dominio";
     escolhaDominio(p, cont);
     aCorpo.appendChild(cont);
   }
   function passoExperiences(p) {
-    aCorpo.appendChild(el("p", "note", "Duas Experiences a +2. Uma palavra ou frase específica, que vai servir várias vezes e que diz quem és: nem tão larga que sirva para tudo, nem um poder que a personagem não tem."));
+    aCorpo.appendChild(el("p", "note", T("Duas Experiences a +2. Uma palavra ou frase específica, que vai servir várias vezes e que diz quem és: nem tão larga que sirva para tudo, nem um poder que a personagem não tem.", "Two Experiences at +2. A specific word or phrase that will come up more than once and says who you are: not so broad that it covers everything, and not a power the character doesn't have.")));
     var l = el("div", "a-linha");
     [0, 1].forEach(function (i) {
       var c = campoTexto("Experience " + (i + 1) + " (+2)", p.experiences[i].texto, function (v) {
@@ -1791,10 +1809,10 @@
     function chip(nome, ajuda) {
       var b = el("button", "a-chip", nome);
       b.type = "button";
-      if (ajuda) b.title = "Ajuda a " + ajuda;
+      if (ajuda) b.title = T("Ajuda a ", "Helps with ") + ajuda;
       b.addEventListener("click", function () {
         var i = !p.experiences[0].texto ? 0 : !p.experiences[1].texto ? 1 : -1;
-        if (i < 0) { $("#a-falta").textContent = "Já tens duas: apaga uma para trocar."; return; }
+        if (i < 0) { $("#a-falta").textContent = T("Já tens duas: apaga uma para trocar.", "You already have two: delete one to swap."); return; }
         p.experiences[i].texto = nome; p.experiences[i].bonus = "+2";
         muda(p); preenche(); desenhaAssistente();
       });
@@ -1803,7 +1821,7 @@
     var du = D.ducado || { grupos: [], sugestoes: {} };
     var sug = (tem(du.sugestoes, p.cartas.comunidade) ? du.sugestoes[p.cartas.comunidade] : []).concat(tem(du.sugestoes, p.classe) ? du.sugestoes[p.classe] : []);
     if (sug.length) {
-      aCorpo.appendChild(el("h4", "a-sub", "Sugestões para a tua comunidade e classe"));
+      aCorpo.appendChild(el("h4", "a-sub", T("Sugestões para a tua comunidade e classe", "Suggestions for your community and class")));
       var cs = el("div", "a-chips"); sug.forEach(function (n) { cs.appendChild(chip(n)); }); aCorpo.appendChild(cs);
     }
     du.grupos.forEach(function (g) {
@@ -1816,21 +1834,21 @@
     l.appendChild(campoTexto("Name", p.nome, function (v) { p.nome = v; muda(p); preenche(); desenhaLista(); atualizaFalta(p); }));
     l.appendChild(campoTexto("Pronouns", p.pronomes, function (v) { p.pronomes = v; muda(p); preenche(); }));
     aCorpo.appendChild(l);
-    aCorpo.appendChild(campoTexto("Character description", p.descricao, function (v) { p.descricao = v; muda(p); preenche(); }, { area: true, placeholder: "Roupa, olhos, corpo, pele, atitude…" }));
+    aCorpo.appendChild(campoTexto("Character description", p.descricao, function (v) { p.descricao = v; muda(p); preenche(); }, { area: true, placeholder: T("Roupa, olhos, corpo, pele, atitude…", "Clothes, eyes, body, skin, attitude…") }));
     var cx = p.classeExtra;
     if (p.classe === "Warlock") {
-      aCorpo.appendChild(el("h4", "a-sub", "O teu patrono"));
-      aCorpo.appendChild(el("p", "note", "No Ducado, pode ser um santo, uma moura encantada, um ser feérico… Combina a esfera de influência com o GM."));
+      aCorpo.appendChild(el("h4", "a-sub", T("O teu patrono", "Your patron")));
+      aCorpo.appendChild(el("p", "note", T("No Ducado, pode ser um santo, uma moura encantada, um ser feérico… Combina a esfera de influência com o GM.", "In the Ducado, it can be a saint, an enchanted moura, a fairy being… Agree on the sphere of influence with the GM.")));
       // Os exemplos da caixa lateral do Warlock no SRD ("Sphere of Influence Examples"), que não são uma feature.
       var esf = (classe(p.classe) || {}).esferas || [];
-      if (esf.length) aCorpo.appendChild(el("p", "note", "Exemplos de sphere of influence do SRD: " + esf.join(", ") + "."));
+      if (esf.length) aCorpo.appendChild(el("p", "note", T("Exemplos de sphere of influence do SRD: ", "Examples of spheres of influence from the SRD: ") + esf.join(", ") + "."));
       var lw = el("div", "a-linha");
       lw.appendChild(campoTexto("Patron’s name", cx.patrono, function (v) { cx.patrono = v; muda(p); preenche(); }));
       lw.appendChild(campoTexto("Sphere of influence", cx.esfera, function (v) { cx.esfera = v; muda(p); preenche(); }, { placeholder: "Nature, Chaos, Wisdom, Love, War, Justice, Death…" }));
       aCorpo.appendChild(lw);
     }
     if (p.classe === "Wizard") {
-      var sp = seletor("Strange Patterns (um número de 1 a 12)", [{ itens: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return [String(n), String(n)]; }) }], cx.padrao, function (v) { cx.padrao = v; muda(p); preenche(); });
+      var sp = seletor(T("Strange Patterns (um número de 1 a 12)", "Strange Patterns (a number from 1 to 12)"), [{ itens: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return [String(n), String(n)]; }) }], cx.padrao, function (v) { cx.padrao = v; muda(p); preenche(); });
       aCorpo.appendChild(sp);
     }
     function escolheAte3(titulo, nota, lista, chave) {
@@ -1854,15 +1872,15 @@
           depois(p, chave + ":" + q);
         });
         lab.appendChild(cb); lab.appendChild(document.createTextNode(" " + q));
-        if (deFora.indexOf(q) >= 0) lab.appendChild(el("small", "", " (já estava na ficha)"));
+        if (deFora.indexOf(q) >= 0) lab.appendChild(el("small", "", T(" (já estava na ficha)", " (already on the sheet)")));
         g.appendChild(lab);
       });
       aCorpo.appendChild(g);
     }
     var cl = classe(p.classe), co = procura(D.comunidades, p.cartas.comunidade), du = D.ducado || {};
-    escolheAte3("Background questions (até 3)", "As da tua classe e as da tua comunidade. As respostas escrevem-se no verso da ficha.",
+    escolheAte3(T("Background questions (até 3)", "Background questions (up to 3)"), T("As da tua classe e as da tua comunidade. As respostas escrevem-se no verso da ficha.", "Those of your class and of your community. The answers go on the back of the sheet."),
       (cl ? cl.perguntas : []).concat(co ? co.perguntas : []), "background");
-    escolheAte3("Connections (até 3)", "Para perguntar aos outros jogadores: as da tua classe e as do Ducado. À mesa, propõe pelo menos uma ligação a cada personagem; cada um aceita as que quiser e recusa as outras.",
+    escolheAte3(T("Connections (até 3)", "Connections (up to 3)"), T("Para perguntar aos outros jogadores: as da tua classe e as do Ducado. À mesa, propõe pelo menos uma ligação a cada personagem; cada um aceita as que quiser e recusa as outras.", "To ask the other players: those of your class and those of the Ducado. At the table, offer at least one connection to each character; each player accepts the ones they like and turns down the rest."),
       (cl ? cl.ligacoes : []).concat(du.ligacoesDucado || []), "ligacoes");
   }
 
@@ -1925,7 +1943,7 @@
   carrega();
   // Uma ficha que a página não consegue mostrar (um erro, ou dados estragados) não pode esconder a lista das outras.
   try { if (atual()) { ficha.hidden = false; preenche(); } }
-  catch (e) { ficha.hidden = true; mensagem("Não foi possível abrir a última ficha (" + e.message + "). As outras estão na lista."); }
+  catch (e) { ficha.hidden = true; mensagem(T("Não foi possível abrir a última ficha ({0}). As outras estão na lista.", "The last sheet couldn't be opened ({0}). The others are in the list.", e.message)); }
   desenhaLista();
   // Vindo da página das pré-geradas (fichas.html?pregerada=<ficheiro>): importa essa ficha do próprio site e abre-a.
   // O endereço volta logo a fichas.html, para recarregar a página não a importar outra vez.
@@ -1933,15 +1951,15 @@
   if (pg) {
     history.replaceState(null, "", location.pathname + location.hash);
     fetch("pregeradas/" + pg[1] + ".json").then(function (r) {
-      if (!r.ok) throw new Error("não está no site");
+      if (!r.ok) throw new Error(T("não está no site", "it isn't on the site"));
       return r.text();
     }).then(function (texto) {
       var ids = junta(texto);
       guarda();
-      if (!ids.length) { desenhaLista(); mensagem("Ficou a ficha que já tinhas: com mais uma, passavas das " + MAX_FICHAS + " fichas neste browser."); return; }
+      if (!ids.length) { desenhaLista(); mensagem(T("Ficou a ficha que já tinhas: com mais uma, passavas das {0} fichas neste browser.", "Kept the sheet you already had: one more would take you past {0} sheets in this browser.", MAX_FICHAS)); return; }
       abre(ids[0], true);
       var p = atual();
-      mensagem("Personagem pré-gerada aberta: " + (p && p.nome || "Sem nome") + ". Fica guardada neste browser.");
-    }).catch(function (e) { mensagem("Não foi possível abrir a personagem pré-gerada: " + e.message + "."); });
+      mensagem(T("Personagem pré-gerada aberta: {0}. Fica guardada neste browser.", "Pre-generated character opened: {0}. It's saved in this browser.", p && p.nome || T("Sem nome", "No name")));
+    }).catch(function (e) { mensagem(T("Não foi possível abrir a personagem pré-gerada: {0}.", "The pre-generated character couldn't be opened: {0}.", e.message)); });
   }
 })();

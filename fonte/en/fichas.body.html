@@ -1,0 +1,386 @@
+  <header class="page-head no-print">
+    <p class="eyebrow">To take to the table · works offline</p>
+    <h1>Character sheets</h1>
+    <p class="lead">Create and keep your characters. The sheet follows the layout of each class's character sheet: fill it in here, mark it during play (HP, Stress, Hope, Armor Slots, gold) and print it on A4.</p>
+  </header>
+
+  <section id="personagens" class="no-print" aria-labelledby="t-personagens">
+    <h2 class="section-head" id="t-personagens">Your characters</h2>
+    <p class="note" id="lista-vazia">You don't have any sheets in this browser yet.</p>
+    <div class="lista-fichas" id="lista-fichas"></div>
+    <div class="acoes-fichas">
+      <button type="button" class="botao principal" id="nova">New character</button>
+      <button type="button" class="botao" id="importar">Import file</button>
+      <button type="button" class="botao" id="exportar-todas">Export all</button>
+      <input type="file" id="ficheiro" accept=".json,application/json" multiple hidden>
+    </div>
+    <p class="note" id="mensagem" role="status" aria-live="polite"></p>
+    <div class="box aviso-fichas">
+      <p><strong>Sheets are saved only in this browser, on this device.</strong> If you clear the site's data, or change phones, you lose your sheets. Use <em>Export</em> now and then, and keep the file (it also lets you send the sheet to the GM or move it to another device with <em>Import</em>).</p>
+      <p>On iPhone, Safari deletes the data of sites you haven't visited in 7 days, unless the site is installed: under <em>Share</em>, choose <em>Add to Home Screen</em>.</p>
+    </div>
+    <p class="note aviso-erro" id="sem-armazenamento" hidden>This browser doesn't allow saving data (maybe you're in a private window). You can fill in the sheet, but export it before closing the page.</p>
+  </section>
+
+  <section id="ficha" class="ficha-area" hidden aria-label="Character sheet">
+    <div class="barra-ficha no-print">
+      <a class="botao" href="#personagens"><span class="botao-longo">All sheets</span><span class="botao-curto">Sheets</span></a>
+      <nav class="saltos" aria-label="Parts of the sheet"><a href="#folha-frente">Front</a><a href="#folha-verso">Back</a><a href="#cartas">Cards</a><a href="#extras" id="salto-extras" hidden>Extra</a></nav>
+      <span class="estado" id="estado" role="status" aria-live="polite"></span>
+      <button type="button" class="botao" id="abrir-assistente">Wizard</button>
+      <button type="button" class="botao" id="imprimir">Print</button>
+      <button type="button" class="botao" id="exportar">Export</button>
+    </div>
+
+    <section class="assistente no-print" id="assistente" hidden aria-labelledby="t-assistente">
+      <div class="a-topo">
+        <h2 id="t-assistente">Creation wizard</h2>
+        <button type="button" class="botao pequeno" id="fechar-assistente">Close and see the sheet</button>
+      </div>
+      <p class="note">Step by step, as in the character guide. Each choice goes straight onto the sheet, and afterwards you can change anything by hand.</p>
+      <ol class="a-passos" id="a-passos"></ol>
+      <div class="a-corpo" id="a-corpo" aria-live="polite"></div>
+      <div class="a-navegacao">
+        <button type="button" class="botao" id="a-anterior">Back</button>
+        <span class="a-falta" id="a-falta"></span>
+        <button type="button" class="botao principal" id="a-seguinte">Next</button>
+      </div>
+    </section>
+
+    <article class="folha frente" id="folha-frente" aria-label="Front of the sheet">
+      <section class="f-efeitos no-print" id="efeitos" aria-labelledby="t-efeitos" hidden>
+        <h3 class="f-titulo" id="t-efeitos">In play</h3>
+        <p class="f-ajuda">Switch on here what you're using. The sheet shows the values with it, in green; the saved ones don't change. You mark the costs (Hope, Stress, Favor, Focus) yourself.</p>
+        <div class="f-efeitos-botoes" id="efeitos-botoes"></div>
+        <ul class="f-efeitos-ativos" id="efeitos-ativos" role="status"></ul>
+      </section>
+      <header class="f-topo">
+        <div class="f-classe">
+          <select id="classe" data-campo="classe" aria-label="Class">
+            <option value="">Class</option>
+          </select>
+          <span class="f-dominios" id="dominios"></span>
+          <span class="f-icones" id="icones" aria-hidden="true"></span>
+        </div>
+        <div class="f-ident">
+          <label class="f-campo"><span>Name</span><input type="text" data-campo="nome" autocomplete="off"></label>
+          <label class="f-campo"><span>Pronouns</span><input type="text" data-campo="pronomes" autocomplete="off"></label>
+          <label class="f-campo"><span>Heritage</span><input type="text" data-campo="heritage" autocomplete="off"></label>
+          <label class="f-campo"><span>Subclass</span><input type="text" data-campo="subclasse" autocomplete="off"></label>
+        </div>
+        <label class="f-caixa f-nivel"><input type="text" inputmode="numeric" data-campo="nivel" autocomplete="off"><span>Level</span></label>
+      </header>
+
+      <div class="f-linha2">
+        <div class="f-defesa">
+          <label class="f-caixa"><input type="text" inputmode="numeric" data-campo="evasion" autocomplete="off"><span>Evasion</span><small id="evasion-inicial"></small></label>
+          <label class="f-caixa"><input type="text" inputmode="numeric" data-campo="armor" autocomplete="off"><span>Armor</span></label>
+          <div class="trilha t-armor" data-trilha="armor" role="group" aria-label="Armor Slots"></div>
+        </div>
+        <div class="f-tracos" id="tracos"></div>
+      </div>
+
+      <div class="f-colunas">
+        <div class="f-col">
+          <section class="f-bloco">
+            <h3 class="f-titulo">Damage &amp; Health</h3>
+            <p class="f-ajuda">Add your current level to your damage thresholds.</p>
+            <div class="f-limiares">
+              <div class="f-dano"><strong>Minor<br>Damage</strong><small>Mark 1 HP</small></div>
+              <input type="text" inputmode="numeric" data-campo="limiares.major" aria-label="Major threshold" autocomplete="off">
+              <div class="f-dano"><strong>Major<br>Damage</strong><small>Mark 2 HP</small></div>
+              <input type="text" inputmode="numeric" data-campo="limiares.severe" aria-label="Severe threshold" autocomplete="off">
+              <div class="f-dano"><strong>Severe<br>Damage</strong><small>Mark 3 HP</small></div>
+            </div>
+            <div class="f-trilha-linha">
+              <div class="f-trilha-rotulo">
+                <span class="f-rotulo">HP</span>
+                <label class="f-max no-print"><span>slots</span><input type="text" inputmode="numeric" data-campo="hp.max" data-tipo="numero" aria-label="Number of HP slots" autocomplete="off"></label>
+              </div>
+              <div class="trilha t-caixa" data-trilha="hp" role="group" aria-label="HP"></div>
+            </div>
+            <div class="f-trilha-linha">
+              <div class="f-trilha-rotulo">
+                <span class="f-rotulo">Stress</span>
+                <label class="f-max no-print"><span>slots</span><input type="text" inputmode="numeric" data-campo="stress.max" data-tipo="numero" aria-label="Number of Stress slots" autocomplete="off"></label>
+              </div>
+              <div class="trilha t-caixa" data-trilha="stress" role="group" aria-label="Stress"></div>
+            </div>
+          </section>
+
+          <section class="f-bloco">
+            <h3 class="f-titulo">Hope</h3>
+            <p class="f-ajuda">Spend a Hope to use an Experience or Help an Ally.</p>
+            <div class="trilha t-losango" data-trilha="hope" role="group" aria-label="Hope"></div>
+            <textarea data-campo="hopeFeature" rows="2" aria-label="Class Hope feature" placeholder="Your class's Hope feature (costs 3 Hope)"></textarea>
+          </section>
+
+          <section class="f-bloco">
+            <h3 class="f-titulo">Experience</h3>
+            <div class="f-exps">
+              <div class="f-exp"><input type="text" data-campo="experiences.0.texto" aria-label="Experience 1" autocomplete="off"><input type="text" class="f-bonus" data-campo="experiences.0.bonus" aria-label="Experience 1 bonus" autocomplete="off"></div>
+              <div class="f-exp"><input type="text" data-campo="experiences.1.texto" aria-label="Experience 2" autocomplete="off"><input type="text" class="f-bonus" data-campo="experiences.1.bonus" aria-label="Experience 2 bonus" autocomplete="off"></div>
+              <div class="f-exp"><input type="text" data-campo="experiences.2.texto" aria-label="Experience 3" autocomplete="off"><input type="text" class="f-bonus" data-campo="experiences.2.bonus" aria-label="Experience 3 bonus" autocomplete="off"></div>
+              <div class="f-exp"><input type="text" data-campo="experiences.3.texto" aria-label="Experience 4" autocomplete="off"><input type="text" class="f-bonus" data-campo="experiences.3.bonus" aria-label="Experience 4 bonus" autocomplete="off"></div>
+              <div class="f-exp"><input type="text" data-campo="experiences.4.texto" aria-label="Experience 5" autocomplete="off"><input type="text" class="f-bonus" data-campo="experiences.4.bonus" aria-label="Experience 5 bonus" autocomplete="off"></div>
+            </div>
+          </section>
+
+          <section class="f-bloco">
+            <h3 class="f-titulo">Gold</h3>
+            <div class="f-ouro">
+              <div><div class="trilha t-circulo" data-trilha="handfuls" role="group" aria-label="Handfuls"></div><small>Handfuls</small></div>
+              <div><div class="trilha t-saco" data-trilha="bags" role="group" aria-label="Bags"></div><small>Bags</small></div>
+              <div><div class="trilha t-bau" data-trilha="chest" role="group" aria-label="Chest"></div><small>Chest</small></div>
+            </div>
+          </section>
+
+          <section class="f-bloco f-cresce">
+            <h3 class="f-titulo">Class Feature</h3>
+            <textarea data-campo="classFeature" rows="6" aria-label="Class feature" placeholder="Your class's class features"></textarea>
+            <div class="f-cx" data-para="Warlock" hidden>
+              <div class="f-arma f-cx-duas">
+                <label><input type="text" data-campo="classeExtra.patrono" autocomplete="off"><span>Patron’s Name</span></label>
+                <label><input type="text" data-campo="classeExtra.esfera" autocomplete="off"><span>Sphere of Influence</span></label>
+              </div>
+              <div class="f-prof"><span class="f-rotulo">Favor</span><div class="trilha t-circulo" data-trilha="favor" role="group" aria-label="Favor"></div></div>
+            </div>
+            <div class="f-cx" data-para="Seraph" hidden>
+              <span class="f-rotulo">Prayer Dice <small class="f-ajuda no-print" id="oracao-n"></small></span>
+              <div class="f-dados">
+                <input type="text" inputmode="numeric" data-campo="classeExtra.oracao.0" aria-label="Prayer Die 1" autocomplete="off"><input type="text" inputmode="numeric" data-campo="classeExtra.oracao.1" aria-label="Prayer Die 2" autocomplete="off"><input type="text" inputmode="numeric" data-campo="classeExtra.oracao.2" aria-label="Prayer Die 3" autocomplete="off"><input type="text" inputmode="numeric" data-campo="classeExtra.oracao.3" aria-label="Prayer Die 4" autocomplete="off"><input type="text" inputmode="numeric" data-campo="classeExtra.oracao.4" aria-label="Prayer Die 5" autocomplete="off"><input type="text" inputmode="numeric" data-campo="classeExtra.oracao.5" aria-label="Prayer Die 6" autocomplete="off">
+              </div>
+            </div>
+            <div class="f-cx" data-para="Guardian" hidden>
+              <span class="f-rotulo">Unstoppable Die</span>
+              <div class="f-dados"><input type="text" inputmode="numeric" data-campo="classeExtra.unstoppable" aria-label="Unstoppable Die value" autocomplete="off"></div>
+            </div>
+            <div class="f-cx" data-para="Brawler" hidden>
+              <span class="f-rotulo">Combo Die</span>
+              <div class="f-dados"><select data-campo="classeExtra.combo" aria-label="Combo Die"><option value="d4">d4</option><option value="d6">d6</option><option value="d8">d8</option><option value="d10">d10</option></select></div>
+            </div>
+            <div class="f-cx" data-para="Wizard" hidden>
+              <span class="f-rotulo">Strange Patterns</span>
+              <div class="f-dados"><input type="text" inputmode="numeric" data-campo="classeExtra.padrao" aria-label="Strange Patterns number (1 to 12)" autocomplete="off"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="f-col">
+          <section class="f-bloco">
+            <h3 class="f-titulo">Active Weapons</h3>
+            <div class="f-prof"><span class="f-rotulo">Proficiency</span><div class="trilha t-circulo" data-trilha="proficiency" role="group" aria-label="Proficiency"></div></div>
+            <h4 class="f-sub">Primary</h4>
+            <div class="f-arma">
+              <label><input type="text" data-campo="armas.primaria.nome" autocomplete="off"><span>Name</span></label>
+              <label><input type="text" data-campo="armas.primaria.traco" autocomplete="off"><span>Trait &amp; Range</span></label>
+              <label><input type="text" data-campo="armas.primaria.dano" autocomplete="off"><span>Damage Dice &amp; Type</span></label>
+              <label class="f-feature"><span>Feature</span><textarea data-campo="armas.primaria.feature" rows="1"></textarea></label>
+            </div>
+            <h4 class="f-sub">Secondary</h4>
+            <div class="f-arma">
+              <label><input type="text" data-campo="armas.secundaria.nome" autocomplete="off"><span>Name</span></label>
+              <label><input type="text" data-campo="armas.secundaria.traco" autocomplete="off"><span>Trait &amp; Range</span></label>
+              <label><input type="text" data-campo="armas.secundaria.dano" autocomplete="off"><span>Damage Dice &amp; Type</span></label>
+              <label class="f-feature"><span>Feature</span><textarea data-campo="armas.secundaria.feature" rows="1"></textarea></label>
+            </div>
+          </section>
+
+          <section class="f-bloco">
+            <h3 class="f-titulo">Active Armor</h3>
+            <div class="f-arma">
+              <label><input type="text" data-campo="armadura.nome" autocomplete="off"><span>Name</span></label>
+              <label><input type="text" data-campo="armadura.limiares" autocomplete="off"><span>Base Thresholds</span></label>
+              <label><input type="text" data-campo="armadura.score" autocomplete="off"><span>Base Score</span></label>
+              <label class="f-feature"><span>Feature</span><textarea data-campo="armadura.feature" rows="1"></textarea></label>
+            </div>
+          </section>
+
+          <section class="f-bloco f-cresce">
+            <h3 class="f-titulo">Inventory</h3>
+            <textarea class="f-linhas" data-campo="inventario" rows="5" aria-label="Inventory"></textarea>
+            <p class="f-ajuda no-print">For inventory weapons, mark the type (Primary or Secondary): it's the slot the weapon goes to when you equip it. Equipping swaps it with the active weapon of that type: it's free during a rest or a moment of calm; in the middle of a fight, mark 1 Stress.</p>
+            <p class="f-ajuda f-equipar-msg no-print" id="equipar-msg" role="status"></p>
+            <div class="f-arma-inv">
+              <div class="f-sub-linha"><h4 class="f-sub">Inventory Weapon</h4><label class="f-check"><input type="checkbox" data-campo="armasInv.0.primaria"> Primary</label><label class="f-check"><input type="checkbox" data-campo="armasInv.0.secundaria"> Secondary</label><button type="button" class="botao pequeno no-print" data-equipar="0" aria-label="Equip inventory weapon 1">Equip</button></div>
+              <div class="f-arma">
+                <label><input type="text" data-campo="armasInv.0.nome" autocomplete="off"><span>Name</span></label>
+                <label><input type="text" data-campo="armasInv.0.traco" autocomplete="off"><span>Trait &amp; Range</span></label>
+                <label><input type="text" data-campo="armasInv.0.dano" autocomplete="off"><span>Damage Dice &amp; Type</span></label>
+                <label class="f-feature"><span>Feature</span><textarea data-campo="armasInv.0.feature" rows="1"></textarea></label>
+              </div>
+            </div>
+            <div class="f-arma-inv">
+              <div class="f-sub-linha"><h4 class="f-sub">Inventory Weapon</h4><label class="f-check"><input type="checkbox" data-campo="armasInv.1.primaria"> Primary</label><label class="f-check"><input type="checkbox" data-campo="armasInv.1.secundaria"> Secondary</label><button type="button" class="botao pequeno no-print" data-equipar="1" aria-label="Equip inventory weapon 2">Equip</button></div>
+              <div class="f-arma">
+                <label><input type="text" data-campo="armasInv.1.nome" autocomplete="off"><span>Name</span></label>
+                <label><input type="text" data-campo="armasInv.1.traco" autocomplete="off"><span>Trait &amp; Range</span></label>
+                <label><input type="text" data-campo="armasInv.1.dano" autocomplete="off"><span>Damage Dice &amp; Type</span></label>
+                <label class="f-feature"><span>Feature</span><textarea data-campo="armasInv.1.feature" rows="1"></textarea></label>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </article>
+
+    <article class="folha verso" id="folha-verso" aria-label="Back of the sheet">
+      <header class="f-topo-verso">
+        <span class="f-verso-classe" id="verso-classe">Class</span>
+        <span class="f-verso-nome" id="verso-nome"></span>
+      </header>
+      <div class="f-colunas">
+        <section class="f-bloco">
+          <h3 class="f-titulo">Background Questions</h3>
+          <p class="f-ajuda">Answer the questions from your class and your community, or make up your own.</p>
+          <div class="f-pergunta"><textarea class="f-q" data-campo="background.0.pergunta" rows="1" aria-label="Question 1" placeholder="Question"></textarea><textarea data-campo="background.0.resposta" class="f-a" rows="3" aria-label="Answer 1"></textarea></div>
+          <div class="f-pergunta"><textarea class="f-q" data-campo="background.1.pergunta" rows="1" aria-label="Question 2" placeholder="Question"></textarea><textarea data-campo="background.1.resposta" class="f-a" rows="3" aria-label="Answer 2"></textarea></div>
+          <div class="f-pergunta"><textarea class="f-q" data-campo="background.2.pergunta" rows="1" aria-label="Question 3" placeholder="Question"></textarea><textarea data-campo="background.2.resposta" class="f-a" rows="3" aria-label="Answer 3"></textarea></div>
+        </section>
+        <section class="f-bloco">
+          <h3 class="f-titulo">Connections</h3>
+          <p class="f-ajuda">Ask the other players, and answer what they ask you.</p>
+          <div class="f-pergunta"><textarea class="f-q" data-campo="ligacoes.0.pergunta" rows="1" aria-label="Connection 1" placeholder="Question"></textarea><textarea data-campo="ligacoes.0.resposta" class="f-a" rows="3" aria-label="Answer to connection 1"></textarea></div>
+          <div class="f-pergunta"><textarea class="f-q" data-campo="ligacoes.1.pergunta" rows="1" aria-label="Connection 2" placeholder="Question"></textarea><textarea data-campo="ligacoes.1.resposta" class="f-a" rows="3" aria-label="Answer to connection 2"></textarea></div>
+          <div class="f-pergunta"><textarea class="f-q" data-campo="ligacoes.2.pergunta" rows="1" aria-label="Connection 3" placeholder="Question"></textarea><textarea data-campo="ligacoes.2.resposta" class="f-a" rows="3" aria-label="Answer to connection 3"></textarea></div>
+        </section>
+      </div>
+      <section class="f-bloco">
+        <h3 class="f-titulo">Character Description</h3>
+        <textarea data-campo="descricao" rows="4" aria-label="Character description" placeholder="Clothes, eyes, body, skin, attitude…"></textarea>
+      </section>
+      <section class="f-bloco so-impressao">
+        <h3 class="f-titulo">Cards</h3>
+        <div class="f-cartas-grelha" id="cartas-impressas"></div>
+      </section>
+      <section class="f-bloco f-cresce">
+        <h3 class="f-titulo">Notes</h3>
+        <textarea data-campo="notas" rows="6" aria-label="Notes"></textarea>
+      </section>
+      <p class="f-licenca">Ducado de Portucale, a Daggerheart™ Compatible campaign. Cards and features with the SRD 2.0 text, in our own design. This product includes materials from the Daggerheart System Reference Document 2.0, © Critical Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More information can be found at https://www.daggerheart.com. There are no previous modifications by others.</p>
+    </article>
+
+    <section class="cartas-area no-print" id="cartas" aria-labelledby="t-cartas">
+      <h2 class="section-head" id="t-cartas">Cards</h2>
+      <p class="note">Your cards, to play as at the table: tap a card to turn it sideways when you use it, and rests turn them back upright. The cards use the SRD text, in our own design.</p>
+      <div class="escolhas-cartas">
+        <label class="escolha"><span>Ancestry</span><select data-campo="cartas.ancestralidade" id="escolha-ancestralidade"><option value="">Choose</option></select></label>
+        <label class="escolha mista-parte" hidden><span>1st feature from</span><select data-campo="cartas.mistaA" id="escolha-mista-a"></select></label>
+        <label class="escolha mista-parte" hidden><span>2nd feature from</span><select data-campo="cartas.mistaB" id="escolha-mista-b"></select></label>
+        <label class="escolha"><span>Community</span><select data-campo="cartas.comunidade" id="escolha-comunidade"><option value="">Choose</option></select></label>
+        <label class="escolha"><span>Subclass</span><select data-campo="cartas.subclasse" id="escolha-subclasse"><option value="">Choose the class first</option></select></label>
+      </div>
+      <div class="escolhas-cartas ditos-parte no-print" hidden>
+        <p class="note">Dedicated (Orderborne): write the three sayings or values your upbringing gave you. They appear on the community card.</p>
+        <label class="escolha"><span>1st saying</span><input type="text" data-campo="ditos.0" autocomplete="off"></label>
+        <label class="escolha"><span>2nd saying</span><input type="text" data-campo="ditos.1" autocomplete="off"></label>
+        <label class="escolha"><span>3rd saying</span><input type="text" data-campo="ditos.2" autocomplete="off"></label>
+      </div>
+      <details class="box escolha-dominio" id="escolha-dominio">
+        <summary>Domain cards: the level 1 cards of your domains <span id="contagem-dominio"></span></summary>
+        <div class="mesa mesa-escolha" id="cartas-possiveis"></div>
+      </details>
+      <div class="acoes-mesa" role="group" aria-label="Rests and session">
+        <button type="button" class="botao" data-descanso="curto">Short rest</button>
+        <button type="button" class="botao" data-descanso="longo">Long rest</button>
+        <button type="button" class="botao" data-descanso="sessao">End of session</button>
+        <button type="button" class="botao" data-descanso="todas">Turn all upright</button>
+      </div>
+      <p class="note" id="mesa-vazia">Choose your ancestry, community, subclass and domain cards, and they'll appear here.</p>
+      <div class="mesa" id="mesa" aria-live="polite"></div>
+    </section>
+
+    <section class="extras" id="extras" aria-label="Extra sheets">
+      <article class="folha extra" id="folha-companheiro" hidden aria-label="Ranger Companion">
+        <header class="f-topo-verso">
+          <span class="f-verso-classe">Ranger Companion</span>
+          <span class="f-verso-nome" id="comp-titulo"></span>
+        </header>
+        <div class="f-comp-topo">
+          <div class="f-ident">
+            <label class="f-campo"><span>Companion Name</span><input type="text" data-campo="extra.comp.nome" autocomplete="off"></label>
+            <label class="f-campo"><span>Animal</span><input type="text" data-campo="extra.comp.animal" autocomplete="off" placeholder="a herding dog, a falcon…"></label>
+          </div>
+          <label class="f-caixa"><input type="text" inputmode="numeric" data-campo="extra.comp.evasion" autocomplete="off"><span>Evasion</span><small>Start at 10</small></label>
+        </div>
+        <div class="f-colunas">
+          <div class="f-col">
+            <section class="f-bloco">
+              <h3 class="f-titulo">Companion Experience</h3>
+              <p class="f-ajuda">Two Experiences at +2, from the training and history you share.</p>
+              <div class="f-exps">
+                <div class="f-exp"><input type="text" data-campo="extra.comp.exp.0.texto" aria-label="Companion Experience 1" autocomplete="off"><input type="text" class="f-bonus" data-campo="extra.comp.exp.0.bonus" aria-label="Companion Experience 1 bonus" autocomplete="off"></div>
+                <div class="f-exp"><input type="text" data-campo="extra.comp.exp.1.texto" aria-label="Companion Experience 2" autocomplete="off"><input type="text" class="f-bonus" data-campo="extra.comp.exp.1.bonus" aria-label="Companion Experience 2 bonus" autocomplete="off"></div>
+              </div>
+              <p class="f-ajuda no-print" id="comp-sugestao"></p>
+            </section>
+            <section class="f-bloco">
+              <h3 class="f-titulo">Attack &amp; Damage</h3>
+              <label class="f-campo"><span>Standard Attack</span><input type="text" data-campo="extra.comp.ataque" autocomplete="off" placeholder="bites, charges, strikes from above…"></label>
+              <div class="f-comp-ataque">
+                <label class="f-campo"><span>Damage Die</span><select data-campo="extra.comp.dado"><option>d6</option><option>d8</option><option>d10</option><option>d12</option></select></label>
+                <label class="f-campo"><span>Range</span><select data-campo="extra.comp.alcance"><option>Melee</option><option>Very Close</option><option>Close</option><option>Far</option></select></label>
+                <label class="f-campo"><span>Type</span><select data-campo="extra.comp.tipo"><option>phy</option><option>mag</option></select></label>
+              </div>
+              <div class="f-regras" id="comp-regras-ataque"></div>
+            </section>
+          </div>
+          <div class="f-col">
+            <section class="f-bloco">
+              <h3 class="f-titulo">Stress</h3>
+              <div class="f-trilha-linha">
+                <div class="f-trilha-rotulo">
+                  <span class="f-rotulo">Stress</span>
+                  <label class="f-max no-print"><span>slots</span><input type="text" inputmode="numeric" data-campo="extra.comp.stressMax" data-tipo="numero" aria-label="Number of companion Stress slots" autocomplete="off"></label>
+                </div>
+                <div class="trilha t-caixa" data-trilha="compStress" role="group" aria-label="Companion Stress"></div>
+              </div>
+              <div class="f-regras" id="comp-regras-stress"></div>
+            </section>
+          </div>
+        </div>
+      </article>
+
+      <article class="folha extra" id="folha-stances" hidden aria-label="Martial Stances">
+        <header class="f-topo-verso">
+          <span class="f-verso-classe">Martial Stances</span>
+          <span class="f-verso-nome" id="stances-titulo"></span>
+        </header>
+        <section class="f-bloco">
+          <h3 class="f-titulo">Focus</h3>
+          <p class="f-ajuda">Spend 1 Focus to enter a stance you know. 6 at most.</p>
+          <div class="trilha t-circulo t-focus" data-trilha="focus" role="group" aria-label="Focus"></div>
+        </section>
+        <section class="f-bloco">
+          <h3 class="f-titulo">Stances · Tier 1</h3>
+          <p class="f-ajuda">You know two (choose them at creation). Tap "Enter" when you enter one.</p>
+          <div class="f-stances" id="stances-lista"></div>
+        </section>
+        <section class="f-bloco">
+          <h3 class="f-titulo">Rules</h3>
+          <div class="f-regras" id="stances-regras"></div>
+        </section>
+      </article>
+
+      <article class="folha extra" id="folha-beastform" hidden aria-label="Beastform">
+        <header class="f-topo-verso">
+          <span class="f-verso-classe">Beastform · Tier 1</span>
+          <span class="f-verso-nome" id="beastform-titulo"></span>
+        </header>
+        <p class="f-ajuda" id="beastform-ativa"></p>
+        <label class="f-evolucao no-print" id="beastform-evolucao" hidden><span>If you transformed with Evolution (3 Hope instead of 1 Stress), +1 to:</span>
+          <select data-campo="extra.evolucao" aria-label="Trait raised by Evolution">
+            <option value="">I didn't use Evolution</option>
+            <option value="agility">Agility</option><option value="strength">Strength</option><option value="finesse">Finesse</option>
+            <option value="instinct">Instinct</option><option value="presence">Presence</option><option value="knowledge">Knowledge</option>
+          </select>
+        </label>
+        <div class="f-beastforms" id="beastform-lista"></div>
+      </article>
+    </section>
+  </section>
+
+  <dialog class="carta-dialogo" id="carta-grande" aria-label="Enlarged card">
+    <div id="carta-grande-corpo"></div>
+    <form method="dialog"><button class="botao" type="submit">Close</button></form>
+  </dialog>

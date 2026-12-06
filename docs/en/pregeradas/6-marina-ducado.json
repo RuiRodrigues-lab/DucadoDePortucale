@@ -1,0 +1,247 @@
+{
+  "formato": "ducado-ficha",
+  "versao": 1,
+  "exportado": "2026-12-03T15:00:09.000Z",
+  "personagens": [
+    {
+      "id": "pregen-marina",
+      "criada": "2026-12-03T15:00:04.000Z",
+      "mudada": "2026-12-03T15:00:04.000Z",
+      "classe": "Witch",
+      "nome": "Marina Ermiges",
+      "pronomes": "Pé-de-Vento (Windfoot)",
+      "heritage": "Halfling Freeborne",
+      "subclasse": "Hedge",
+      "nivel": "1",
+      "tracos": {
+        "agility": "+1",
+        "strength": "−1",
+        "finesse": "+0",
+        "instinct": "+0",
+        "presence": "+1",
+        "knowledge": "+2"
+      },
+      "tracosMarcados": {
+        "agility": false,
+        "strength": false,
+        "finesse": false,
+        "instinct": false,
+        "presence": false,
+        "knowledge": false
+      },
+      "evasion": "9",
+      "armor": "4",
+      "armorMarcados": 0,
+      "limiares": {
+        "major": "9",
+        "severe": "17"
+      },
+      "hp": {
+        "max": 6,
+        "marcados": 0
+      },
+      "stress": {
+        "max": 6,
+        "marcados": 0
+      },
+      "hope": 2,
+      "hopeFeature": "Witch’s Charm: When you or an ally within Far range fails an action roll, you can spend 3 Hope to change it into a success with Fear instead.",
+      "experiences": [
+        {
+          "texto": "Folk healer",
+          "bonus": "+2"
+        },
+        {
+          "texto": "Herbs and remedies",
+          "bonus": "+2"
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        },
+        {
+          "texto": "",
+          "bonus": ""
+        }
+      ],
+      "ouro": {
+        "handfuls": 1,
+        "bags": 0,
+        "chest": 0
+      },
+      "classFeature": "Hex: Mark a Stress to temporarily Hex a target within Far range. While Hexed, the target gains a penalty to their damage rolls and Difficulty equal to your tier. The maximum number of creatures you can Hex at one time is equal to your Spellcast trait.\n\nCommune: Once per long rest during a moment of calm, you can commune with an ancestor, a deity, a spirit, or an otherworldly being. Ask them a question, then roll a number of d6s equal to your Spellcast trait. Choose one of the results and reference the chart below for the effect.\n• 1–3: You taste a flavor, smell a scent, or feel a sensation relevant to the answer.\n• 4–5: You hear sounds or see a vision relevant to the answer.\n• 6: You psychically experience a scene relevant to the answer as if you were there.",
+      "proficiency": 1,
+      "armas": {
+        "primaria": {
+          "nome": "Twisted Dagger",
+          "traco": "Knowledge Melee",
+          "dano": "1d8 phy",
+          "feature": "Piercing: Damage dealt with this weapon treats the target’s Major threshold as having a −2 penalty."
+        },
+        "secundaria": {
+          "nome": "Small Dagger",
+          "traco": "Finesse Melee",
+          "dano": "1d8 phy",
+          "feature": "Paired: +2 to primary weapon damage to targets within Melee range"
+        }
+      },
+      "armadura": {
+        "nome": "Banded Armor",
+        "limiares": "8 / 16",
+        "score": "4",
+        "feature": "Bulky: −1 to Evasion; when you take Severe damage, you must mark a Stress."
+      },
+      "inventario": "A torch, 50 feet of rope, supplies\nMonastery brandy (Minor Stamina Potion: clear 1d4 Stress)\nA small, harmless pet: Domingos, a hedgehog",
+      "armasInv": [
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        },
+        {
+          "nome": "",
+          "traco": "",
+          "dano": "",
+          "feature": "",
+          "primaria": false,
+          "secundaria": false
+        }
+      ],
+      "background": [
+        {
+          "pergunta": "Who freed you, and what do you owe them?",
+          "resposta": "Bishop Rosendo, who bought her at the market just to free her. He asked nothing of her; she brings herbs to the sick of Dume whenever she passes through. Her former owner says whoever sold her had no right to."
+        },
+        {
+          "pergunta": "Who from your community feared your magical craft? What rumor did they spread about you, and what truth did it contain?",
+          "resposta": "The priest of the village where she served swore she talked to the devil. The truth: she talks to her grandmother, who died ten years ago."
+        },
+        {
+          "pergunta": "You once used your power to help someone in a dire situation. Who were they, and why did they come to you?",
+          "resposta": "A midwife from Vimaranes, with a birth going wrong, after the physician had given up. The mother and the baby girl are alive, and the midwife still sends her messages."
+        }
+      ],
+      "ligacoes": [
+        {
+          "pergunta": "What unique ritual or practice have I taught you that we now perform together?",
+          "resposta": "Mendo: blessing the bread before every journey. He with his prayer, she with hers, and neither comments on the other's."
+        },
+        {
+          "pergunta": "I once appeared to you in a dream and shared a vision of the future. What did I tell you?",
+          "resposta": "Zuleima: “One day you'll have to choose between saving a legend and saving a person.”"
+        },
+        {
+          "pergunta": "What do you typically come to me for advice about?",
+          "resposta": "Froila: love. He falls in love in every town he passes through."
+        }
+      ],
+      "descricao": "Small and nimble, her hair white before its time, with a bag of herbs slung across her shoulder and a hedgehog, Domingos, who lives in her hood. She smells of rosemary and smoke.",
+      "notas": "",
+      "ditos": [
+        "",
+        "",
+        ""
+      ],
+      "cartas": {
+        "ancestralidade": "Halfling",
+        "mistaA": "",
+        "mistaB": "",
+        "comunidade": "Freeborne",
+        "subclasse": "Hedge",
+        "dominio": [
+          "Umbral Veil",
+          "Vicious Entangle",
+          ""
+        ]
+      },
+      "mesa": {
+        "viradas": {},
+        "tokens": {}
+      },
+      "criacao": {
+        "primaria": "Twisted Dagger",
+        "secundaria": "Small Dagger",
+        "armadura": "Banded Armor",
+        "pocao": "Minor Stamina Potion",
+        "item": "A small, harmless pet",
+        "magias": "",
+        "golpe": "",
+        "auto": {
+          "evasion": "9",
+          "armor": "4",
+          "major": "9",
+          "severe": "17",
+          "primaria": "{\"nome\":\"Twisted Dagger\",\"traco\":\"Knowledge Melee\",\"dano\":\"1d8 phy\",\"feature\":\"Piercing: Damage dealt with this weapon treats the target’s Major threshold as having a −2 penalty.\"}",
+          "secundaria": "{\"nome\":\"Small Dagger\",\"traco\":\"Finesse Melee\",\"dano\":\"1d8 phy\",\"feature\":\"Paired: +2 to primary weapon damage to targets within Melee range\"}",
+          "armadura": "{\"nome\":\"Banded Armor\",\"limiares\":\"8 / 16\",\"score\":\"4\",\"feature\":\"Bulky: −1 to Evasion; when you take Severe damage, you must mark a Stress.\"}"
+        }
+      },
+      "classeExtra": {
+        "patrono": "",
+        "esfera": "",
+        "favor": 3,
+        "oracao": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "unstoppable": "",
+        "padrao": "",
+        "combo": "d4"
+      },
+      "efeitos": {
+        "dodge": false,
+        "noMercy": false,
+        "mantle": false,
+        "fury": false,
+        "unstoppable": false,
+        "tava": false,
+        "elemento": ""
+      },
+      "extra": {
+        "comp": {
+          "nome": "",
+          "animal": "",
+          "evasion": "10",
+          "exp": [
+            {
+              "texto": "",
+              "bonus": ""
+            },
+            {
+              "texto": "",
+              "bonus": ""
+            }
+          ],
+          "ataque": "",
+          "dado": "d6",
+          "alcance": "Melee",
+          "tipo": "phy",
+          "stress": 0,
+          "stressMax": 3
+        },
+        "stances": {
+          "conhecidas": [
+            "",
+            ""
+          ],
+          "ativa": "",
+          "focus": 0,
+          "favored": ""
+        },
+        "beastform": "",
+        "evolucao": ""
+      }
+    }
+  ]
+}
