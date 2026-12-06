@@ -30,7 +30,7 @@ A separação é uma regra do projeto: nada do material do mestre entra aqui.
 | **Regras** (`regras.html`) | Resumo das regras do SRD 2.0 para ter à mão durante o jogo, com as duas regras da casa da campanha |
 | **Personagem** (`personagem.html`) | Criação de personagem passo a passo: as classes com a cara do Ducado, as ancestralidades, as comunidades com perguntas de background ligadas a lugares reais |
 | **Pré-geradas** (`pregeradas.html`) | Seis personagens de nível 1 prontas a jogar, com retrato, números, cartas e história, ligadas umas às outras. «Usar esta personagem» abre a ficha na página de fichas (fica guardada no browser); também há o PDF para imprimir (frente e verso em A4) e o ficheiro para importar |
-| **Fichas** (`fichas.html`) | Fichas de personagem guardadas no browser: a mesma organização da ficha de cada classe, para preencher, marcar durante o jogo (HP, Stress, Hope, Armor Slots, gold) e imprimir em A4. Assistente de criação em 8 passos, com as ideias do Ducado. Folhas extra quando a personagem as usa: o companheiro do Ranger Beastbound, as Martial Stances do Brawler e as Beastforms do Druid. Mesa de cartas (ancestralidade, comunidade, subclasse e cartas de domínio, refeitas a partir do SRD) para virar de lado, pôr tokens e fazer descansos. Lista de personagens, exportar e importar |
+| **Fichas** (`fichas.html`) | Fichas de personagem guardadas no browser: a mesma organização da ficha de cada classe, para preencher, marcar durante o jogo (HP, Stress, Hope, Armor Slots, gold) e imprimir em A4. Assistente de criação em 8 passos, com as ideias do Ducado. Folhas extra quando a personagem as usa: o companheiro do Ranger Beastbound, as Martial Stances do Brawler, as Beastforms do Druid e a Wolf Form (Beastform Pack Predator) do Blood Hunter Lycan. Mesa de cartas (ancestralidade, comunidade, subclasse e cartas de domínio, refeitas a partir do SRD) para virar de lado, pôr tokens e fazer descansos. Lista de personagens, exportar e importar |
 | **Lendas** (`lendas.html`) | As lendas do povo, arrumadas por onde se encontram: fontes e águas, serras, encruzilhadas, adros e castros, a casa à noite |
 | **À mesa** (`mesa.html`) | Princípios de jogador, perguntas para a sessão zero e ferramentas de segurança |
 | **GM** (`gm.html`) | O ecrã do mestre, para ter aberto durante a sessão: a Fear (com os ganhos dos descansos), countdowns que avançam com o resultado de cada rolagem, a luta (Battle Points e HP/Stress dos adversários, com as 86 fichas de tier 1 do SRD), as regras do lado do GM, dados e um gerador de nomes da época. Só regras: nada da história da campanha |
@@ -59,7 +59,7 @@ A separação é uma regra do projeto: nada do material do mestre entra aqui.
 - **Tema escuro em violeta e ouro.** Cores definidas como variáveis CSS, tipografia de iluminura (Uncial Antiqua) com Alegreya Sans. As letras vêm do próprio site (`docs/fontes/`, licença SIL Open Font License, com o texto ao lado) e não do Google Fonts, por isso quem visita não manda o seu endereço IP a terceiros.
 - **Acessível e responsivo.** Funciona em telemóvel (sem scroll horizontal; as tabelas largas deslizam dentro de uma caixa). Botões com `aria-pressed`, foco visível, `prefers-reduced-motion` respeitado e uma folha de estilo para imprimir.
 - **Base histórica.** Os lugares que não vêm do texto original têm base documental do século X: *civitates* e castelos de fronteira (segundo o estudo de Mário Jorge Barroca), mosteiros, testemunhos moçárabes e salinas.
-- **Verificado por testes.** No projeto completo, uma bateria de 781 testes automáticos confirma que o site, os mapas e o material do mestre dizem o mesmo. Por exemplo, cada lugar do mapa tem pino, cartão e secção. Os testes confirmam também que as distâncias batem certo em todo o lado, que o site não tem spoilers e que a licença está cumprida. Esses testes ficam no repositório privado.
+- **Verificado por testes.** No projeto completo, uma bateria de 785 testes automáticos confirma que o site, os mapas e o material do mestre dizem o mesmo. Por exemplo, cada lugar do mapa tem pino, cartão e secção. Os testes confirmam também que as distâncias batem certo em todo o lado, que o site não tem spoilers e que a licença está cumprida. Esses testes ficam no repositório privado.
 
 ## Estrutura
 
@@ -75,8 +75,9 @@ docs/                    o site publicado (Netlify)
   manifest.json          nome, cores e ícones da app (editado diretamente)
   fichas.js              página de fichas: guardar, lista, exportar, importar, marcar (editado diretamente)
   fichas-dados.js        dados do SRD para as fichas (classes, subclasses, ancestralidades, comunidades, cartas de nível 1,
-                         armas e armaduras de tier 1, Beastforms, stances), gerado por um script privado a partir do SRD
-  img/dominios/*.png     ícones dos dez domínios (conteúdo livre do SRD), gerados pelo mesmo script
+                         armas e armaduras de tier 1, Beastforms, stances), gerado por um script privado a partir do SRD;
+                         o Blood Hunter e o domínio Blood vêm do playtest The Void, com as regras por palavras nossas
+  img/dominios/*.png     ícones dos onze domínios (os dez do SRD, conteúdo livre, e o Blood, desenho nosso), gerados pelo mesmo script
   fichas.css             a ficha no ecrã; fichas-print.css: a ficha impressa em A4 (editados diretamente)
   gm.js, gm.css          ecrã do GM: Fear, countdowns, luta, dados e nomes, guardados no browser (editados diretamente)
   gm-dados.js            fichas dos adversários de tier 1 do SRD e tabelas de nomes, gerado por um script privado

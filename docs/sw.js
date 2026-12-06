@@ -2,7 +2,7 @@
 // GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro da cópia (a lista FICHEIROS);
 // então o browser pergunta ao servidor por cada ficheiro, descarrega só os que mudaram e apaga a cópia antiga.
 "use strict";
-const VERSAO = "ducado-44ae5a47248c";
+const VERSAO = "ducado-a459d3576e19";
 const FICHEIROS = [
   "en/fichas-dados.js",
   "en/fichas.html",
@@ -44,6 +44,7 @@ const FICHEIROS = [
   "gm.js",
   "img/dominios/arcana.png",
   "img/dominios/blade.png",
+  "img/dominios/blood.png",
   "img/dominios/bone.png",
   "img/dominios/codex.png",
   "img/dominios/dread.png",

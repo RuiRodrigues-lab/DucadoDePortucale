@@ -1,7 +1,7 @@
 // Dados do SRD 2.0 para a página de fichas. GERADO por _mapa/fichas_dados.py: não editar à mão.
 // O que está entre "window.DADOS =" e o ";" final é JSON; os testes confirmam cada texto contra o SRD.
 window.DADOS = {
- "fonte": "Daggerheart SRD 2.0 (DH_SRD_2_2026_08_25) e GUIA-PERSONAGEM.md do Ducado; gerado por _mapa/fichas_dados.py; textos do Ducado em inglês: site-jogadores/fonte/en/fichas-dados.json",
+ "fonte": "Daggerheart SRD 2.0 (DH_SRD_2_2026_08_25) e GUIA-PERSONAGEM.md do Ducado; o Blood Hunter e o domínio Blood vêm do playtest The Void (Darrington Press), com as regras por palavras nossas (não é SRD); gerado por _mapa/fichas_dados.py; textos do Ducado em inglês: site-jogadores/fonte/en/fichas-dados.json",
  "classes": [
   {
    "nome": "Assassin",
@@ -143,6 +143,90 @@ window.DADOS = {
     "Why do you grab my hand at night?"
    ],
    "ducado": "Minstrel, troubadour, teller of legends"
+  },
+  {
+   "nome": "Blood Hunter",
+   "dominios": [
+    "Blade",
+    "Blood"
+   ],
+   "evasion": 9,
+   "hp": 7,
+   "itens": "A steel needle or a small vial with an enemy's blood",
+   "hope": {
+    "nome": "Blood Maledict",
+    "texto": "Spend 3 Hope and choose a creature within Far range, or one you saw in a vision from your Grim Psychometry. You have advantage on every action roll against that creature. This lasts until you finish a rest, until you take Severe damage, or until you use this feature again."
+   },
+   "features": [
+    {
+     "nome": "Crimson Rite",
+     "texto": "Mark a Hit Point to empower one of your active weapons with your own blood. Until you finish your next rest, it deals physical or magic damage (pick one as you use this feature), and each hit with it deals an extra 1d6 damage. The extra damage grows to 2d6 from level 5 and to 3d6 from level 8."
+    },
+    {
+     "nome": "Grim Psychometry",
+     "texto": "When you examine a creature, place, or object within Very Close range, you can make a Spellcast Roll (12). On a success, you mark a Stress and see a vision of the most recent violence it was part of. Action rolls to recall lore about anything you saw in that vision have advantage until you finish a rest."
+    }
+   ],
+   "subclasses": [
+    {
+     "nome": "Order of the Ghost Slayer",
+     "descricao": "Play the Order of the Ghost Slayer if you want to hunt the restless dead and grow more dangerous the closer you come to death.",
+     "trait": "Agility",
+     "foundation": [
+      {
+       "nome": "Chasing Death",
+       "texto": "Your Crimson Rite costs no Hit Point while only 1 to 3 of your Hit Points are unmarked. When just 1 Hit Point is left unmarked, the extra damage of your Crimson Rite uses d8s in place of d6s.",
+       "limite": null,
+       "tokens": null
+      },
+      {
+       "nome": "Shadowed Grit",
+       "texto": "Each time a Duality Dice roll gives the GM a Fear, you can mark a Stress and gain a Hope.",
+       "limite": null,
+       "tokens": null
+      }
+     ]
+    },
+    {
+     "nome": "Order of the Mutant",
+     "descricao": "Play the Order of the Mutant if you want to brew toxins that reshape your body for the next hunt.",
+     "trait": "Agility",
+     "foundation": [
+      {
+       "nome": "Mutagens",
+       "texto": "Whenever you finish a rest, you may drink one of the mutagenic toxins you brew. The toxin works until you finish your next rest: one trait you pick gets +1, a different trait you pick gets −1, and you gain one of these benefits.\n• Celerity: While you're Restrained or Vulnerable, you can end that condition on yourself by marking a Stress.\n• Durable: Your Armor Score goes up by 2.\n• Hunter's Senses: You see in complete darkness and have advantage on action rolls to track a creature.",
+       "limite": null,
+       "tokens": null
+      }
+     ]
+    },
+    {
+     "nome": "Order of the Lycan",
+     "descricao": "Play the Order of the Lycan if you want to wake the wolf in your blood and hunt on four legs.",
+     "trait": "Strength",
+     "beastform": "Pack Predator",
+     "foundation": [
+      {
+       "nome": "Wolf Form",
+       "texto": "Mark a Stress to take your Wolf Form, which is the Pack Predator Beastform. It works like the Druid's Beastform: you can drop out of it at any time, you can't use weapons or cast spells from domain cards while in it, and you drop out of it when you mark your last Hit Point. In any form, your rolls to perceive by hearing or smell have advantage.",
+       "limite": null,
+       "tokens": null
+      }
+     ]
+    }
+   ],
+   "perguntas": [
+    "Did the hunt run in your family, or are you the first of your blood to practice hemocraft?",
+    "Which of your blood relatives taught you the lesson that has kept you alive, and what was it?",
+    "What was the first creature, or the first person, that you killed?"
+   ],
+   "ligacoes": [
+    "What rumor about blood magic makes you afraid of me, or afraid for me?",
+    "Which bloodshed first brought the two of us together?",
+    "Does my vow to rid the world of evildoers sit well with what you believe?"
+   ],
+   "origem": "The Void",
+   "ducado": "Legend hunter for hire, with blood magic: restless souls (Ghost Slayer), brews that change the body (Mutant) or the shape of a wolf (Lycan). The Church calls it witchcraft"
   },
   {
    "nome": "Brawler",
@@ -1343,6 +1427,39 @@ window.DADOS = {
    "tokens": null
   },
   {
+   "nome": "Blood Spike",
+   "dominio": "Blood",
+   "nivel": 1,
+   "tipo": "Spell",
+   "recall": 1,
+   "texto": "Make a Spellcast Roll against a target within Far range. On a success, you mark a Stress and hit it for d10 magic damage using your Proficiency; if the roll succeeded with Hope, the target marks a Stress as well. If you roll with Fear, you mark a Stress.",
+   "origem": "The Void",
+   "limite": null,
+   "tokens": null
+  },
+  {
+   "nome": "Lifeblood Talisman",
+   "dominio": "Blood",
+   "nivel": 1,
+   "tipo": "Spell",
+   "recall": 0,
+   "texto": "Mark a Hit Point to make a talisman of your own life essence, which appears in your hand. Whoever carries it can spend a Hope, each time they would mark 2 or more Hit Points, to mark 1 Hit Point fewer. The talisman is gone when none of your Hit Points are marked or when you cast this spell again.",
+   "origem": "The Void",
+   "limite": null,
+   "tokens": null
+  },
+  {
+   "nome": "Power Through Pain",
+   "dominio": "Blood",
+   "nivel": 1,
+   "tipo": "Ability",
+   "recall": 1,
+   "texto": "While at least one of your Hit Points is marked, add twice the number of your marked Hit Points to your damage rolls.",
+   "origem": "The Void",
+   "limite": null,
+   "tokens": null
+  },
+  {
    "nome": "Deft Maneuvers",
    "dominio": "Bone",
    "nivel": 1,
@@ -2450,6 +2567,10 @@ window.DADOS = {
    "icone": "../img/dominios/blade.png"
   },
   {
+   "nome": "Blood",
+   "icone": "../img/dominios/blood.png"
+  },
+  {
    "nome": "Bone",
    "icone": "../img/dominios/bone.png"
   },
@@ -2822,6 +2943,10 @@ window.DADOS = {
    "Witch": [
     "Folk healer",
     "Herbs and remedies"
+   ],
+   "Blood Hunter": [
+    "Legends of my homeland",
+    "Huntsman"
    ]
   },
   "ligacoesDucado": [

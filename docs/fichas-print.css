@@ -34,6 +34,10 @@ main.wrap { display: block; max-width: none; padding: 0; margin: 0; }
 .f-classe select { -webkit-appearance: none; appearance: none; font-size: 15pt; }
 .f-dominios { font-size: 7.5pt; }
 .f-classe { padding-right: 17mm; }
+.f-classe.f-classe-longa { padding-right: 2.5mm; }
+.f-classe-longa select { font-size: 13pt; }
+.f-classe-longa .f-icones { top: auto; bottom: 1.2mm; transform: none; }
+.f-classe-longa .dom-icone { width: 5mm; height: 5mm; }
 .f-icones { right: 2.5mm; gap: 1mm; }
 .dom-icone { width: 6.5mm; height: 6.5mm; }
 .f-ident { gap: 1mm 3mm; }

@@ -79,9 +79,11 @@
       // Guardian (Unstoppable Die) e Wizard (Strange Patterns).
       classeExtra: { patrono: "", esfera: "", favor: 3, oracao: ["", "", "", "", "", ""], unstoppable: "", padrao: "", combo: "d4" },
       // Os estados em jogo que mudam números da ficha enquanto duram (quadro "Em jogo").
-      efeitos: { dodge: false, noMercy: false, mantle: false, fury: false, unstoppable: false, tava: false, elemento: "" },
+      // Blood Hunter: a arma do Crimson Rite e o tipo de dano; os Mutagens do Mutant (o benefício, o trait com +1 e o com −1).
+      efeitos: { dodge: false, noMercy: false, mantle: false, fury: false, unstoppable: false, tava: false, elemento: "",
+                 rito: "", ritoTipo: "", mutagenio: "", mutaMais: "", mutaMenos: "" },
       // Folhas extra: o companheiro do Ranger Beastbound (começa com 3 Stress slots, como na folha do companheiro),
-      // as Martial Stances do Brawler Martial Artist e a Beastform ativa do Druid.
+      // as Martial Stances do Brawler Martial Artist e a Beastform ativa do Druid (ou a Wolf Form do Lycan, do Blood Hunter).
       extra: {
         comp: { nome: "", animal: "", evasion: "10", exp: [{ texto: "", bonus: "" }, { texto: "", bonus: "" }], ataque: "", dado: "d6", alcance: "Melee", tipo: "phy", stress: 0, stressMax: 3 },
         stances: { conhecidas: ["", ""], ativa: "", focus: 0, favored: "" },
@@ -347,7 +349,7 @@
     hp: { total: 12, valor: "hp.marcados", nome: "HP", max: function (p) { return lim(p.hp.max, 0, 12); } },
     stress: { total: 12, valor: "stress.marcados", nome: "Stress", max: function (p) { return lim(p.stress.max, 0, 12); } },
     hope: { total: 6, valor: "hope", nome: "Hope" },
-    armor: { total: 12, valor: "armorMarcados", nome: "Armor Slot", max: function (p) { return lim(parseInt(p.armor, 10) || 0, 0, 12); } },
+    armor: { total: 12, valor: "armorMarcados", nome: "Armor Slot", max: function (p) { return lim((parseInt(p.armor, 10) || 0) + armorEmJogo(p), 0, 12); } },
     proficiency: { total: 6, valor: "proficiency", nome: "Proficiency" },
     handfuls: { total: 9, valor: "ouro.handfuls", nome: "Handful" },
     bags: { total: 9, valor: "ouro.bags", nome: "Bag" },
@@ -435,6 +437,7 @@
     $$(".f-cx").forEach(function (x) { x.hidden = x.getAttribute("data-para") !== p.classe; });
     var c = classe(p.classe), ic = $("#icones");
     $("#dominios").textContent = c ? c.dominios.join(" & ") : "";
+    $(".f-classe").classList.toggle("f-classe-longa", (p.classe || "").length > 9);   // o Blood Hunter não cabe com a letra normal
     ic.textContent = "";
     if (c) c.dominios.forEach(function (d) { ic.appendChild(icone(d)); });
     $("#evasion-inicial").textContent = c ? "Start at " + c.evasion : "";
@@ -510,17 +513,26 @@
     if (p.stress.max === 6 + bAntes.stress) p.stress.max = 6 + bDepois.stress;
   }
   function muda(p) { limpaMesa(p); limpaExtras(p); p.mudada = agora(); agenda(); }
-  // A Beastform ativa só serve ao Druid e a stance ativa só ao Martial Artist: noutra classe ou subclasse, saem
-  // (senão, ao voltar a Druid ou a Martial Artist, a personagem aparecia já transformada ou já numa stance).
+  // A Beastform ativa só serve ao Druid (e a Wolf Form ao Lycan) e a stance ativa só ao Martial Artist: noutra classe ou
+  // subclasse, saem (senão, ao voltar, a personagem aparecia já transformada ou já numa stance).
   function limpaExtras(p) {
-    if (p.classe !== "Druid" || !procura(D.beastforms, p.extra.beastform)) p.extra.beastform = "";
-    if (!p.extra.beastform || TRACOS.indexOf(p.extra.evolucao) < 0) p.extra.evolucao = "";
+    var durAntes = p.efeitos.mutagenio === "Durable";
+    if (!procura(formasDe(p), p.extra.beastform)) p.extra.beastform = "";
+    if (!p.extra.beastform || p.classe !== "Druid" || TRACOS.indexOf(p.extra.evolucao) < 0) p.extra.evolucao = "";
     var st = p.extra.stances;
     if (p.cartas.subclasse !== "Martial Artist" || st.conhecidas.indexOf(st.ativa) < 0) st.ativa = "";
     if (TRACOS.indexOf(st.favored) < 0) st.favored = "";
     // Os estados que esta personagem já não tem (outra classe, subclasse ou cartas) saem.
-    EFEITOS.forEach(function (x) { if (!x.para(p)) p.efeitos[x.id] = x.id === "elemento" ? "" : false; });
+    EFEITOS.forEach(function (x) { if (!x.para(p)) p.efeitos[x.id] = typeof p.efeitos[x.id] === "string" ? "" : false; });
     if (!tem(ELEMENTOS, p.efeitos.elemento)) p.efeitos.elemento = "";
+    // Crimson Rite: numa das armas ativas, com dano phy ou mag; Mutagens: um benefício, +1 a um trait e −1 a outro.
+    var ef = p.efeitos;
+    if (["primaria", "secundaria"].indexOf(ef.rito) < 0) ef.rito = "";
+    if (!ef.rito || ["phy", "mag"].indexOf(ef.ritoTipo) < 0) ef.ritoTipo = "";
+    if (!tem(MUTAGENIOS, ef.mutagenio)) ef.mutagenio = "";
+    if (!ef.mutagenio || TRACOS.indexOf(ef.mutaMais) < 0) ef.mutaMais = "";
+    if (!ef.mutagenio || TRACOS.indexOf(ef.mutaMenos) < 0 || ef.mutaMenos === ef.mutaMais) ef.mutaMenos = "";
+    if (durAntes && ef.mutagenio !== "Durable") semDurable(p);
     if (["d4", "d6", "d8", "d10"].indexOf(p.classeExtra.combo) < 0) p.classeExtra.combo = "d4";
     if (p.efeitos.unstoppable && (valor(p.classeExtra.unstoppable) || 0) > maxUnstoppable(p)) acaba(p, "unstoppable");
     p.armasInv.forEach(function (x) { if (x.primaria && x.secundaria) x.secundaria = false; });
@@ -542,6 +554,7 @@
     var alvo = e.target, campo = alvo.getAttribute && alvo.getAttribute("data-campo");
     var p = atual();
     if (!campo || !p) return;
+    if (alvo.classList && alvo.classList.contains("em-forma")) return;   // mostra o valor «em jogo», não o guardado: nunca se grava
     var v = alvo.type === "checkbox" ? alvo.checked
       : alvo.getAttribute("data-tipo") === "numero" ? lim(parseInt(alvo.value, 10) || 0, 0, LIMITES[campo] || 12)
       : alvo.value;
@@ -549,6 +562,7 @@
     if (antes === v) return;
     var hAntes = heritageDe(p.cartas), sAntes = p.cartas.subclasse, bAntes = bonusSlots(p), iAntes = inventarioDe(p), noQuadro = !!(alvo.closest && alvo.closest("#efeitos"));
     set(p, campo, v);
+    if (campo === "efeitos.mutagenio" && antes === "Durable") semDurable(p);   // trocou o Durable por outro benefício
     // Inventory Weapon: Primary e Secondary dizem o tipo da arma, por isso marcar uma desmarca a outra.
     var mi = /^armasInv\.(\d)\.(primaria|secundaria)$/.exec(campo);
     if (mi && v) {
@@ -580,7 +594,8 @@
     if (campo === "extra.comp.nome") desenhaExtras(p);
     if (campo.indexOf("ditos.") === 0) desenhaCartas(p);
     if (campo === "extra.beastform") p.extra.evolucao = "";
-    if (["extra.beastform", "extra.evolucao", "extra.stances.ativa", "extra.stances.favored", "efeitos.elemento"].indexOf(campo) >= 0) { limpaExtras(p); preenche(); }
+    if (["extra.beastform", "extra.evolucao", "extra.stances.ativa", "extra.stances.favored", "efeitos.elemento",
+         "efeitos.rito", "efeitos.ritoTipo", "efeitos.mutagenio", "efeitos.mutaMais", "efeitos.mutaMenos"].indexOf(campo) >= 0) { limpaExtras(p); preenche(); }
     // O que está em jogo pode depender do que mudou (um trait no Favored, o Unstoppable Die…).
     else mostraEfeitos(p, imprimindo);
     if (noQuadro && !document.contains(alvo)) { var nx = $("#efeitos [data-campo='" + campo + "']"); if (nx) nx.focus({ preventScroll: true }); }
@@ -608,6 +623,7 @@
       // e da stance ativa ("You also drop out of your active stance when you take Severe damage or mark your last Hit Point").
       var sai = t.valor === "hp.marcados" && v < maxDe(t, p) && get(p, t.valor) >= maxDe(t, p) ? saiNoUltimoHP(p) : [];
       if (sai.length) preenche();
+      else if (t.valor === "hp.marcados") mostraEfeitos(p, imprimindo);   // Power Through Pain e Chasing Death contam os HP marcados
       muda(p);
       if (sai.length) mostraEstado(EN ? "Last HP marked: you left " + sai.join(" and ") + "." : "Último HP marcado: saíste da " + sai.join(" e da ") + ".");
       return;
@@ -659,7 +675,7 @@
     if (co) porFeatures("com:" + co.nome, "Community", co.nome, co.ducado, [co.feature]);
     if (co && co.nome === "Orderborne" && p.ditos.some(Boolean)) out[out.length - 1].ditos = p.ditos.filter(Boolean);
     var cl = classe(p.classe), sc = cl && procura(cl.subclasses, c.subclasse);
-    if (sc) porFeatures("sub:" + sc.nome, "Subclass · Foundation", sc.nome, cl.nome + (sc.trait ? " · Spellcast: " + sc.trait : ""), sc.foundation);
+    if (sc) { porFeatures("sub:" + sc.nome, "Subclass · Foundation", sc.nome, cl.nome + (sc.trait ? " · Spellcast: " + sc.trait : ""), sc.foundation); out[out.length - 1].origem = cl.origem || null; }
     c.dominio.forEach(function (n) {
       var d = cartaDominio(n);
       if (d) out.push(deDominio(d));
@@ -668,7 +684,7 @@
   }
   function deDominio(d) {
     return { chave: "dom:" + d.nome, tipo: d.tipo, nome: d.nome, dominio: d.dominio, nivel: d.nivel, recall: d.recall, texto: d.texto,
-             limite: d.limite, parte: d.parte || null, recarga: d.recarga || null, tokens: d.tokens };
+             limite: d.limite, parte: d.parte || null, recarga: d.recarga || null, tokens: d.tokens, origem: d.origem || null };
   }
   // Um parágrafo; "Nome: texto" fica com o nome a negrito (as features e os feitiços dos grimórios).
   function paragrafo(t) {
@@ -707,7 +723,7 @@
     else k.texto.split("\n").forEach(function (t) { corpo.appendChild(paragrafo(t)); });
     if (k.ditos) corpo.appendChild(el("p", "c-ditos", T("Os meus ditos: ", "My sayings: ") + k.ditos.map(Q).join(" · ")));
     art.appendChild(corpo);
-    art.appendChild(el("p", "c-rodape", (k.dominio ? k.dominio + " · Level " + k.nivel : "SRD 2.0") + (k.limite ? " · " + (k.parte ? k.parte + ": " : "") + USO[k.limite]
+    art.appendChild(el("p", "c-rodape", (k.dominio ? k.dominio + " · Level " + k.nivel + (k.origem ? " · " + k.origem : "") : k.origem || "SRD 2.0") + (k.limite ? " · " + (k.parte ? k.parte + ": " : "") + USO[k.limite]
       : k.recarga ? " · " + (k.parte ? k.parte + ": " : "") + RECARGA[k.recarga] : "")));
     return art;
   }
@@ -852,6 +868,8 @@
       });
     });
     var fim = tipo === "todas" ? [] : acabaEfeitos(p, tipo), mais = [];
+    // Mutagens: "When you finish a rest, you can drink one such toxin" (o da última vez acabou agora).
+    if ((tipo === "curto" || tipo === "longo") && efeitoDisponivel(p, "mutagenio")) mais.push(T("Mutagens: podes beber uma toxina nova (no quadro «Em jogo»)", "Mutagens: you can drink a new toxin (in the \u201cIn play\u201d box)"));
     if (disponiveis.length) mais.push(T("de novo disponíveis: ", "available again: ") + disponiveis.join(", "));
     // As features que fazem algo sozinhas num descanso ou no fim da sessão (SRD):
     var ks = cartasDe(p), tem = function (n) { return ks.filter(function (k) { return k.nome === n; })[0]; };
@@ -943,7 +961,15 @@
   // thresholds iguais (a armadura passa a fazer parte do corpo).
   // Tava's Armor (Book of Ava) só fica marcada como ativa: o escudo vai para quem o Wizard toca (ele ou outra personagem),
   // por isso a Armor da ficha não muda.
-  function formaAtiva(p) { return p.classe === "Druid" ? procura(D.beastforms, p.extra.beastform) : null; }
+  // As formas que a personagem pode tomar: o Druid, as Beastforms de tier 1; o Lycan (Blood Hunter), só a da subclasse,
+  // a Pack Predator, que é a Wolf Form dele (decisão do GM: em vez da carta Werewolf).
+  function formasDe(p) {
+    if (p.classe === "Druid") return D.beastforms || [];
+    var cl = classe(p.classe), sc = cl && procura(cl.subclasses, p.cartas.subclasse), b = sc && sc.beastform ? procura(D.beastforms, sc.beastform) : null;
+    return b ? [b] : [];
+  }
+  function formaAtiva(p) { return procura(formasDe(p), p.extra.beastform); }
+  function nomeForma(p) { return p.classe === "Druid" ? "Beastform" : "Wolf Form"; }
   function nomeTraco(k) { var t = D.tracos.filter(function (x) { return x.nome.toLowerCase() === k; })[0]; return t ? t.nome : k; }
   function tier(p) { var n = valor(p.nivel) || 1; return n <= 1 ? 1 : n <= 4 ? 2 : n <= 7 ? 3 : 4; }
   function maxDominio(p) {
@@ -957,8 +983,32 @@
     { id: "fury", nome: "Patron’s Fury", custo: "1 Favor", fim: "cena", para: function (p) { return p.classe === "Warlock" && p.cartas.subclasse === "Pact of the Wrathful"; } },
     { id: "unstoppable", nome: "Unstoppable", custo: T("1 vez por long rest", "once per long rest"), fim: "cena", para: function (p) { return p.classe === "Guardian"; } },
     { id: "tava", nome: "Tava’s Armor", custo: "1 Hope", fim: "descanso", para: function (p) { return temCarta(p, "Book of Ava"); } },
-    { id: "elemento", nome: "Elemental Incarnation", custo: "1 Stress", fim: "descanso", para: function (p) { return p.classe === "Druid" && p.cartas.subclasse === "Warden of the Elements"; } }
+    { id: "elemento", nome: "Elemental Incarnation", custo: "1 Stress", fim: "descanso", para: function (p) { return p.classe === "Druid" && p.cartas.subclasse === "Warden of the Elements"; } },
+    // Blood Hunter (The Void): o Crimson Rite e os Mutagens duram até ao próximo descanso.
+    { id: "rito", nome: "Crimson Rite", custo: "1 HP", fim: "descanso", para: function (p) { return p.classe === "Blood Hunter"; } },
+    { id: "mutagenio", nome: "Mutagens", custo: T("ao acabar um descanso", "when you finish a rest"), fim: "descanso", para: function (p) { return p.classe === "Blood Hunter" && p.cartas.subclasse === "Order of the Mutant"; } }
   ];
+  // Mutagens (Order of the Mutant): os três benefícios de nível 1.
+  var MUTAGENIOS = EN ? {
+    Celerity: "while you're Restrained or Vulnerable, you can end that condition on yourself by marking a Stress.",
+    Durable: "+2 to your Armor Score.",
+    "Hunter's Senses": "you see in complete darkness and have advantage on action rolls to track a creature."
+  } : {
+    Celerity: "enquanto estiveres Restrained ou Vulnerable, podes marcar 1 Stress para acabar essa condição em ti.",
+    Durable: "+2 ao Armor Score.",
+    "Hunter's Senses": "vês na escuridão total e tens advantage nas action rolls para seguir o rasto de uma criatura."
+  };
+  // Durable (Mutagens): +2 Armor Score, e por isso +2 Armor Slots, enquanto dura (a impressão sai com os valores normais).
+  function armorEmJogo(p) { return !imprimindo && efeitoDisponivel(p, "mutagenio") && p.efeitos.mutagenio === "Durable" ? 2 : 0; }
+  // Quando o Durable acaba, os 2 Armor Slots a mais vão com ele: os marcados ficam no máximo da armadura
+  // (senão, ao beber outra vez o Durable, voltavam a aparecer marcados slots que já não existiam).
+  function semDurable(p) { p.armorMarcados = Math.min(p.armorMarcados, lim(parseInt(p.armor, 10) || 0, 0, 12)); }
+  // Chasing Death (Ghost Slayer): com 1 a 3 HP por marcar, o Crimson Rite não custa HP; com só 1, os dados são d8.
+  function hpLivres(p) { return lim(p.hp.max, 0, 12) - lim(p.hp.marcados, 0, lim(p.hp.max, 0, 12)); }
+  function chasingDeath(p) { var l = hpLivres(p); return p.classe === "Blood Hunter" && p.cartas.subclasse === "Order of the Ghost Slayer" && l >= 1 && l <= 3; }
+  function custoRito(p) { return chasingDeath(p) ? T("0 HP com o Chasing Death", "0 HP with Chasing Death") : "1 HP"; }
+  // O tipo de dano da arma passa a ser o do Crimson Rite: "1d8+1 phy" → "1d8+1+1d6 mag".
+  function trocaTipo(d, t) { var m = /^(.*?)(\s+(?:phy|mag)(?:\/(?:phy|mag))?)?\s*$/.exec(d || ""); return m[1] + " " + t; }
   var ELEMENTOS = EN ? {
     Fire: "an adversary within {M} that deals damage to you takes 1d10 magic damage.",
     Earth: "+{P} to your damage thresholds (your Proficiency).",
@@ -975,7 +1025,7 @@
   function somaDano(d, extras) { var m = /^(.*?)(\s+(?:phy|mag)(?:\/(?:phy|mag))?)?\s*$/.exec(d || ""); return m[1] + extras.join("") + (m[2] || ""); }
   // O que está em jogo agora: os bónus a somar e a lista para o quadro.
   function efeitosDe(p) {
-    var r = { lista: [], ev: 0, limiares: 0, ataque: 0, dano: [], tracos: {}, forma: formaAtiva(p) };
+    var r = { lista: [], ev: 0, armor: 0, limiares: 0, ataque: 0, dano: [], tracos: {}, forma: formaAtiva(p), rito: null };
     var e = p.efeitos, b = r.forma, prof = valor(p.proficiency) || 1, TIER = tier(p), st = p.extra.stances, c = p.criacao;
     function nota(chave, nome, texto) { r.lista.push({ chave: chave, nome: nome, texto: texto }); }
     function traco(k, n) { r.tracos[k] = (r.tracos[k] || 0) + n; }
@@ -985,7 +1035,7 @@
     if (b) {
       var evo = TRACOS.indexOf(p.extra.evolucao) >= 0 ? p.extra.evolucao : "";
       r.ev += b.evasion; traco(b.traco.toLowerCase(), b.bonus); if (evo) traco(evo, 1);
-      nota("forma", "Beastform: " + b.nome, "Evasion +" + b.evasion + ", " + b.traco + " +" + b.bonus + (evo ? ", " + nomeTraco(evo) + " +1 (Evolution)" : "") +
+      nota("forma", nomeForma(p) + ": " + b.nome, "Evasion +" + b.evasion + ", " + b.traco + " +" + b.bonus + (evo ? ", " + nomeTraco(evo) + " +1 (Evolution)" : "") +
         T(" e o ataque da forma no lugar das armas ({0}). Armor e thresholds não mudam.", " and the form's attack instead of your weapons ({0}). Armor and thresholds don't change.", b.tracoAtaque + " " + alcance(p, b.alcance) + ", " + prof + b.dano));
     }
     if (efeitoDisponivel(p, "dodge") && e.dodge) { r.ev += 2; nota("dodge", "Rogue’s Dodge", T("+2 Evasion até um ataque te acertar (ou até descansares).", "+2 Evasion until an attack hits you (or until you rest).")); }
@@ -1007,6 +1057,25 @@
       if (e.elemento === "Earth") r.limiares += prof;
       nota("elemento", "Elemental Incarnation: " + e.elemento, ELEMENTOS[e.elemento].replace("{P}", prof).replace("{M}", alcance(p, "Melee")) + T(" Até levares Severe damage ou descansares.", " Until you take Severe damage or rest."));
     }
+    // Crimson Rite: +1d6 ao dano (2d6 no nível 5, 3d6 no 8) e o tipo de dano escolhido, só na arma encantada; com o
+    // Chasing Death (Ghost Slayer) e só 1 HP por marcar, d8 em vez de d6. Em Wolf Form não se usam armas.
+    if (efeitoDisponivel(p, "rito") && e.rito) {
+      var nv0 = valor(p.nivel) || 1, nd = nv0 >= 8 ? 3 : nv0 >= 5 ? 2 : 1, d8 = chasingDeath(p) && hpLivres(p) === 1, qual = e.rito === "primaria" ? "Primary" : "Secondary";
+      r.rito = { arma: e.rito, dano: "+" + nd + (d8 ? "d8" : "d6"), tipo: e.ritoTipo };
+      nota("rito", "Crimson Rite", T("+{0} ao dano da arma {1}", "+{0} to the damage of your {1} weapon", nd + (d8 ? "d8" : "d6"), qual) + (d8 ? " (Chasing Death)" : "") +
+        (e.ritoTipo ? T(", que faz dano {0}", ", which deals {0} damage", e.ritoTipo) : T("; escolhe se o dano é phy ou mag", "; choose whether the damage is phy or mag")) +
+        T(", até ao próximo descanso.", ", until your next rest."));
+    }
+    if (efeitoDisponivel(p, "mutagenio") && tem(MUTAGENIOS, e.mutagenio)) {
+      if (e.mutaMais) traco(e.mutaMais, 1);
+      if (e.mutaMenos) traco(e.mutaMenos, -1);
+      if (e.mutagenio === "Durable") r.armor += 2;
+      nota("mutagenio", "Mutagens: " + e.mutagenio, (e.mutaMais ? nomeTraco(e.mutaMais) + " +1" : T("+1 a um trait", "+1 to a trait")) + ", " +
+        (e.mutaMenos ? nomeTraco(e.mutaMenos) + " −1" : T("−1 a outro", "−1 to another")) + "; " + MUTAGENIOS[e.mutagenio] + T(" Até ao próximo descanso.", " Until your next rest."));
+    }
+    // Power Through Pain: "+2 × os HP marcados" ao dano, sempre que haja pelo menos 1 HP marcado (está sempre ligado).
+    var hm = lim(p.hp.max, 0, 12) - hpLivres(p);
+    if (temCarta(p, "Power Through Pain") && hm >= 1) { r.dano.push("+" + 2 * hm); nota("", "Power Through Pain", T("+{0} ao dano (2 × {1} HP marcados).", "+{0} to damage (2 × {1} marked HP).", 2 * hm, hm)); }
     if (p.cartas.subclasse === "Martial Artist" && st.ativa) {
       var s0 = procura((D.stances || {}).tier1, st.ativa), quando = T(" Até levares Severe damage, marcares o último HP, mudares de stance ou a cena acabar.", " Until you take Severe damage, mark your last HP, change stance or the scene ends.");
       if (st.ativa === "Favored") {
@@ -1022,6 +1091,8 @@
     if (chave === "forma") { p.extra.beastform = ""; p.extra.evolucao = ""; }
     else if (chave === "stance") p.extra.stances.ativa = "";
     else if (chave === "elemento") p.efeitos.elemento = "";
+    else if (chave === "rito") { p.efeitos.rito = ""; p.efeitos.ritoTipo = ""; }
+    else if (chave === "mutagenio") { var dur = p.efeitos.mutagenio === "Durable"; p.efeitos.mutagenio = ""; p.efeitos.mutaMais = ""; p.efeitos.mutaMenos = ""; if (dur) semDurable(p); }
     else if (chave in p.efeitos) p.efeitos[chave] = false;
     // Unstoppable: "When the die’s value would exceed its maximum value or when the scene ends, remove the die and drop out of Unstoppable."
     if (chave === "unstoppable") p.classeExtra.unstoppable = "";
@@ -1031,7 +1102,7 @@
   // Ao marcar o último HP acabam a Beastform e a stance ativa; devolve o que acabou, para a mensagem.
   function saiNoUltimoHP(p) {
     var sai = [];
-    if (formaAtiva(p)) { sai.push("Beastform (" + p.extra.beastform + ")"); acaba(p, "forma"); }
+    if (formaAtiva(p)) { sai.push(nomeForma(p) + " (" + p.extra.beastform + ")"); acaba(p, "forma"); }
     if (p.cartas.subclasse === "Martial Artist" && p.extra.stances.ativa) { sai.push("stance " + p.extra.stances.ativa); acaba(p, "stance"); }
     return sai;
   }
@@ -1040,7 +1111,7 @@
     var fim = [], e = p.efeitos;
     EFEITOS.forEach(function (x) {
       if (!e[x.id] || (tipo === "sessao" && x.fim !== "cena")) return;
-      fim.push(x.id === "elemento" ? x.nome + " (" + e.elemento + ")" : x.nome);
+      fim.push(x.id === "elemento" || x.id === "mutagenio" ? x.nome + " (" + e[x.id] + ")" : x.nome);
       acaba(p, x.id);
     });
     if (p.extra.stances.ativa) { fim.push("stance " + p.extra.stances.ativa); p.extra.stances.ativa = ""; }
@@ -1050,7 +1121,7 @@
     var bt = $("#efeitos-botoes"), li = $("#efeitos-ativos");
     bt.textContent = ""; li.textContent = "";
     EFEITOS.forEach(function (x) {
-      if (x.id === "elemento" || !x.para(p)) return;
+      if (typeof p.efeitos[x.id] === "string" || !x.para(p)) return;     // os que se escolhem numa lista vêm a seguir
       var on = !!p.efeitos[x.id], b = el("button", "botao pequeno", x.nome + " · " + x.custo);
       b.type = "button"; b.setAttribute("data-efeito", x.id); b.setAttribute("aria-pressed", on ? "true" : "false");
       bt.appendChild(b);
@@ -1069,6 +1140,20 @@
     if (p.classe === "Druid") {
       escolha(T("Beastform (1 Stress, ou 3 Hope com Evolution)", "Beastform (1 Stress, or 3 Hope with Evolution)"), "extra.beastform", p.extra.beastform, (D.beastforms || []).map(function (x) { return [x.nome, x.nome]; }));
       if (r.forma) escolha(T("Evolution: +1 a", "Evolution: +1 to"), "extra.evolucao", p.extra.evolucao, tracos);
+    }
+    else if (formasDe(p).length) escolha("Wolf Form (1 Stress)", "extra.beastform", p.extra.beastform, formasDe(p).map(function (x) { return [x.nome, x.nome]; }));
+    if (efeitoDisponivel(p, "rito")) {
+      var armas = [["primaria", "Primary"], ["secundaria", "Secondary"]].filter(function (x) { return temArma(p.armas[x[0]]) || p.efeitos.rito === x[0]; });
+      escolha(T("Crimson Rite ({0}): a arma", "Crimson Rite ({0}): the weapon", custoRito(p)), "efeitos.rito", p.efeitos.rito,
+        (armas.length ? armas : [["primaria", "Primary"], ["secundaria", "Secondary"]]).map(function (x) { var n = p.armas[x[0]].nome; return [x[0], x[1] + (n ? " · " + n : "")]; }));
+      if (p.efeitos.rito) escolha(T("Crimson Rite: o dano", "Crimson Rite: the damage"), "efeitos.ritoTipo", p.efeitos.ritoTipo, [["phy", "phy (physical)"], ["mag", "mag (magic)"]]);
+    }
+    if (efeitoDisponivel(p, "mutagenio")) {
+      escolha(T("Mutagens (ao acabar um descanso)", "Mutagens (when you finish a rest)"), "efeitos.mutagenio", p.efeitos.mutagenio, Object.keys(MUTAGENIOS).map(function (k) { return [k, k]; }));
+      if (p.efeitos.mutagenio) {
+        escolha(T("Mutagens: +1 a", "Mutagens: +1 to"), "efeitos.mutaMais", p.efeitos.mutaMais, tracos);
+        escolha(T("Mutagens: −1 a", "Mutagens: −1 to"), "efeitos.mutaMenos", p.efeitos.mutaMenos, tracos.filter(function (t) { return t[0] !== p.efeitos.mutaMais; }));
+      }
     }
     if (p.cartas.subclasse === "Martial Artist") {
       escolha("Stance (1 Focus)", "extra.stances.ativa", p.extra.stances.ativa, p.extra.stances.conhecidas.filter(Boolean).map(function (n) { return [n, n]; }));
@@ -1109,21 +1194,24 @@
     }
     var ev = valor(p.evasion);
     if (r.ev && ev !== null) mostra("evasion", String(ev + r.ev));
+    var ar0 = valor(p.armor);
+    if (r.armor && ar0 !== null) mostra("armor", String(Math.min(12, ar0 + r.armor)));     // "A PC’s Armor Score can’t exceed 12."
     if (r.limiares) ["major", "severe"].forEach(function (k) { var v = valor(p.limiares[k]); if (v !== null) mostra("limiares." + k, String(v + r.limiares)); });
     Object.keys(r.tracos).forEach(function (k) { if (r.tracos[k]) mostra("tracos." + k, textoValor((valor(p.tracos[k]) || 0) + r.tracos[k])); });
     var linhas = b ? { primaria: { nome: b.nome + " (Beastform)", traco: b.tracoAtaque + " " + alcance(p, b.alcance), dano: prof + b.dano,
                                    feature: "Advantage on: " + b.vantagem + " · " + b.features.map(function (f) { return f.nome; }).join(", ") },
                        secundaria: arma() } : p.armas;
     ["primaria", "secundaria"].forEach(function (q) {
-      var a = linhas[q], g = p.armas[q], tem = !!(a.nome || a.dano);
-      var novo = { nome: a.nome, feature: a.feature, traco: tem && r.ataque ? a.traco + " (+" + r.ataque + T(" ataque)", " attack)") : a.traco,
-                   dano: tem && r.dano.length ? somaDano(a.dano, r.dano) : a.dano };
+      var a = linhas[q], g = p.armas[q], tem = !!(a.nome || a.dano), rito = !b && !!r.rito && r.rito.arma === q && tem;
+      var extras = r.dano.concat(rito ? [r.rito.dano] : []), dano = tem && extras.length ? somaDano(a.dano, extras) : a.dano;
+      if (rito && r.rito.tipo) dano = trocaTipo(dano, r.rito.tipo);
+      var novo = { nome: a.nome, feature: a.feature, traco: tem && r.ataque ? a.traco + " (+" + r.ataque + T(" ataque)", " attack)") : a.traco, dano: dano };
       ["nome", "traco", "dano", "feature"].forEach(function (k) { if (b || novo[k] !== g[k]) mostra("armas." + q + "." + k, novo[k]); });
     });
   }
   function desenhaExtras(p) {
     var cl = classe(p.classe), sub = p.cartas.subclasse;
-    var temComp = sub === "Beastbound", temStances = sub === "Martial Artist", temBeast = !!cl && cl.nome === "Druid";
+    var temComp = sub === "Beastbound", temStances = sub === "Martial Artist", temBeast = formasDe(p).length > 0;
     $("#folha-companheiro").hidden = !temComp;
     $("#folha-stances").hidden = !temStances;
     $("#folha-beastform").hidden = !temBeast;
@@ -1170,17 +1258,20 @@
       regrasEm($("#stances-regras"), (D.stances || {}).regras || []);
     }
     if (temBeast) {
-      var bl = $("#beastform-lista"), atual_ = procura(D.beastforms, p.extra.beastform);
+      var bl = $("#beastform-lista"), atual_ = formaAtiva(p), druid = p.classe === "Druid";
+      $("#folha-beastform .f-verso-classe").textContent = druid ? "Beastform · Tier 1" : "Wolf Form · Pack Predator Beastform";
       bl.textContent = "";
       var ev = valor(p.evasion), evo = TRACOS.indexOf(p.extra.evolucao) >= 0 ? nomeTraco(p.extra.evolucao) : "";
       // Reach (Giant): o ataque Melee da forma conta como Very Close, como na frente da ficha.
       var alcR = function (r) { return alcance(p, r) + (alcance(p, r) !== r ? " (Reach)" : ""); };
-      $("#beastform-evolucao").hidden = !atual_;
+      $("#beastform-evolucao").hidden = !atual_ || !druid;
       $("#beastform-ativa").textContent = atual_
-        ? T("Em Beastform: ", "In Beastform: ") + atual_.nome + ". Evasion " + (ev !== null ? ev + atual_.evasion : "+" + atual_.evasion) + ", " + atual_.traco + " +" + atual_.bonus + (evo ? ", " + evo + " +1 (Evolution)" : "") + T(", ataque ", ", attack ") + alcR(atual_.alcance) + " " + atual_.tracoAtaque + " " + atual_.dano +
+        ? T("Em {0}: ", "In {0}: ", nomeForma(p)) + atual_.nome + ". Evasion " + (ev !== null ? ev + atual_.evasion : "+" + atual_.evasion) + ", " + atual_.traco + " +" + atual_.bonus + (evo ? ", " + evo + " +1 (Evolution)" : "") + T(", ataque ", ", attack ") + alcR(atual_.alcance) + " " + atual_.tracoAtaque + " " + atual_.dano +
           T(" (com a tua Proficiency). A frente da ficha mostra estes valores até saíres da forma.", " (with your Proficiency). The front of the sheet shows these values until you leave the form.")
-        : T("Para te transformares, marca 1 Stress (ou gasta 3 Hope, com Evolution) e escolhe a forma. Ao marcares o último HP, sais da forma.", "To transform, mark 1 Stress (or spend 3 Hope, with Evolution) and choose the form. When you mark your last HP, you leave the form.");
-      (D.beastforms || []).forEach(function (b0) {
+        : druid ? T("Para te transformares, marca 1 Stress (ou gasta 3 Hope, com Evolution) e escolhe a forma. Ao marcares o último HP, sais da forma.", "To transform, mark 1 Stress (or spend 3 Hope, with Evolution) and choose the form. When you mark your last HP, you leave the form.")
+        : T("Para tomares a Wolf Form (a Beastform Pack Predator, com as regras de Beastform do Druid), marca 1 Stress. Não usas armas nem lanças feitiços das cartas de domínio enquanto estás nela. Ao marcares o último HP, sais da forma.",
+            "To take your Wolf Form (the Pack Predator Beastform, with the Druid's Beastform rules), mark 1 Stress. You can't use weapons or cast spells from domain cards while in it. When you mark your last HP, you leave the form.");
+      formasDe(p).forEach(function (b0) {
         var ativa = atual_ && atual_.nome === b0.nome, c = el("div", "f-bloco f-beast" + (ativa ? " ativa" : ""));
         c.appendChild(el("h4", "f-sub", b0.nome));
         c.appendChild(el("p", "f-ajuda", b0.exemplos));
@@ -1578,7 +1669,8 @@
     D.classes.forEach(function (c) {
       var ic = el("span", "a-icones");
       c.dominios.forEach(function (d) { ic.appendChild(icone(d)); });
-      g.appendChild(opcao(c.nome, [ic, c.dominios.join(" & ") + " · Evasion " + c.evasion + " · HP " + c.hp, c.ducado], p.classe === c.nome, "classe:" + c.nome, function () {
+      g.appendChild(opcao(c.nome, [ic, c.dominios.join(" & ") + " · Evasion " + c.evasion + " · HP " + c.hp, c.ducado,
+                               c.origem ? T("Do playtest {0} (não é do SRD)", "From {0} playtest (not from the SRD)", c.origem) : ""], p.classe === c.nome, "classe:" + c.nome, function () {
         var antes = p.classe;
         if (antes === c.nome) return;
         p.classe = c.nome;
@@ -1620,6 +1712,7 @@
     aCorpo.appendChild(g);
     var sc = procura(c.subclasses, p.cartas.subclasse);
     if (c.nome === "Druid") aCorpo.appendChild(el("p", "note a-ok", T("As Beastforms de tier 1 estão na folha extra, depois das cartas: lá escolhes a forma quando te transformas.", "The tier 1 Beastforms are on the extra sheet, after the cards: that's where you choose the form when you transform.")));
+    if (sc && sc.beastform) aCorpo.appendChild(el("p", "note a-ok", T("A Wolf Form (a Beastform {0}) está na folha extra, depois das cartas: é lá que te transformas.", "Your Wolf Form (the {0} Beastform) is on the extra sheet, after the cards: that's where you transform.", sc.beastform)));
     if (sc && sc.nome === "Beastbound") passoCompanheiro(p);
     if (sc && sc.nome === "Martial Artist") passoStances(p);
   }
@@ -1925,7 +2018,7 @@
     muda(p); preenche();
     // O botão carregado pode ter desaparecido: o foco fica no controlo do mesmo efeito no quadro (nunca num campo da ficha,
     // que deixaria de mostrar o efeito enquanto tivesse o foco).
-    var sel = { elemento: "efeitos.elemento", forma: "extra.beastform", stance: "extra.stances.ativa" }[id];
+    var sel = { elemento: "efeitos.elemento", forma: "extra.beastform", stance: "extra.stances.ativa", rito: "efeitos.rito", mutagenio: "efeitos.mutagenio" }[id];
     var x = $("#efeitos [data-efeito='" + id + "']") || (sel && $("#efeitos [data-campo='" + sel + "']")) || $("#efeitos-botoes button, #efeitos-botoes select");
     if (x) x.focus({ preventScroll: true });
   });
