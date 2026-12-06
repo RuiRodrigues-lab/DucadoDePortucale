@@ -52,10 +52,11 @@ A separação é uma regra do projeto: nada do material do mestre entra aqui.
   - o dano leva a Proficiency 1, e o inventário leva a poção com o nome do Ducado.
   - As ideias de Experiences e as perguntas da comunidade vêm do guia do Ducado.
 - **Ecrã do GM.** Quatro separadores (Sessão, Luta, Regras, Dados), em cima no computador e numa barra fixa em baixo no telemóvel, ao alcance do polegar; cada separador lembra-se de onde se estava. A Fear tem um só controlo à vista: − e +, o número e uma barra de 12 segmentos onde se toca (ou se arrasta o dedo) para pôr o valor. No computador, é uma faixa de lado a lado na barra de cima, sempre à vista (com o rato por cima, a barra engrossa e marca o que o clique muda); o «Fear N ⌄» da faixa abre um painel por baixo dela com o último registo, os descansos, os PCs na mesa e o início da campanha (fecha com Esc, com um clique fora ou depois de um descanso), e o quadro da Fear não aparece (as mesmas peças mudam de sítio com a largura do ecrã). No telemóvel, o controlo está no quadro, com − e + grandes, e os descansos por baixo. Nos limites (0 e 12) a barra abana e nada muda; com «reduzir movimento» ligado, não há animações. Uma barra fixa no topo tem a Fear (no telemóvel, numa pílula que só aparece quando o quadro da Fear sai do ecrã), os countdowns mais perto de disparar, um botão para desfazer a última mudança e os cinco resultados de uma action roll: um toque soma 1 Fear nas rolagens com Fear e avança os countdowns, e um aviso curto diz o que mudou. Os countdowns seguem a tabela do SRD: os standard −1, os progress e os consequence conforme o resultado, e os long-term só nos descansos; os loops recomeçam (e sobem ou descem 1, se forem increasing ou decreasing). Na luta, o orçamento de Battle Points conta sozinho os ajustes de Solos e de lutas sem Bruisers, Hordes, Leaders nem Solos, e os Minions por grupos do tamanho do grupo de PCs. Cada adversário tem as marcas de HP e de Stress, um campo de dano que marca 1, 2 ou 3 HP pelos thresholds, a ficha do SRD, as criaturas que restam numa horda e o aviso de quando o ataque dela enfraquece. As fichas saem do PDF do SRD lidas coluna a coluna; alguns algarismos do PDF vêm numa letra à parte (caracteres de uso privado) e são traduzidos, conferidos na imagem das páginas. Os quadros das regras abrem e fecham e o ecrã lembra-se deles; uma caixa de procura (sem ligar a acentos) mostra só os quadros que têm a palavra e realça-a. No telemóvel, a tabela da Difficulty empilha os três verbos de cada trait.
+- **Pronto para os motores de busca.** Cada página tem um título e uma descrição só seus, com as palavras que se procuram primeiro, e o endereço canónico (`/mapa`, como o Netlify serve as páginas), para o Google não contar `/mapa` e `/mapa.html` como duas páginas. As etiquetas Open Graph mostram uma imagem de partilha (`img/partilha.jpg`, 1200 × 630, desenhada pelo `icones.py` a partir do mapa) quando se manda uma ligação pelo WhatsApp ou pelo Discord. A página inicial tem os dados estruturados do site (JSON-LD `WebSite`), para o Google mostrar o nome «Ducado de Portucale» e não «netlify.app». O `site.py` gera o `robots.txt` e o `sitemap.xml`. A data de cada página no sitemap só muda quando a página muda: o `fonte/datas.json` guarda o hash e o dia.
 - **Tema escuro em violeta e ouro.** Cores definidas como variáveis CSS, tipografia de iluminura (Uncial Antiqua) com Alegreya Sans. As letras vêm do próprio site (`docs/fontes/`, licença SIL Open Font License, com o texto ao lado) e não do Google Fonts, por isso quem visita não manda o seu endereço IP a terceiros.
 - **Acessível e responsivo.** Funciona em telemóvel (sem scroll horizontal; as tabelas largas deslizam dentro de uma caixa). Botões com `aria-pressed`, foco visível, `prefers-reduced-motion` respeitado e uma folha de estilo para imprimir.
 - **Base histórica.** Os lugares que não vêm do texto original têm base documental do século X: *civitates* e castelos de fronteira (segundo o estudo de Mário Jorge Barroca), mosteiros, testemunhos moçárabes e salinas.
-- **Verificado por testes.** No projeto completo, uma bateria de 727 testes automáticos confirma que o site, os mapas e o material do mestre dizem o mesmo. Por exemplo, cada lugar do mapa tem pino, cartão e secção. Os testes confirmam também que as distâncias batem certo em todo o lado, que o site não tem spoilers e que a licença está cumprida. Esses testes ficam no repositório privado.
+- **Verificado por testes.** No projeto completo, uma bateria de 728 testes automáticos confirma que o site, os mapas e o material do mestre dizem o mesmo. Por exemplo, cada lugar do mapa tem pino, cartão e secção. Os testes confirmam também que as distâncias batem certo em todo o lado, que o site não tem spoilers e que a licença está cumprida. Esses testes ficam no repositório privado.
 
 ## Estrutura
 
@@ -76,13 +77,17 @@ docs/                    o site publicado (Netlify)
   gm.js, gm.css          ecrã do GM: Fear, countdowns, luta, dados e nomes, guardados no browser (editados diretamente)
   gm-dados.js            fichas dos adversários de tier 1 do SRD e tabelas de nomes, gerado por um script privado
   sw.js                  service worker: guarda o site para funcionar sem rede (gerado pelo site.py)
+  robots.txt, sitemap.xml  para os motores de busca (gerados pelo site.py)
+  google714248eed761958e.html  verificação do Google Search Console (não apagar: o Google confirma-o de tempos a tempos)
+  img/partilha.jpg       a imagem que aparece quando se partilha uma ligação (gerada pelo icones.py)
   _headers               cabeçalhos de segurança que o Netlify envia (Content-Security-Policy e outros; editado diretamente)
   img/mapa-ducado.png    o mapa, gerado por código
   favicon.ico            ícone do separador, gerado pelo icones.py
   img/icone-*.png        ícones da app (192, 512 e 180 para o iPhone), gerados pelo icones.py
 fonte/
-  site.py                gera as 9 páginas de docs/ e o sw.js (a das pré-geradas a partir de docs/pregeradas/)
-  icones.py              gera os ícones da app (precisa do Pillow)
+  site.py                gera as 9 páginas de docs/, o sw.js, o robots.txt e o sitemap.xml (a das pré-geradas a partir de docs/pregeradas/)
+  datas.json             o dia em que cada página mudou pela última vez (para o sitemap; gerido pelo site.py)
+  icones.py              gera os ícones da app e a imagem de partilha (precisa do Pillow)
   posicoes.json          posição de cada lugar no mapa, em percentagem
   paginas/               o texto de cada página
 ```

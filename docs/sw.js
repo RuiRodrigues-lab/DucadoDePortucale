@@ -2,7 +2,7 @@
 // GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro de docs/;
 // então o browser pergunta ao servidor por cada ficheiro, descarrega só os que mudaram e apaga a cópia antiga.
 "use strict";
-const VERSAO = "ducado-d7e5827d0932";
+const VERSAO = "ducado-046d4029fd5d";
 const FICHEIROS = [
   "estilo.css",
   "favicon.ico",
@@ -31,6 +31,7 @@ const FICHEIROS = [
   "gm.css",
   "gm.html",
   "gm.js",
+  "google714248eed761958e.html",
   "img/dominios/arcana.png",
   "img/dominios/blade.png",
   "img/dominios/bone.png",
@@ -45,6 +46,7 @@ const FICHEIROS = [
   "img/icone-192.png",
   "img/icone-512.png",
   "img/mapa-ducado.png",
+  "img/partilha.jpg",
   "img/pregeradas/froila.jpg",
   "img/pregeradas/loba.jpg",
   "img/pregeradas/marina.jpg",
@@ -71,7 +73,9 @@ const FICHEIROS = [
   "pregeradas/6-marina-ducado.json",
   "pregeradas/6-marina-ducado.pdf",
   "regras.html",
-  "site.js"
+  "robots.txt",
+  "site.js",
+  "sitemap.xml"
 ];
 const PAGINAS = FICHEIROS.filter(f => f.endsWith(".html"));
 const BASE = self.registration.scope;

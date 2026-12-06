@@ -1,11 +1,12 @@
 # Gera as páginas do site dos jogadores (../docs/) a partir de paginas/ e de posicoes.json,
+# o robots.txt e o sitemap.xml (com as datas de datas.json) para os motores de busca,
 # e o service worker (../docs/sw.js) que guarda o site para funcionar sem rede (PWA).
 # Uso: python -I site.py        (sem argumentos; os caminhos são relativos a esta pasta)
 # SÓ material para jogadores: nada de segredos aqui.
 # estilo.css, site.js, manifest.json, _headers (os cabeçalhos de segurança do Netlify) e img/ ficam em ../docs/
 # e não são gerados aqui; mas, quando mudam, corre-se este script outra vez para o sw.js mudar de versão
 # e os browsers os irem buscar.
-import sys, os, json, re, html, hashlib
+import sys, os, json, re, html, hashlib, datetime
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "paginas")
@@ -23,19 +24,52 @@ EXTRA = {
                 '<script src="gm-dados.js" defer></script>\n<script src="gm.js" defer></script>\n'),
 }
 
+# ---------- para os motores de busca e para as pré-visualizações das ligações ----------
+# O endereço público do site: se mudar de domínio, muda-se só aqui (e corre-se este script).
+SITE = "https://ducado.netlify.app/"
+NOME = "Ducado de Portucale"
+PARTILHA = "img/partilha.jpg"      # 1200 × 630, gerada pelo icones.py (sem "Daggerheart": a licença não o deixa em títulos)
+PARTILHA_ALT = "O título Ducado de Portucale ao lado do mapa do Ducado no ano 950, do rio Lima ao Mondego."
+
+
+def url(fname):
+    """O endereço canónico de uma página: o Netlify serve /mapa e /mapa.html, e liga as páginas como /mapa."""
+    return SITE if fname == "index.html" else SITE + fname[:-len(".html")]
+
+
 def page(fname, title, desc, body, wide=False):
     cur = ' aria-current="page"'
     nav = "".join('<li><a href="%s"%s>%s</a></li>' % (h, cur if h == fname else "", t) for h, t in MENU)
-    full_title = "Ducado de Portucale" if fname == "index.html" else f"{title} · Ducado de Portucale"
     head_extra, body_extra = EXTRA.get(fname, ("", ""))
+    t, d = html.escape(title), html.escape(desc)
+    w, h = tamanho_jpg(os.path.join(OUT, PARTILHA))
+    ld = ""
+    if fname == "index.html":   # o nome do site nos resultados do Google (em vez de "netlify.app")
+        dados = {"@context": "https://schema.org", "@type": "WebSite", "name": NOME, "alternateName": "Ducado",
+                 "url": SITE, "inLanguage": "pt-PT", "description": desc}
+        # um bloco de dados, não um script: o browser não o corre (a CSP continua sem scripts inline)
+        ld = '<script type="application/ld+json">' + json.dumps(dados, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
     return f"""<!doctype html>
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{full_title}</title>
-<meta name="description" content="{html.escape(desc)}">
-<meta name="theme-color" content="#0b0716">
+<title>{t}</title>
+<meta name="description" content="{d}">
+<link rel="canonical" href="{url(fname)}">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{NOME}">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="{t}">
+<meta property="og:description" content="{d}">
+<meta property="og:url" content="{url(fname)}">
+<meta property="og:image" content="{SITE}{PARTILHA}">
+<meta property="og:image:width" content="{w}">
+<meta property="og:image:height" content="{h}">
+<meta property="og:image:alt" content="{html.escape(PARTILHA_ALT)}">
+<meta name="twitter:card" content="summary_large_image">
+{ld}<meta name="theme-color" content="#0b0716">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icone-192.png">
 <link rel="apple-touch-icon" href="img/icone-180.png">
@@ -349,21 +383,61 @@ pregeradas_body = f'''  <header class="page-head">
 
 {chr(10).join(x for _, _, x in pre)}'''
 
+# (página, título, descrição, corpo, larga). O título e a descrição são o que aparece nos resultados do Google e quando
+# se partilha a ligação: as palavras que se procuram primeiro, ~60 carateres no título e ~160 na descrição.
+# "Daggerheart" nunca no título (a licença não deixa); na descrição só como "Daggerheart™ Compatible".
 pages = [
-    ("index.html", "Início", "Campanha Daggerheart™ Compatible no Portugal lendário do ano 950: o pitch, o mundo e as regras da mesa.", read("index.body.html"), False),
-    ("mapa.html", "Mapa", "Mapa clicável do Ducado de Portucale por volta de 950, com os lugares e as distâncias.", mapa_body, True),
-    ("regras.html", "Regras", "Resumo das regras do SRD 2.0 (Daggerheart™ Compatible) para os jogadores do Ducado de Portucale.", read("regras.body.html"), False),
-    ("personagem.html", "Personagem", "Guia para criar personagens no Ducado de Portucale (Daggerheart™ Compatible).", body, False),
-    ("pregeradas.html", "Pré-geradas", "Seis personagens pré-geradas de nível 1 para o Ducado de Portucale, prontas a abrir na página de fichas.", pregeradas_body, True),
-    ("fichas.html", "Fichas", "Fichas de personagem do Ducado de Portucale: criar, guardar, marcar durante o jogo e imprimir. Funciona sem rede.", read("fichas.body.html"), True),
-    ("lendas.html", "Lendas", "O que o povo do Ducado conta sobre as criaturas das lendas.", read("lendas.body.html"), False),
-    ("mesa.html", "À mesa", "Princípios de jogador, notas de mesa, sessão zero e segurança.", read("mesa.body.html"), False),
-    ("gm.html", "Ecrã do GM", "Ecrã do GM do Ducado de Portucale: Fear, countdowns, Battle Points, adversários de tier 1 do SRD, regras e geradores. Funciona sem rede.", read("gm.body.html"), True),
+    ("index.html", f"{NOME} · RPG de mesa no Portugal lendário do ano 950",
+     "RPG de mesa Daggerheart™ Compatible no Portugal lendário do ano 950: mouras encantadas, olharapos e intriga entre Leão e Córdoba. Mapa, regras, fichas e lendas.",
+     read("index.body.html"), False),
+    ("mapa.html", f"Mapa do {NOME} em 950: lugares e distâncias",
+     f"Mapa clicável do {NOME} por volta de 950, do Lima ao Mondego: {len(places)} cidades, vilas, castelos e mosteiros, com o que se sabe de cada um e as distâncias a pé.",
+     mapa_body, True),
+    ("regras.html", f"Regras do jogo em português: resumo do SRD 2.0 · {NOME}",
+     "Resumo das regras do SRD 2.0 (Daggerheart™ Compatible) em português: Hope e Fear, rolagens, combate, dano, Stress, condições, alcances, descanso e morte.",
+     read("regras.body.html"), False),
+    ("personagem.html", f"Criar personagem: classes, herança e background · {NOME}",
+     f"Guia passo a passo para criar personagem no {NOME} (Daggerheart™ Compatible): classe, subclasse, ancestralidade, comunidade, traits, equipamento e cartas.",
+     body, False),
+    ("pregeradas.html", f"Personagens pré-geradas de nível 1, prontas a jogar · {NOME}",
+     f"Seis personagens pré-geradas de nível 1 para o {NOME}, com retrato, história e ficha em PDF para imprimir, prontas a abrir na página de fichas.",
+     pregeradas_body, True),
+    ("fichas.html", f"Fichas de personagem online para preencher e imprimir · {NOME}",
+     "Fichas de personagem grátis (Daggerheart™ Compatible): assistente de criação, marcar HP, Stress e Hope durante o jogo e imprimir em A4. Funciona sem rede.",
+     read("fichas.body.html"), True),
+    ("lendas.html", f"Lendas portuguesas: mouras encantadas, olharapos e trasgos · {NOME}",
+     "Lendas do povo português para o RPG de mesa: mouras encantadas, olharapos, trasgos, bruxas, afogados e almas penadas, arrumadas pelos sítios onde aparecem.",
+     read("lendas.body.html"), False),
+    ("mesa.html", f"Sessão zero, segurança e princípios de jogador · {NOME}",
+     f"Notas de mesa da campanha {NOME}: princípios de jogador, perguntas para a sessão zero e ferramentas de segurança para jogar RPG em grupo.",
+     read("mesa.body.html"), False),
+    ("gm.html", f"Ecrã do GM: Fear, countdowns e Battle Points · {NOME}",
+     "Ecrã do GM grátis (Daggerheart™ Compatible): Fear, countdowns, Battle Points e as fichas dos adversários de tier 1 do SRD, regras, dados e nomes. Funciona sem rede.",
+     read("gm.body.html"), True),
 ]
 os.makedirs(OUT, exist_ok=True)
 for fname, title, desc, b, wide in pages:
     open(os.path.join(OUT, fname), "w", encoding="utf-8", newline="\n").write(page(fname, title, desc, b, wide))
     print("escrito", fname)
+
+# ---------- robots.txt e sitemap.xml: o que os motores de busca podem ver e que páginas há ----------
+# A <lastmod> de cada página só muda quando a página muda: o fonte/datas.json guarda, por página, o hash e o dia
+# em que mudou (o Google só confia nas datas se forem certas). Corre-se sempre no mesmo dia em que se muda a página.
+DATAS = os.path.join(HERE, "datas.json")
+datas = json.load(open(DATAS, encoding="utf-8")) if os.path.exists(DATAS) else {}
+hoje = datetime.date.today().isoformat()
+locs = []
+for fname, *_ in pages:
+    hp = hashlib.sha256(open(os.path.join(OUT, fname), "rb").read()).hexdigest()[:16]
+    if datas.get(fname, [None])[0] != hp: datas[fname] = [hp, hoje]
+    locs.append(f"  <url>\n    <loc>{url(fname)}</loc>\n    <lastmod>{datas[fname][1]}</lastmod>\n  </url>")
+datas = {f: datas[f] for f, *_ in pages}
+open(DATAS, "w", encoding="utf-8", newline="\n").write(json.dumps(datas, indent=1, ensure_ascii=False) + "\n")
+open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8", newline="\n").write(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(locs) + "\n</urlset>\n")
+open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8", newline="\n").write(
+    f"# Gerado por fonte/site.py. Os motores de busca podem ver o site todo; o sitemap diz que páginas há.\nUser-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
+print("escrito sitemap.xml e robots.txt")
 
 # ---------- service worker (PWA): guarda tudo o que está em docs/ para funcionar sem rede ----------
 SW = r'''// Service worker do site dos jogadores: guarda o site no telemóvel ou no computador para funcionar sem rede.
