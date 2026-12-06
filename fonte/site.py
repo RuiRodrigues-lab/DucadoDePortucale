@@ -244,8 +244,8 @@ body = body.replace("<header>", '<header class="page-head">', 1).replace('<div c
 # ---------- pré-geradas: as fichas de docs/pregeradas/ (postas lá pelo _mapa/pregeradas.py), com a arte de docs/img/pregeradas/ ----------
 # O que cada uma faz na mesa, numa frase (o resto vem da ficha).
 PAPEL = {
-    "pregen-trastamiro": "Linha da frente: aguenta os golpes e não deixa ninguém para trás.",
-    "pregen-mendo": "Bate com o espadalhão, atira os inimigos para longe e cura com as mãos.",
+    "pregen-trastamiro": "Linha da frente: aguenta os golpes, atira os inimigos para longe e não deixa ninguém para trás.",
+    "pregen-mendo": "Bate com o espadalhão, põe-se à frente dos golpes que iam para os outros e cura com as mãos.",
     "pregen-loba": "Acerta de muito longe, é difícil de apanhar e fala com os bichos e as plantas.",
     "pregen-zuleima": "Fogo e caos à distância, e o anel da mãe como amuleto que protege quem o segura.",
     "pregen-froila": "Dá ânimo à companhia, adormece inimigos com magia e fala por todos.",
@@ -279,6 +279,8 @@ for f in sorted(os.listdir(D_PRE)) if os.path.isdir(D_PRE) else []:
     if not f.endswith(".json"): continue
     p = json.load(open(os.path.join(D_PRE, f), encoding="utf-8"))["personagens"][0]
     curto, chave = p["id"][len("pregen-"):], f[:-len(".json")]
+    # o fichas.js só abre ?pregerada=<ficheiro> com estes carateres; e entram sem escape nos endereços e no id do cartão
+    assert re.fullmatch(r"[a-z0-9-]{1,40}", chave) and re.fullmatch(r"[a-z0-9-]{1,40}", curto), f"{f}: o nome do ficheiro e o id pregen-<nome> só podem ter a-z, 0-9 e hífenes"
     img = os.path.join(OUT, "img", "pregeradas", curto + ".jpg")
     arte = ""
     if os.path.exists(img):

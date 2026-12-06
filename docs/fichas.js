@@ -13,6 +13,9 @@
   function $(s) { return document.querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function lim(v, a, b) { v = Number(v); return isFinite(v) ? Math.max(a, Math.min(b, Math.round(v))) : a; }
+  // Uma chave que é mesmo do dicionário: um texto importado como "constructor" ou "toString" também "existe"
+  // em qualquer objeto (vem do protótipo), e usado como elemento ou comunidade rebentava a ficha.
+  function tem(o, k) { return typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k); }
   function get(o, p) { return p.split(".").reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
   function set(o, p, v) {
     var ks = p.split("."), ult = ks.pop();
@@ -508,7 +511,7 @@
     if (TRACOS.indexOf(st.favored) < 0) st.favored = "";
     // Os estados que esta personagem já não tem (outra classe, subclasse ou cartas) saem.
     EFEITOS.forEach(function (x) { if (!x.para(p)) p.efeitos[x.id] = x.id === "elemento" ? "" : false; });
-    if (!ELEMENTOS[p.efeitos.elemento]) p.efeitos.elemento = "";
+    if (!tem(ELEMENTOS, p.efeitos.elemento)) p.efeitos.elemento = "";
     if (["d4", "d6", "d8", "d10"].indexOf(p.classeExtra.combo) < 0) p.classeExtra.combo = "d4";
     if (p.efeitos.unstoppable && (valor(p.classeExtra.unstoppable) || 0) > maxUnstoppable(p)) acaba(p, "unstoppable");
     p.armasInv.forEach(function (x) { if (x.primaria && x.secundaria) x.secundaria = false; });
@@ -670,7 +673,8 @@
   // Cartas que se gastam sem «once per…» e voltam num descanso (o Ward do Rune Ward, quando o Ward Die dá 8) ou quando a
   // cena acaba (o First Strike do Executioners Guild: "The first time in a scene you succeed on an attack").
   var RECARGA = { descanso: "recharges on your next rest", longo: "recharges on your next long rest", cena: "once per scene" };
-  function cartaEl(k) {
+  // nivel: o título da carta (h4 por defeito; na secção «Cartas», logo abaixo do h2, é h3, para os títulos não saltarem um nível)
+  function cartaEl(k, nivel) {
     var art = el("article", "carta" + (k.dominio ? " c-dominio" : ""));
     art.setAttribute("data-dominio", k.dominio ? k.dominio.toLowerCase() : k.chave.split(":")[0]);
     var topo = el("div", "c-topo");
@@ -685,7 +689,7 @@
     }
     art.appendChild(topo);
     art.appendChild(el("div", "c-tipo", k.tipo));
-    art.appendChild(el("h4", "c-nome", k.nome));
+    art.appendChild(el(nivel || "h4", "c-nome", k.nome));
     if (k.sub) art.appendChild(el("p", "c-sub", k.sub));
     var corpo = el("div", "c-texto");
     if (k.features) k.features.forEach(function (f) {
@@ -720,17 +724,18 @@
 
   function desenhaCartas(p) {
     // As 6 cartas possíveis (nível 1 dos dois domínios da classe), para escolher 2.
-    escolhaDominio(p, $("#cartas-possiveis"));
+    escolhaDominio(p, $("#cartas-possiveis"), "h3");
     $("#contagem-dominio").textContent = "(" + p.cartas.dominio.filter(Boolean).length + " de " + maxDominio(p) + ")";
     desenhaMesa(p);
   }
-  function escolhaDominio(p, poss) {
+  // nivel: o do título das cartas (ver cartaEl): h3 na secção «Cartas», h4 no assistente, abaixo do h3 do passo
+  function escolhaDominio(p, poss, nivel) {
     var cl = classe(p.classe), escolhidas = p.cartas.dominio.filter(Boolean);
     poss.textContent = "";
     if (!cl) poss.appendChild(el("p", "note", "Escolhe primeiro a classe."));
     else (D.cartas || []).filter(function (c) { return cl.dominios.indexOf(c.dominio) >= 0; }).forEach(function (c) {
       var slot = el("div", "c-slot"), sim = escolhidas.indexOf(c.nome) >= 0, face = el("div", "c-face");
-      face.appendChild(cartaEl(deDominio(c)));
+      face.appendChild(cartaEl(deDominio(c), nivel));
       slot.appendChild(face);
       var lab = el("label", "c-escolher" + (sim ? " escolhida" : "")), cb = el("input", "");
       cb.type = "checkbox"; cb.checked = sim; cb.setAttribute("data-escolhe", c.nome);
@@ -749,7 +754,7 @@
       // Uma carta com usos (uma marca por opção) não se vira toda: fica de lado só quando as opções estão todas gastas.
       var cu = chavesUsos(k), virada = cu.length ? cu.every(function (c) { return p.mesa.viradas[c]; }) : !!p.mesa.viradas[k.chave];
       var slot = el("div", "c-slot" + (virada ? " virada" : "")), face = el("div", "c-face");
-      face.appendChild(cartaEl(k));
+      face.appendChild(cartaEl(k, "h3"));
       if (cu.length) {
         if (virada) face.appendChild(el("span", "c-usada", "Usadas"));
         slot.appendChild(face);
@@ -982,7 +987,7 @@
     }
     // "Spend a Hope to give a target you can touch a +1 bonus to their Armor Score until their next rest or you cast Tava’s Armor again."
     if (efeitoDisponivel(p, "tava") && e.tava) nota("tava", "Tava’s Armor", "+1 Armor Score em quem tocaste (tu ou outra personagem), até ao próximo descanso dessa pessoa ou até a lançares outra vez. A Armor da tua ficha não muda: se o escudo for teu, conta tu o +1.");
-    if (efeitoDisponivel(p, "elemento") && ELEMENTOS[e.elemento]) {
+    if (efeitoDisponivel(p, "elemento") && tem(ELEMENTOS, e.elemento)) {
       if (e.elemento === "Earth") r.limiares += prof;
       nota("elemento", "Elemental Incarnation: " + e.elemento, ELEMENTOS[e.elemento].replace("{P}", prof).replace("{M}", alcance(p, "Melee")) + " Até levares Severe damage ou descansares.");
     }
@@ -1796,7 +1801,7 @@
       return b;
     }
     var du = D.ducado || { grupos: [], sugestoes: {} };
-    var sug = (du.sugestoes[p.cartas.comunidade] || []).concat(du.sugestoes[p.classe] || []);
+    var sug = (tem(du.sugestoes, p.cartas.comunidade) ? du.sugestoes[p.cartas.comunidade] : []).concat(tem(du.sugestoes, p.classe) ? du.sugestoes[p.classe] : []);
     if (sug.length) {
       aCorpo.appendChild(el("h4", "a-sub", "Sugestões para a tua comunidade e classe"));
       var cs = el("div", "a-chips"); sug.forEach(function (n) { cs.appendChild(chip(n)); }); aCorpo.appendChild(cs);
@@ -1918,7 +1923,9 @@
   podeGuardar = testaArmazenamento();
   $("#sem-armazenamento").hidden = podeGuardar;
   carrega();
-  if (atual()) { ficha.hidden = false; preenche(); }
+  // Uma ficha que a página não consegue mostrar (um erro, ou dados estragados) não pode esconder a lista das outras.
+  try { if (atual()) { ficha.hidden = false; preenche(); } }
+  catch (e) { ficha.hidden = true; mensagem("Não foi possível abrir a última ficha (" + e.message + "). As outras estão na lista."); }
   desenhaLista();
   // Vindo da página das pré-geradas (fichas.html?pregerada=<ficheiro>): importa essa ficha do próprio site e abre-a.
   // O endereço volta logo a fichas.html, para recarregar a página não a importar outra vez.

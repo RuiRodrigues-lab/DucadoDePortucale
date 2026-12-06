@@ -95,7 +95,7 @@
         "score": "4",
         "feature": "Bulky: −1 to Evasion; when you take Severe damage, you must mark a Stress."
       },
-      "inventario": "Uma tocha, 15 m de corda, mantimentos\nÁgua da fonte santa (Minor Health Potion: clear 1d4 Hit Points)\nA small, harmless pet: o Domingos, um ouriço",
+      "inventario": "Uma tocha, 15 m de corda, mantimentos\nAguardente do mosteiro (Minor Stamina Potion: clear 1d4 Stress)\nA small, harmless pet: o Domingos, um ouriço",
       "armasInv": [
         {
           "nome": "",
@@ -169,7 +169,7 @@
         "primaria": "Twisted Dagger",
         "secundaria": "Small Dagger",
         "armadura": "Banded Armor",
-        "pocao": "Minor Health Potion",
+        "pocao": "Minor Stamina Potion",
         "item": "A small, harmless pet",
         "magias": "",
         "golpe": "",

@@ -1052,7 +1052,6 @@ window.DADOS = {
    "ducado": "Anões"
   }
  ],
- "ancestralidadeMista": "Families within the world of Daggerheart are as unique as the peoples and cultures that inhabit it. Anyone’s appearance and abilities can be shaped by blood, magic, proximity, or a variety of other factors.\nIf you decide that your character is a descendant of multiple ancestries and you want to mechanically represent that in the game, use the steps below:\n1. Determine Ancestry Combination When you choose an ancestry at character creation, write down how your character identifies themself in the Heritage section of your character sheet. For example, if your character is descended from both goblins and orcs, you could use a hybridized term, such as “goblin-orc,” to describe your ancestry, list only the ancestry you more closely identify with (e.g., just “goblin” or just “orc”), or invent a new term, such as “toothling.”\n2. Choose Ancestry Features Work with your GM to choose two features from the ancestries in your character’s lineage. You must choose the first feature from one ancestry and the second from another. Write both down on a notecard you can keep with your other cards or next to your character sheet. For example, if you are making a goblin-orc, you might take the “Surefooted” and “Tusks” features or the “Sturdy” and “Danger Sense” features. You can’t take both the “Surefooted” and “Sturdy” features, because these are both the first features listed on their respective ancestry cards. Your character's heritage might include more than two ancestries, but you still only choose features from two. You can represent additional ancestries through their appearance or backstory.",
  "comunidades": [
   {
    "nome": "Duneborne",
@@ -1283,7 +1282,6 @@ window.DADOS = {
  "cartas": [
   {
    "nome": "Rune Ward",
-   "nomeSRD": "RUNE WARD",
    "dominio": "Arcana",
    "nivel": 1,
    "tipo": "Spell",
@@ -1296,7 +1294,6 @@ window.DADOS = {
   },
   {
    "nome": "Unleash Chaos",
-   "nomeSRD": "UNLEASH CHAOS",
    "dominio": "Arcana",
    "nivel": 1,
    "tipo": "Spell",
@@ -1307,7 +1304,6 @@ window.DADOS = {
   },
   {
    "nome": "Wall Walk",
-   "nomeSRD": "WALL WALK",
    "dominio": "Arcana",
    "nivel": 1,
    "tipo": "Spell",
@@ -1318,7 +1314,6 @@ window.DADOS = {
   },
   {
    "nome": "Get Back Up",
-   "nomeSRD": "GET BACK UP",
    "dominio": "Blade",
    "nivel": 1,
    "tipo": "Ability",
@@ -1329,7 +1324,6 @@ window.DADOS = {
   },
   {
    "nome": "Not Good Enough",
-   "nomeSRD": "NOT GOOD ENOUGH",
    "dominio": "Blade",
    "nivel": 1,
    "tipo": "Ability",
@@ -1340,7 +1334,6 @@ window.DADOS = {
   },
   {
    "nome": "Whirlwind",
-   "nomeSRD": "WHIRLWIND",
    "dominio": "Blade",
    "nivel": 1,
    "tipo": "Ability",
@@ -1351,7 +1344,6 @@ window.DADOS = {
   },
   {
    "nome": "Deft Maneuvers",
-   "nomeSRD": "DEFT MANEUVERS",
    "dominio": "Bone",
    "nivel": 1,
    "tipo": "Ability",
@@ -1362,7 +1354,6 @@ window.DADOS = {
   },
   {
    "nome": "I See It Coming",
-   "nomeSRD": "I SEE IT COMING",
    "dominio": "Bone",
    "nivel": 1,
    "tipo": "Ability",
@@ -1373,7 +1364,6 @@ window.DADOS = {
   },
   {
    "nome": "Untouchable",
-   "nomeSRD": "UNTOUCHABLE",
    "dominio": "Bone",
    "nivel": 1,
    "tipo": "Ability",
@@ -1384,7 +1374,6 @@ window.DADOS = {
   },
   {
    "nome": "Book of Ava",
-   "nomeSRD": "BOOK OF AVA",
    "dominio": "Codex",
    "nivel": 1,
    "tipo": "Grimoire",
@@ -1395,7 +1384,6 @@ window.DADOS = {
   },
   {
    "nome": "Book of Illiat",
-   "nomeSRD": "BOOK OF ILLIAT",
    "dominio": "Codex",
    "nivel": 1,
    "tipo": "Grimoire",
@@ -1407,7 +1395,6 @@ window.DADOS = {
   },
   {
    "nome": "Book of Tyfar",
-   "nomeSRD": "BOOK OF TYFAR",
    "dominio": "Codex",
    "nivel": 1,
    "tipo": "Grimoire",
@@ -1418,7 +1405,6 @@ window.DADOS = {
   },
   {
    "nome": "Blighting Strike",
-   "nomeSRD": "BLIGHTING STRIKE",
    "dominio": "Dread",
    "nivel": 1,
    "tipo": "Spell",
@@ -1429,7 +1415,6 @@ window.DADOS = {
   },
   {
    "nome": "Umbral Veil",
-   "nomeSRD": "UMBRAL VEIL",
    "dominio": "Dread",
    "nivel": 1,
    "tipo": "Spell",
@@ -1440,7 +1425,6 @@ window.DADOS = {
   },
   {
    "nome": "Voice of Dread",
-   "nomeSRD": "VOICE OF DREAD",
    "dominio": "Dread",
    "nivel": 1,
    "tipo": "Spell",
@@ -1451,7 +1435,6 @@ window.DADOS = {
   },
   {
    "nome": "Deft Deceiver",
-   "nomeSRD": "DEFT DECEIVER",
    "dominio": "Grace",
    "nivel": 1,
    "tipo": "Ability",
@@ -1462,7 +1445,6 @@ window.DADOS = {
   },
   {
    "nome": "Enrapture",
-   "nomeSRD": "ENRAPTURE",
    "dominio": "Grace",
    "nivel": 1,
    "tipo": "Spell",
@@ -1474,7 +1456,6 @@ window.DADOS = {
   },
   {
    "nome": "Inspirational Words",
-   "nomeSRD": "INSPIRATIONAL WORDS",
    "dominio": "Grace",
    "nivel": 1,
    "tipo": "Ability",
@@ -1485,7 +1466,6 @@ window.DADOS = {
   },
   {
    "nome": "Pick and Pull",
-   "nomeSRD": "PICK AND PULL",
    "dominio": "Midnight",
    "nivel": 1,
    "tipo": "Ability",
@@ -1496,7 +1476,6 @@ window.DADOS = {
   },
   {
    "nome": "Rain of Blades",
-   "nomeSRD": "RAIN OF BLADES",
    "dominio": "Midnight",
    "nivel": 1,
    "tipo": "Spell",
@@ -1507,7 +1486,6 @@ window.DADOS = {
   },
   {
    "nome": "Uncanny Disguise",
-   "nomeSRD": "UNCANNY DISGUISE",
    "dominio": "Midnight",
    "nivel": 1,
    "tipo": "Spell",
@@ -1518,7 +1496,6 @@ window.DADOS = {
   },
   {
    "nome": "Gifted Tracker",
-   "nomeSRD": "GIFTED TRACKER",
    "dominio": "Sage",
    "nivel": 1,
    "tipo": "Ability",
@@ -1529,7 +1506,6 @@ window.DADOS = {
   },
   {
    "nome": "Nature’s Tongue",
-   "nomeSRD": "NATURE’S TONGUE",
    "dominio": "Sage",
    "nivel": 1,
    "tipo": "Ability",
@@ -1540,7 +1516,6 @@ window.DADOS = {
   },
   {
    "nome": "Vicious Entangle",
-   "nomeSRD": "VICIOUS ENTANGLE",
    "dominio": "Sage",
    "nivel": 1,
    "tipo": "Spell",
@@ -1551,7 +1526,6 @@ window.DADOS = {
   },
   {
    "nome": "Bolt Beacon",
-   "nomeSRD": "BOLT BEACON",
    "dominio": "Splendor",
    "nivel": 1,
    "tipo": "Spell",
@@ -1562,7 +1536,6 @@ window.DADOS = {
   },
   {
    "nome": "Mending Touch",
-   "nomeSRD": "MENDING TOUCH",
    "dominio": "Splendor",
    "nivel": 1,
    "tipo": "Spell",
@@ -1574,7 +1547,6 @@ window.DADOS = {
   },
   {
    "nome": "Reassurance",
-   "nomeSRD": "REASSURANCE",
    "dominio": "Splendor",
    "nivel": 1,
    "tipo": "Ability",
@@ -1585,7 +1557,6 @@ window.DADOS = {
   },
   {
    "nome": "Bare Bones",
-   "nomeSRD": "BARE BONES",
    "dominio": "Valor",
    "nivel": 1,
    "tipo": "Ability",
@@ -1596,7 +1567,6 @@ window.DADOS = {
   },
   {
    "nome": "Forceful Push",
-   "nomeSRD": "FORCEFUL PUSH",
    "dominio": "Valor",
    "nivel": 1,
    "tipo": "Ability",
@@ -1607,7 +1577,6 @@ window.DADOS = {
   },
   {
    "nome": "I Am Your Shield",
-   "nomeSRD": "I AM YOUR SHIELD",
    "dominio": "Valor",
    "nivel": 1,
    "tipo": "Ability",
@@ -2255,7 +2224,6 @@ window.DADOS = {
    }
   }
  ],
- "inventarioBase": "A torch, 50 feet of rope, basic supplies, and a handful of gold",
  "pocoes": [
   {
    "nome": "Minor Health Potion",

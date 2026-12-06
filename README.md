@@ -90,10 +90,10 @@ fonte/
 ## Ver no computador
 
 ```bash
-python -m http.server 8765 --directory docs
+python -m http.server 8765 --bind 127.0.0.1 --directory docs
 ```
 
-Depois abre `http://localhost:8765`.
+Depois abre `http://localhost:8765`. O `--bind 127.0.0.1` deixa o site visível só neste computador; sem ele, o servidor abre-se a toda a rede local.
 
 ## Mudar alguma coisa
 
@@ -113,15 +113,22 @@ O site está no ar em https://ducado.netlify.app/. O Netlify publica de novo sem
 
 | Campo | Valor |
 |---|---|
-| Branch to deploy | `Locker` |
+| Branch to deploy | `main` |
 | Build command | *(vazio: as páginas já vêm geradas)* |
-| Publish directory | `site-jogadores/docs` |
+| Publish directory | `docs` |
 
-O site não precisa de build no servidor: as páginas geram-se no computador com `fonte/site.py` e envia-se a pasta `docs/` já pronta.
+O `netlify.toml` diz o mesmo (pasta `docs`, sem build). O site não precisa de build no servidor: as páginas geram-se no computador com `fonte/site.py` e envia-se a pasta `docs/` já pronta.
 
 **Segurança:** o `docs/_headers` diz ao Netlify que cabeçalhos enviar: uma Content-Security-Policy que só deixa correr os scripts do próprio site (nada de scripts inline nem de outros sites) e não deixa a página pedir nada a outros sites (as letras estão no próprio site), `nosniff`, nenhuma moldura (iframe) e uma Referrer-Policy. O site não tem formulários que enviem dados, nem contas, nem cookies: as fichas ficam só no browser de cada jogador.
 
-## Licença (DPCGL 2.0)
+## Licenças
+
+O repositório junta material com três licenças:
+- **O código e o conteúdo original** (cenário, textos, mapa, scripts, HTML, CSS e JavaScript): licença MIT, no ficheiro [`LICENSE`](LICENSE).
+- **O que vem do SRD 2.0**: o texto das regras e os dados de jogo nas páginas, em `docs/fichas-dados.js` e `docs/gm-dados.js`, nas pré-geradas em `docs/pregeradas/` e nos ícones dos domínios em `docs/img/dominios/`. É © Critical Role, LLC, usado nos termos da DPCGL 2.0 (ver abaixo), e não está sob a MIT.
+- **As letras** em `docs/fontes/` (Alegreya Sans e Uncial Antiqua): SIL Open Font License 1.1, com o texto de cada uma ao lado (`OFL-*.txt`). Também não estão sob a MIT.
+
+### SRD 2.0 e DPCGL 2.0
 
 O site partilha material do SRD 2.0, por isso segue a Darrington Press Community Gaming License 2.0 (secção 4.1, uso não comercial). O rodapé de todas as páginas tem:
 - a atribuição oficial: *"This product includes materials from the Daggerheart System Reference Document 2.0, © Critical Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More information can be found at https://www.daggerheart.com. There are no previous modifications by others."*;

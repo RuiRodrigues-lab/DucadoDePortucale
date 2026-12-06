@@ -7,7 +7,7 @@
   "use strict";
   var CHAVE = "ducado.gm.v1";
   var D = window.GM_DADOS || { adversarios: [], nomes: { d100: [], d12: [], d20: [] } };
-  var ADV = {};
+  var ADV = Object.create(null);      // sem protótipo: um "ref" guardado como "__proto__" ou "constructor" não é um adversário
   D.adversarios.forEach(function (a) { ADV[a.nome] = a; });
   if (!document.getElementById("fear-pips")) return;
 
@@ -50,6 +50,8 @@
   function sinal(n) { return (n < 0 ? "−" : "+") + Math.abs(n); }
   function sinalSolto(n) { return (n < 0 ? "− " : "+ ") + Math.abs(n); }   // numa conta: "+ 3", "− 1"
   function porId(lista, id) { return lista.filter(function (x) { return String(x.id) === id; })[0]; }
+  // Uma chave que é mesmo do dicionário (NOME_TIPO["constructor"] também existe: vem do protótipo de todos os objetos).
+  function tem(o, k) { return typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k); }
 
   // ---------------------------------------------------------------- estado guardado
   function base() {
@@ -70,17 +72,17 @@
     if (e.paineis && typeof e.paineis === "object")
       Object.keys(e.paineis).forEach(function (k) { if (/^p-[a-z-]+$/.test(k)) b.paineis[k] = !!e.paineis[k]; });
     (Array.isArray(e.cds) ? e.cds : []).forEach(function (c) {
-      if (!c || typeof c.nome !== "string" || !NOME_TIPO[c.tipo]) return;
+      if (!c || typeof c.nome !== "string" || !tem(NOME_TIPO, c.tipo)) return;
       var ini = lim(c.inicio, 1, 99, 4);
       b.cds.push({ id: lim(c.id, 1, 1e9, b.prox++), nome: txt(c.nome, 60), tipo: c.tipo, inicio: ini, inicio0: lim(c.inicio0, 1, 99, ini),
-                   valor: lim(c.valor, 0, 99, ini), loop: NOME_LOOP[c.loop] ? c.loop : "", voltas: lim(c.voltas, 0, 999, 0), disparou: !!c.disparou });
+                   valor: lim(c.valor, 0, 99, ini), loop: tem(NOME_LOOP, c.loop) ? c.loop : "", voltas: lim(c.voltas, 0, 999, 0), disparou: !!c.disparou });
     });
     var l = e.luta && typeof e.luta === "object" ? e.luta : {};
     b.luta.facil = !!l.facil; b.luta.dificil = !!l.dificil; b.luta.dano = !!l.dano;
     (Array.isArray(l.advs) ? l.advs : []).forEach(function (a) {
       if (!a || typeof a.nome !== "string" || TIPOS.indexOf(a.tipo) < 0) return;
       var hp = lim(a.hp, 1, 30, 1), st = lim(a.stress, 0, 20, 0);
-      b.luta.advs.push({ id: lim(a.id, 1, 1e9, b.prox++), ref: ADV[a.ref] ? a.ref : "", nome: txt(a.nome, 70), tipo: a.tipo,
+      b.luta.advs.push({ id: lim(a.id, 1, 1e9, b.prox++), ref: tem(ADV, a.ref) ? a.ref : "", nome: txt(a.nome, 70), tipo: a.tipo,
                          hp: hp, stress: st, hpM: lim(a.hpM, 0, hp, 0), stM: lim(a.stM, 0, st, 0), dif: lim(a.dif, 0, 40, 11),
                          lim: /^((\d+|None)\/(\d+|None)|None)$/.test(a.lim) ? a.lim : "7/12", atk: txt(a.atk, 4), ataque: txt(a.ataque, 100),
                          porHP: lim(a.porHP, 0, 99, 0), log: txt(a.log, 200) });

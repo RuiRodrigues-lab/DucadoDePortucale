@@ -10,7 +10,7 @@
       "classe": "Sorcerer",
       "nome": "Zuleima bint Yusuf",
       "pronomes": "Meia-Noite",
-      "heritage": "Dwarf Reborne",
+      "heritage": "Human/Halfling Reborne",
       "subclasse": "Primal Origin",
       "nivel": "1",
       "tracos": {
@@ -41,7 +41,7 @@
         "marcados": 0
       },
       "stress": {
-        "max": 6,
+        "max": 7,
         "marcados": 0
       },
       "hope": 2,
@@ -142,7 +142,7 @@
           "resposta": "Froila: ela e a família passaram a fronteira na carroça dele, escondidos debaixo dos instrumentos. Passar gente às escondidas dá forca."
         }
       ],
-      "descricao": "Anã morena, de véu às riscas e mãos tatuadas com hena. Quando se zanga, as tatuagens brilham e as candeias à volta tremem. Ao pescoço, o anel da mãe.",
+      "descricao": "Baixa e morena, de véu às riscas e mãos tatuadas com hena. Quando se zanga, as tatuagens brilham e as candeias à volta tremem. Ao pescoço, o anel da mãe.",
       "notas": "",
       "ditos": [
         "",
@@ -150,9 +150,9 @@
         ""
       ],
       "cartas": {
-        "ancestralidade": "Dwarf",
-        "mistaA": "",
-        "mistaB": "",
+        "ancestralidade": "Mista",
+        "mistaA": "Human",
+        "mistaB": "Halfling",
         "comunidade": "Reborne",
         "subclasse": "Primal Origin",
         "dominio": [

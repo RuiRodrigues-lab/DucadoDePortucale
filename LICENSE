@@ -19,3 +19,17 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Scope: the MIT License above covers the code and the original content of this
+repository. It does not cover the following, which keep their own licenses:
+
+- Material from the Daggerheart System Reference Document 2.0: the rules text
+  and game data in the pages, docs/fichas-dados.js, docs/gm-dados.js, the parts
+  of the pre-generated characters in docs/pregeradas/ that come from the SRD,
+  and the domain icons in docs/img/dominios/. © Critical Role, LLC, used under
+  the Darrington Press Community Gaming License (DPCGL) 2.0:
+  https://darringtonpress.com/license
+- The fonts in docs/fontes/ (Alegreya Sans and Uncial Antiqua), licensed under
+  the SIL Open Font License 1.1: see the OFL-*.txt files next to them.
