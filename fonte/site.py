@@ -53,6 +53,9 @@ PARTILHA_ALT = {"pt": "O título Ducado de Portucale ao lado do mapa do Ducado n
 # A verificação do Google Search Console, na página inicial. É o segundo método; o primeiro é o ficheiro
 # docs/google714248eed761958e.html. Não apagar nenhum dos dois: o Google confirma-os de tempos a tempos.
 GOOGLE = "T6tZu_dvnxWjKeBhYAo40U3GswSrRKxlwEVIviEE7Rg"
+# As letras que todas as páginas mostram logo no topo (o título, o texto e o menu): o browser pede-as logo com o
+# estilo, em vez de só depois de o ler, e o texto aparece com a letra certa sem trocar a meio.
+LETRAS_CEDO = ("uncial-antiqua-400-latin", "alegreya-sans-400-latin", "alegreya-sans-sc-500-latin")
 
 
 def url(fname, lingua="pt"):
@@ -111,7 +114,7 @@ def page(fname, title, desc, body, wide=False, lingua="pt"):
 <link rel="icon" type="image/png" sizes="192x192" href="{R}img/icone-192.png">
 <link rel="apple-touch-icon" href="{R}img/icone-180.png">
 <link rel="stylesheet" href="{R}estilo.css">
-{head_extra}</head>
+{"".join(f'<link rel="preload" href="{R}fontes/{f}.woff2" as="font" type="font/woff2" crossorigin>' + chr(10) for f in LETRAS_CEDO)}{head_extra}</head>
 <body>
 <header class="site-header">
   <div class="inner">
@@ -326,8 +329,8 @@ def mapa_body(lingua):
     </div>
     <figure class="map-figure">
       <div class="map">
-        <img src="{R}img/{t("mapa-ducado.png", "mapa-ducado-en.png")}" width="{pos["largura"]}" height="{pos["altura"]}" alt="{t("Mapa do Ducado de Portucale por volta de 950, do rio Lima ao Mondego, com as cidades, vilas, aldeias, castelos e mosteiros.",
-                                                                                                                      "Map of the Ducado de Portucale around 950, from the Lima river to the Mondego, with its cities, towns, villages, castles and monasteries.")}">
+        <picture><source srcset="{R}img/{t("mapa-ducado.webp", "mapa-ducado-en.webp")}" type="image/webp"><img src="{R}img/{t("mapa-ducado.png", "mapa-ducado-en.png")}" fetchpriority="high" width="{pos["largura"]}" height="{pos["altura"]}" alt="{t("Mapa do Ducado de Portucale por volta de 950, do rio Lima ao Mondego, com as cidades, vilas, aldeias, castelos e mosteiros.",
+                                                                                                                      "Map of the Ducado de Portucale around 950, from the Lima river to the Mondego, with its cities, towns, villages, castles and monasteries.")}"></picture>
         {"".join(pins)}
       </div>
       <figcaption class="legend">{t("<span>■ Cidade</span><span>● Vila</span><span>• Aldeia</span><span>▲ Castelo, mosteiro ou ruína</span><span>– – Estrada romana</span><span>· · Caminho incerto</span><span>Portucale é a capital</span>",
@@ -444,7 +447,8 @@ def pregeradas_body(lingua):
         arte = ""
         if os.path.exists(img):
             w, h = tamanho_jpg(img)
-            arte = f'<figure class="pregen-arte"><img src="{R}img/pregeradas/{curto}.jpg" width="{w}" height="{h}" loading="lazy" alt="{t("Retrato de", "Portrait of")} {e(p["nome"])}"></figure>'
+            arte = (f'<figure class="pregen-arte"><picture><source srcset="{R}img/pregeradas/{curto}.webp" type="image/webp">'
+                    f'<img src="{R}img/pregeradas/{curto}.jpg" width="{w}" height="{h}" loading="lazy" alt="{t("Retrato de", "Portrait of")} {e(p["nome"])}"></picture></figure>')
         c, cs = p["cartas"], [x for x in p["cartas"]["dominio"] if x]
         tracos = "".join(f'<li><span>{tr.capitalize()}</span><b>{e(p["tracos"][tr])}</b></li>' for tr in TRACOS)
         armas = t(" e ", " and ").join(x for x in (arma(p["armas"]["primaria"]), arma(p["armas"]["secundaria"])) if x)
@@ -650,7 +654,7 @@ print("escrito sitemap.xml e robots.txt")
 
 # ---------- service worker (PWA): guarda tudo o que está em docs/ para funcionar sem rede ----------
 SW = r'''// Service worker do site dos jogadores: guarda o site no telemóvel ou no computador para funcionar sem rede.
-// GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro de docs/;
+// GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro da cópia (a lista FICHEIROS);
 // então o browser pergunta ao servidor por cada ficheiro, descarrega só os que mudaram e apaga a cópia antiga.
 "use strict";
 const VERSAO = "ducado-__VERSAO__";
@@ -682,7 +686,7 @@ self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSAO);
     // "no-cache": o servidor confirma cada ficheiro (pela etag); o que não mudou vem da cache HTTP do browser
-    // (um 304, sem descarregar outra vez os ~3 MB do site a cada versão nova).
+    // (um 304, sem descarregar outra vez os ~2 MB da cópia a cada versão nova).
     await Promise.all(FICHEIROS.map(async f => {
       const r = await fetch(new Request(f, { cache: "no-cache" }));
       if (!r.ok) throw new Error(f + ": " + r.status);
@@ -703,7 +707,7 @@ self.addEventListener("activate", event => {
 
 // Ficheiros do site (páginas, estilo, script, imagens): primeiro a rede, para estar sempre como no
 // servidor; sem rede, com o servidor em baixo ou se a rede demorar, a cópia guardada. O que chega
-// da rede fica guardado (se não mudou, pela etag, não se escreve outra vez).
+// da rede fica guardado (se não mudou, pela etag, não se escreve outra vez). As letras vêm logo da cópia.
 async function local(event) {
   const req = event.request, k = chave(req), u = new URL(req.url);
   // "/en" sem a barra vai logo para "/en/", como no Netlify, também sem rede: aberta em "/en", a página inglesa
@@ -711,6 +715,9 @@ async function local(event) {
   if (req.mode === "navigate" && k.endsWith("/index.html") && !u.pathname.endsWith("/") && !u.pathname.endsWith(".html"))
     return Response.redirect(u.origin + u.pathname + "/" + u.search, 302);
   const cache = await caches.open(VERSAO), copia = await cache.match(k);
+  // as letras nunca mudam (e, se mudassem, mudava a VERSAO e a cópia nova já as trazia): vêm logo da cópia, sem
+  // esperar pela rede, e o texto não troca de letra a meio
+  if (copia && req.destination === "font") return copia;
   let guardar = Promise.resolve();
   // "no-cache": o browser pergunta sempre ao servidor se o ficheiro mudou (um 304 é barato), em vez de usar uma cópia
   // da sua cache HTTP que um servidor sem Cache-Control deixa ficar velha durante horas.
@@ -739,16 +746,32 @@ function semCopia(req) {
 }
 
 // Tudo o que o site usa é do próprio site (as letras incluídas): o que é de fora não passa por aqui.
+// Os PDFs também não: são para descarregar (ficam no aparelho), por isso não se guardam e vão sempre à rede.
 self.addEventListener("fetch", event => {
-  const req = event.request;
+  const req = event.request, u = new URL(req.url);
   if (req.method !== "GET" || (req.cache === "only-if-cached" && req.mode !== "same-origin")) return;
-  if (new URL(req.url).origin === location.origin) event.respondWith(local(event));
+  if (u.origin === location.origin && !u.pathname.endsWith(".pdf")) event.respondWith(local(event));
 });
 '''
 # o sw.js não se guarda a si próprio; o _headers e o _redirects são do Netlify, que os lê e não os publica
 NAO_GUARDAR = ("sw.js", "_headers", "_redirects")
-ficheiros = sorted(os.path.relpath(os.path.join(d, f), OUT).replace(os.sep, "/")
-                   for d, _, fs in os.walk(OUT) for f in fs if not f.startswith(".") and f not in NAO_GUARDAR)
+
+
+def fora_da_copia(f):
+    """O que também fica fora da cópia offline, para a primeira visita não descarregar ~6 MB em segundo plano (o browser
+    vai buscá-lo quando for preciso): os PDFs (são para descarregar e ficam no aparelho), as imagens de partilha (só as
+    redes sociais as veem), as letras latin-ext (servem só a nomes escritos nas fichas), menos a do texto normal, que
+    desenha o † da lista de nomes do ecrã do GM, os PNG e JPG que têm um WebP ao lado (as páginas mostram o WebP; ficam
+    para os browsers antigos) e o que é só para os motores de busca."""
+    return bool(f.endswith(".pdf") or f.startswith("img/partilha")
+                or (f.endswith("-latin-ext.woff2") and f != "fontes/alegreya-sans-400-latin-ext.woff2")
+                or (f.endswith((".png", ".jpg")) and os.path.exists(os.path.join(OUT, f.rsplit(".", 1)[0] + ".webp")))
+                or re.fullmatch(r"google[0-9a-f]+\.html|robots\.txt|sitemap\.xml", f))
+
+
+ficheiros = sorted(f for f in (os.path.relpath(os.path.join(d, x), OUT).replace(os.sep, "/")
+                               for d, _, fs in os.walk(OUT) for x in fs if not x.startswith(".") and x not in NAO_GUARDAR)
+                   if not fora_da_copia(f))
 h = hashlib.sha256()
 for f in ficheiros:
     h.update(f.encode() + b"\0" + open(os.path.join(OUT, f), "rb").read() + b"\0")

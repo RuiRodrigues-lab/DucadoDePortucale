@@ -1,8 +1,8 @@
 // Service worker do site dos jogadores: guarda o site no telemóvel ou no computador para funcionar sem rede.
-// GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro de docs/;
+// GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro da cópia (a lista FICHEIROS);
 // então o browser pergunta ao servidor por cada ficheiro, descarrega só os que mudaram e apaga a cópia antiga.
 "use strict";
-const VERSAO = "ducado-2a4289b75872";
+const VERSAO = "ducado-44ae5a47248c";
 const FICHEIROS = [
   "en/fichas-dados.js",
   "en/fichas.html",
@@ -15,17 +15,11 @@ const FICHEIROS = [
   "en/personagem.html",
   "en/pregeradas.html",
   "en/pregeradas/1-trastamiro-ducado.json",
-  "en/pregeradas/1-trastamiro-ducado.pdf",
   "en/pregeradas/2-mendo-ducado.json",
-  "en/pregeradas/2-mendo-ducado.pdf",
   "en/pregeradas/3-loba-ducado.json",
-  "en/pregeradas/3-loba-ducado.pdf",
   "en/pregeradas/4-zuleima-ducado.json",
-  "en/pregeradas/4-zuleima-ducado.pdf",
   "en/pregeradas/5-froila-ducado.json",
-  "en/pregeradas/5-froila-ducado.pdf",
   "en/pregeradas/6-marina-ducado.json",
-  "en/pregeradas/6-marina-ducado.pdf",
   "en/regras.html",
   "estilo.css",
   "favicon.ico",
@@ -36,25 +30,18 @@ const FICHEIROS = [
   "fichas.js",
   "fontes/OFL-alegreya-sans.txt",
   "fontes/OFL-uncial-antiqua.txt",
-  "fontes/alegreya-sans-400-italic-latin-ext.woff2",
   "fontes/alegreya-sans-400-italic-latin.woff2",
   "fontes/alegreya-sans-400-latin-ext.woff2",
   "fontes/alegreya-sans-400-latin.woff2",
-  "fontes/alegreya-sans-500-latin-ext.woff2",
   "fontes/alegreya-sans-500-latin.woff2",
-  "fontes/alegreya-sans-700-latin-ext.woff2",
   "fontes/alegreya-sans-700-latin.woff2",
-  "fontes/alegreya-sans-sc-500-latin-ext.woff2",
   "fontes/alegreya-sans-sc-500-latin.woff2",
-  "fontes/alegreya-sans-sc-700-latin-ext.woff2",
   "fontes/alegreya-sans-sc-700-latin.woff2",
-  "fontes/uncial-antiqua-400-latin-ext.woff2",
   "fontes/uncial-antiqua-400-latin.woff2",
   "gm-dados.js",
   "gm.css",
   "gm.html",
   "gm.js",
-  "google714248eed761958e.html",
   "img/dominios/arcana.png",
   "img/dominios/blade.png",
   "img/dominios/bone.png",
@@ -68,16 +55,14 @@ const FICHEIROS = [
   "img/icone-180.png",
   "img/icone-192.png",
   "img/icone-512.png",
-  "img/mapa-ducado-en.png",
-  "img/mapa-ducado.png",
-  "img/partilha-en.jpg",
-  "img/partilha.jpg",
-  "img/pregeradas/froila.jpg",
-  "img/pregeradas/loba.jpg",
-  "img/pregeradas/marina.jpg",
-  "img/pregeradas/mendo.jpg",
-  "img/pregeradas/trastamiro.jpg",
-  "img/pregeradas/zuleima.jpg",
+  "img/mapa-ducado-en.webp",
+  "img/mapa-ducado.webp",
+  "img/pregeradas/froila.webp",
+  "img/pregeradas/loba.webp",
+  "img/pregeradas/marina.webp",
+  "img/pregeradas/mendo.webp",
+  "img/pregeradas/trastamiro.webp",
+  "img/pregeradas/zuleima.webp",
   "index.html",
   "lendas.html",
   "manifest.json",
@@ -86,21 +71,13 @@ const FICHEIROS = [
   "personagem.html",
   "pregeradas.html",
   "pregeradas/1-trastamiro-ducado.json",
-  "pregeradas/1-trastamiro-ducado.pdf",
   "pregeradas/2-mendo-ducado.json",
-  "pregeradas/2-mendo-ducado.pdf",
   "pregeradas/3-loba-ducado.json",
-  "pregeradas/3-loba-ducado.pdf",
   "pregeradas/4-zuleima-ducado.json",
-  "pregeradas/4-zuleima-ducado.pdf",
   "pregeradas/5-froila-ducado.json",
-  "pregeradas/5-froila-ducado.pdf",
   "pregeradas/6-marina-ducado.json",
-  "pregeradas/6-marina-ducado.pdf",
   "regras.html",
-  "robots.txt",
-  "site.js",
-  "sitemap.xml"
+  "site.js"
 ];
 const PAGINAS = FICHEIROS.filter(f => f.endsWith(".html"));
 const BASE = self.registration.scope;
@@ -129,7 +106,7 @@ self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSAO);
     // "no-cache": o servidor confirma cada ficheiro (pela etag); o que não mudou vem da cache HTTP do browser
-    // (um 304, sem descarregar outra vez os ~3 MB do site a cada versão nova).
+    // (um 304, sem descarregar outra vez os ~2 MB da cópia a cada versão nova).
     await Promise.all(FICHEIROS.map(async f => {
       const r = await fetch(new Request(f, { cache: "no-cache" }));
       if (!r.ok) throw new Error(f + ": " + r.status);
@@ -150,7 +127,7 @@ self.addEventListener("activate", event => {
 
 // Ficheiros do site (páginas, estilo, script, imagens): primeiro a rede, para estar sempre como no
 // servidor; sem rede, com o servidor em baixo ou se a rede demorar, a cópia guardada. O que chega
-// da rede fica guardado (se não mudou, pela etag, não se escreve outra vez).
+// da rede fica guardado (se não mudou, pela etag, não se escreve outra vez). As letras vêm logo da cópia.
 async function local(event) {
   const req = event.request, k = chave(req), u = new URL(req.url);
   // "/en" sem a barra vai logo para "/en/", como no Netlify, também sem rede: aberta em "/en", a página inglesa
@@ -158,6 +135,9 @@ async function local(event) {
   if (req.mode === "navigate" && k.endsWith("/index.html") && !u.pathname.endsWith("/") && !u.pathname.endsWith(".html"))
     return Response.redirect(u.origin + u.pathname + "/" + u.search, 302);
   const cache = await caches.open(VERSAO), copia = await cache.match(k);
+  // as letras nunca mudam (e, se mudassem, mudava a VERSAO e a cópia nova já as trazia): vêm logo da cópia, sem
+  // esperar pela rede, e o texto não troca de letra a meio
+  if (copia && req.destination === "font") return copia;
   let guardar = Promise.resolve();
   // "no-cache": o browser pergunta sempre ao servidor se o ficheiro mudou (um 304 é barato), em vez de usar uma cópia
   // da sua cache HTTP que um servidor sem Cache-Control deixa ficar velha durante horas.
@@ -186,8 +166,9 @@ function semCopia(req) {
 }
 
 // Tudo o que o site usa é do próprio site (as letras incluídas): o que é de fora não passa por aqui.
+// Os PDFs também não: são para descarregar (ficam no aparelho), por isso não se guardam e vão sempre à rede.
 self.addEventListener("fetch", event => {
-  const req = event.request;
+  const req = event.request, u = new URL(req.url);
   if (req.method !== "GET" || (req.cache === "only-if-cached" && req.mode !== "same-origin")) return;
-  if (new URL(req.url).origin === location.origin) event.respondWith(local(event));
+  if (u.origin === location.origin && !u.pathname.endsWith(".pdf")) event.respondWith(local(event));
 });

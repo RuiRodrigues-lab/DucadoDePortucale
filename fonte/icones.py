@@ -37,7 +37,8 @@ def icone(lado):
 
 os.makedirs(OUT, exist_ok=True)
 for lado in (192, 512, 180):
-    icone(lado).save(os.path.join(OUT, f"icone-{lado}.png"), optimize=True)
+    # 256 cores chegam (não se nota diferença) e o ficheiro fica com menos de metade: o 512 passa de ~83 para ~40 KB
+    icone(lado).quantize(256, method=Image.Quantize.MEDIANCUT).save(os.path.join(OUT, f"icone-{lado}.png"), optimize=True)
     print("escrito", f"img/icone-{lado}.png")
 # o favicon.ico na raiz do site: muitos browsers pedem-no sempre, mesmo com o <link rel="icon">
 icone(256).save(os.path.join(OUT, "..", "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)])

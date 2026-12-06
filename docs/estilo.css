@@ -206,6 +206,7 @@ td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Mapa */
 .map-figure { margin: 0; display: grid; gap: .6rem; }
 .map { position: relative; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #e9f3f8; }
+.map picture, .pregen-arte picture { display: block; }
 .map img { display: block; width: 100%; }
 .pin {
   position: absolute; transform: translate(-50%, -50%);
