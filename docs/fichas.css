@@ -78,11 +78,6 @@ main.wrap { word-break: break-word; overflow-wrap: anywhere; }   /* word-break: 
 }
 .f-classe select option { text-transform: none; font-size: 1rem; color: var(--fg); background: var(--surface); }
 .f-classe { position: relative; padding-right: 4.6rem; }
-/* Nomes de classe compridos (Blood Hunter): letra mais pequena e os ícones na linha dos domínios */
-.f-classe.f-classe-longa { padding-right: .8rem; }
-.f-classe-longa select { font-size: 1.45rem; letter-spacing: .02em; }
-.f-classe-longa .f-icones { top: auto; bottom: .45rem; transform: none; }
-.f-classe-longa .dom-icone { width: 1.45rem; height: 1.45rem; }
 .f-icones { position: absolute; top: 50%; right: .7rem; transform: translateY(-50%); display: flex; gap: .3rem; color: var(--ochre); }
 .dom-icone {
   display: inline-block; width: 1.9rem; height: 1.9rem; background: currentColor;
@@ -289,7 +284,6 @@ main.wrap { word-break: break-word; overflow-wrap: anywhere; }   /* word-break: 
 /* Cores próprias por domínio (e para as cartas de ancestralidade, comunidade e subclasse) */
 .carta[data-dominio="arcana"] { --cor: #6f55d8; }
 .carta[data-dominio="blade"] { --cor: #c23b48; }
-.carta[data-dominio="blood"] { --cor: #8e1b2e; }
 .carta[data-dominio="bone"] { --cor: #6c7684; }
 .carta[data-dominio="codex"] { --cor: #2f72b5; }
 .carta[data-dominio="dread"] { --cor: #8a3f8f; }
