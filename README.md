@@ -27,7 +27,7 @@ A separação é uma regra do projeto: nada do material do mestre entra aqui.
 |---|---|
 | **Início** (`index.html`) | O pitch, o tom e os temas, como funciona o mundo e as diferenças em relação às regras base |
 | **Mapa** (`mapa.html`) | Mapa clicável com 34 lugares: cada pino abre a descrição e as distâncias a pé. Filtros por tipo de lugar que levam à secção certa da lista. Tabela de distâncias e lugares fora do Ducado |
-| **Regras** (`regras.html`) | Resumo das regras do SRD 2.0 para ter à mão durante o jogo, com as duas regras da casa da campanha |
+| **Regras** (`regras.html`) | Resumo das regras do SRD 2.0 para ter à mão durante o jogo, com as duas regras da casa da campanha e a interpretação da casa do movimento em combate |
 | **Personagem** (`personagem.html`) | Criação de personagem passo a passo: as classes com a cara do Ducado, as ancestralidades, as comunidades com perguntas de background ligadas a lugares reais |
 | **Pré-geradas** (`pregeradas.html`) | Seis personagens de nível 1 prontas a jogar, com retrato, números, cartas e história, ligadas umas às outras. «Usar esta personagem» abre a ficha na página de fichas (fica guardada no browser); também há o PDF para imprimir (frente e verso em A4) e o ficheiro para importar |
 | **Fichas** (`fichas.html`) | Fichas de personagem guardadas no browser: a mesma organização da ficha de cada classe, para preencher, marcar durante o jogo (HP, Stress, Hope, Armor Slots, gold) e imprimir em A4. Assistente de criação em 8 passos, com as ideias do Ducado. Folhas extra quando a personagem as usa: o companheiro do Ranger Beastbound, as Martial Stances do Brawler e as Beastforms do Druid. Mesa de cartas (ancestralidade, comunidade, subclasse e cartas de domínio, refeitas a partir do SRD) para virar de lado, pôr tokens e fazer descansos. Lista de personagens, exportar e importar |
@@ -59,7 +59,7 @@ A separação é uma regra do projeto: nada do material do mestre entra aqui.
 - **Tema escuro em violeta e ouro.** Cores definidas como variáveis CSS, tipografia de iluminura (Uncial Antiqua) com Alegreya Sans. As letras vêm do próprio site (`docs/fontes/`, licença SIL Open Font License, com o texto ao lado) e não do Google Fonts, por isso quem visita não manda o seu endereço IP a terceiros.
 - **Acessível e responsivo.** Funciona em telemóvel (sem scroll horizontal; as tabelas largas deslizam dentro de uma caixa). Botões com `aria-pressed`, foco visível, `prefers-reduced-motion` respeitado e uma folha de estilo para imprimir.
 - **Base histórica.** Os lugares que não vêm do texto original têm base documental do século X: *civitates* e castelos de fronteira (segundo o estudo de Mário Jorge Barroca), mosteiros, testemunhos moçárabes e salinas.
-- **Verificado por testes.** No projeto completo, uma bateria de 781 testes automáticos confirma que o site, os mapas e o material do mestre dizem o mesmo. Por exemplo, cada lugar do mapa tem pino, cartão e secção. Os testes confirmam também que as distâncias batem certo em todo o lado, que o site não tem spoilers e que a licença está cumprida. Esses testes ficam no repositório privado.
+- **Verificado por testes.** No projeto completo, uma bateria de 787 testes automáticos confirma que o site, os mapas e o material do mestre dizem o mesmo. Por exemplo, cada lugar do mapa tem pino, cartão e secção. Os testes confirmam também que as distâncias batem certo em todo o lado, que o site não tem spoilers e que a licença está cumprida. Esses testes ficam no repositório privado.
 
 ## Estrutura
 

@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ducado.netlify.app/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://ducado.netlify.app/mapa</loc>
@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://ducado.netlify.app/regras</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://ducado.netlify.app/personagem</loc>
@@ -34,11 +34,11 @@
   </url>
   <url>
     <loc>https://ducado.netlify.app/gm</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://ducado.netlify.app/en/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://ducado.netlify.app/en/mapa</loc>
@@ -46,7 +46,7 @@
   </url>
   <url>
     <loc>https://ducado.netlify.app/en/regras</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://ducado.netlify.app/en/personagem</loc>
@@ -70,6 +70,6 @@
   </url>
   <url>
     <loc>https://ducado.netlify.app/en/gm</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
   </url>
 </urlset>
