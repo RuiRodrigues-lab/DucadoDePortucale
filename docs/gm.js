@@ -84,7 +84,7 @@
     (Array.isArray(e.cds) ? e.cds : []).forEach(function (c) {
       if (!c || typeof c.nome !== "string" || !tem(NOME_TIPO, c.tipo)) return;
       var ini = lim(c.inicio, 1, 99, 4);
-      b.cds.push({ id: lim(c.id, 1, 1e9, b.prox++), nome: txt(c.nome, 60), tipo: c.tipo, inicio: ini, inicio0: lim(c.inicio0, 1, 99, ini),
+      b.cds.push({ id: lim(c.id, 1, 1e9, 0) || b.prox++, nome: txt(c.nome, 60), tipo: c.tipo, inicio: ini, inicio0: lim(c.inicio0, 1, 99, ini),
                    valor: lim(c.valor, 0, 99, ini), loop: tem(NOME_LOOP, c.loop) ? c.loop : "", voltas: lim(c.voltas, 0, 999, 0), disparou: !!c.disparou });
     });
     var l = e.luta && typeof e.luta === "object" ? e.luta : {};
@@ -92,7 +92,7 @@
     (Array.isArray(l.advs) ? l.advs : []).forEach(function (a) {
       if (!a || typeof a.nome !== "string" || TIPOS.indexOf(a.tipo) < 0) return;
       var hp = lim(a.hp, 1, 30, 1), st = lim(a.stress, 0, 20, 0);
-      b.luta.advs.push({ id: lim(a.id, 1, 1e9, b.prox++), ref: tem(ADV, a.ref) ? a.ref : "", nome: txt(a.nome, 70), tipo: a.tipo,
+      b.luta.advs.push({ id: lim(a.id, 1, 1e9, 0) || b.prox++, ref: tem(ADV, a.ref) ? a.ref : "", nome: txt(a.nome, 70), tipo: a.tipo,
                          hp: hp, stress: st, hpM: lim(a.hpM, 0, hp, 0), stM: lim(a.stM, 0, st, 0), dif: lim(a.dif, 0, 40, 11),
                          lim: /^((\d+|None)\/(\d+|None)|None)$/.test(a.lim) ? a.lim : "7/12", atk: txt(a.atk, 4), ataque: txt(a.ataque, 100),
                          porHP: lim(a.porHP, 0, 99, 0), log: txt(a.log, 200) });
@@ -457,9 +457,16 @@
   function pedeVer() { if (!pedido) { pedido = true; requestAnimationFrame(verPilula); } }
   window.addEventListener("scroll", pedeVer, { passive: true });
   window.addEventListener("resize", pedeVer);
+  // Os PCs mudam a Fear do long rest e o orçamento da luta: a mudança fica para desfazer como as outras
+  // (senão, desfazer uma mudança anterior repunha também os PCs dessa altura, sem o dizer).
   function mudaPcs(n) {
-    E.pcs = lim(n, 1, 8, 4);
-    guarda(); desenhaFear(); desenhaLuta();
+    var novo = lim(n, 1, 8, 4);
+    if (novo !== E.pcs) {
+      marca(T("PCs na mesa: {0} → {1}", "PCs at the table: {0} → {1}", E.pcs, novo));
+      E.pcs = novo;
+      guarda();
+    }
+    desenhaFear(); desenhaLuta();
   }
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-pcs-passo]");
@@ -486,8 +493,9 @@
     return T("{0} DISPAROU!", "{0} TRIGGERED!", Q(c.nome));
   }
   // Um resultado de action roll: nas rolagens com Fear o GM ganha 1 Fear; os countdowns avançam pela tabela.
+  // Só fica para desfazer se a Fear ou algum countdown mudar (um sucesso com Hope sem countdowns não muda nada).
   function avancaTodos(res) {
-    marca(RESULTADO[res]);
+    var copia = JSON.stringify(E), antes = JSON.stringify([E.fear, E.cds]);
     var msgs = [], fear = "", f0 = E.fear;
     if (res === "ff" || res === "sf") {
       E.fear = Math.min(12, f0 + 1);
@@ -504,6 +512,7 @@
     });
     var semCd = E.cds.length ? T("nenhum countdown avança", "no countdown advances") : T("não há countdowns", "there are no countdowns");
     E.cdLog = RESULTADO[res] + ": " + (msgs.length ? msgs.join("; ") : semCd) + ".";
+    if (JSON.stringify([E.fear, E.cds]) !== antes) marca(RESULTADO[res], copia);
     guarda(); desenhaFear(f0); flutua(E.fear - f0); desenhaCds();
     if (E.fear !== f0) vibra(8);
     avisa(RESULTADO[res] + ": " + (fear ? fear + "; " : "") + (msgs.length ? msgs.join("; ") : semCd) + ".");
@@ -849,10 +858,10 @@
       return;
     } else if (b.dataset.hp) {
       marca(T("HP de {0}", "{0}'s HP", a.nome));
-      var n = Number(b.dataset.hp); a.hpM = a.hpM >= n ? n - 1 : n;
+      var n = Number(b.dataset.hp); a.hpM = a.hpM === n ? n - 1 : n;      // como a barra da Fear: tocar no último marcado tira-o
     } else if (b.dataset.st) {
       marca(T("Stress de {0}", "{0}'s Stress", a.nome));
-      var m = Number(b.dataset.st); a.stM = a.stM >= m ? m - 1 : m;
+      var m = Number(b.dataset.st); a.stM = a.stM === m ? m - 1 : m;
     } else return;
     guarda(); desenhaLuta();
   });

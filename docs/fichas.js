@@ -18,7 +18,7 @@
   var ficha = document.getElementById("ficha");
   if (!lista || !ficha) return;
 
-  function $(s) { return document.querySelector(s); }
+  function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function lim(v, a, b) { v = Number(v); return isFinite(v) ? Math.max(a, Math.min(b, Math.round(v))) : a; }
   // Uma chave que é mesmo do dicionário: um texto importado como "constructor" ou "toString" também "existe"
@@ -602,7 +602,7 @@
     if (b && !b.disabled) {
       var t = TRILHAS[b.parentNode.getAttribute("data-trilha")];
       var n = Number(b.getAttribute("data-n")), v = lim(get(p, t.valor), 0, maxDe(t, p));
-      set(p, t.valor, v >= n ? n - 1 : n);
+      set(p, t.valor, v === n ? n - 1 : n);      // tocar no último marcado tira-o; noutro, a trilha fica até lá
       desenhaTrilhas();
       if (t.valor === "proficiency") { aplicaEquipamento(p); preenche(); }
       // SRD: ao marcar o último HP sai-se da Beastform ("If you mark your last Hit Point, you automatically drop out of this form")
@@ -1426,12 +1426,11 @@
   function aplicaEquipamento(p, forcar) {
     var c = p.criacao, cl = classe(p.classe), sc = cl && procura(cl.subclasses, p.cartas.subclasse), trait = sc ? sc.trait : null;
     // Uma arma que a classe deixou de poder usar sai: o Brawler's Strike fora do Brawler, e as armas mágicas sem spellcast trait.
-    var semMagia = !!cl && (sc ? !sc.trait : cl.subclasses.every(function (s) { return !s.trait; }));
-    var invalida = (c.primaria === GOLPE && !!cl && cl.nome !== "Brawler") || (!!procura(D.armasPrimarias, c.primaria) && procura(D.armasPrimarias, c.primaria).magica && semMagia);
+    var pr0 = procura(D.armasPrimarias, c.primaria);
+    var invalida = (c.primaria === GOLPE && !!cl && cl.nome !== "Brawler") || (!!pr0 && pr0.magica && semMagia(p));
     if (invalida) { c.primaria = ""; c.golpe = ""; escreve(p, "armas.primaria", arma(), true); }
     var pr = procura(D.armasPrimarias, c.primaria), ar = procura(D.armaduras, c.armadura);
-    var semSec = c.primaria === GOLPE || (pr && pr.burden === "Two-Handed" && !ignoraBurden(p));
-    if (semSec && c.secundaria) { c.secundaria = ""; escreve(p, "armas.secundaria", arma(), true); }
+    if (semSecundaria(p) && c.secundaria) { c.secundaria = ""; escreve(p, "armas.secundaria", arma(), true); }
     var se = procura(D.armasSecundarias, c.secundaria);
     if (c.primaria === GOLPE) {
       var pf = proficiencia(p);
@@ -1691,7 +1690,7 @@
       aCorpo.appendChild(el("p", "note", T("Dedicated: escreve os três ditos ou valores que a tua criação te deu. Aparecem na carta da comunidade.", "Dedicated: write the three sayings or values your upbringing gave you. They appear on the community card.")));
       var ld = el("div", "a-linha");
       [0, 1, 2].forEach(function (i) {
-        ld.appendChild(campoTexto((i + 1) + ".º dito", p.ditos[i], function (v) { p.ditos[i] = v; muda(p); preenche(); }));
+        ld.appendChild(campoTexto([T("1.º dito", "1st saying"), T("2.º dito", "2nd saying"), T("3.º dito", "3rd saying")][i], p.ditos[i], function (v) { p.ditos[i] = v; muda(p); preenche(); }));
       });
       aCorpo.appendChild(ld);
     }
