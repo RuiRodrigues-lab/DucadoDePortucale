@@ -480,7 +480,7 @@
       if (c.loop === "mais") c.inicio += 1;
       else if (c.loop === "menos") c.inicio = Math.max(1, c.inicio - 1);
       c.valor = c.inicio;
-      return T("{0} DISPAROU! Volta a {1} (volta {2})", "{0} TRIGGERED! Back to {1} (loop {2})", Q(c.nome), c.inicio, c.voltas + 1);
+      return T("{0} DISPAROU! Volta a {1} (volta {2})", "{0} TRIGGERED! Back to {1} (loop {2})", Q(c.nome), c.inicio, c.voltas);
     }
     c.disparou = true;
     return T("{0} DISPAROU!", "{0} TRIGGERED!", Q(c.nome));
