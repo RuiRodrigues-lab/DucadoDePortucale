@@ -2,7 +2,7 @@
 // GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro da cópia (a lista FICHEIROS);
 // então o browser pergunta ao servidor por cada ficheiro, descarrega só os que mudaram e apaga a cópia antiga.
 "use strict";
-const VERSAO = "ducado-e64f0d783073";
+const VERSAO = "ducado-2349192eedf5";
 const FICHEIROS = [
   "en/fichas-dados.js",
   "en/fichas.html",

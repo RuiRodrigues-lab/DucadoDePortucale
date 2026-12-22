@@ -482,9 +482,16 @@
     p.background.forEach(function (par) { if (a.perguntas.indexOf(par.pergunta) >= 0 && !temResposta(par)) par.pergunta = ""; });
   }
   var SEM_CLASSE = { hope: null, features: [], perguntas: [], ligacoes: [], subclasses: [], dominios: [], hp: 6 };
+  // Os dois objetos que o SRD dá a escolher a cada classe («A romance novel or a letter never opened»).
+  function itensDe(cl) {
+    return cl ? cl.itens.split(" or ").map(function (x) { x = x.trim(); return x.charAt(0).toUpperCase() + x.slice(1); }) : [];
+  }
   function aplicaClasse(p, antes, depois) {
     var a = classe(antes), d = classe(depois) || SEM_CLASSE;
-    var bAntes = bonusSlots(p);
+    // Quem chama já pôs a classe nova: os slots da subclasse anterior (Battlemage, At Ease) contam-se com a classe anterior.
+    p.classe = antes;
+    var bAntes = bonusSlots(p), iAntes = inventarioDe(p);
+    p.classe = depois;
     p.hopeFeature = troca(p.hopeFeature, a && textoFeature(a.hope), textoFeature(d.hope));
     p.classFeature = troca(p.classFeature, a && textoFeatures(a.features), textoFeatures(d.features));
     // Como no verso da ficha oficial: as perguntas de background e as ligações da classe.
@@ -505,6 +512,11 @@
       var c = cartaDominio(n);
       return c && d.dominios.indexOf(c.dominio) >= 0 ? n : "";
     });
+    // O objeto da classe anterior sai (o assistente pede o da nova), e numa classe sem magias sai também «onde guardo as magias».
+    // O inventário acompanha se ainda estiver como o assistente o deixou; o que foi escrito à mão fica.
+    if (itensDe(classe(depois)).indexOf(p.criacao.item) < 0) p.criacao.item = "";
+    if (semMagia(p)) p.criacao.magias = "";
+    if (p.inventario === iAntes) p.inventario = inventarioDe(p);
     var bDepois = bonusSlots(p);
     if (a ? p.hp.max === a.hp + bAntes.hp : p.hp.max === 6 + bAntes.hp) p.hp.max = d.hp + bDepois.hp;
     if (p.stress.max === 6 + bAntes.stress) p.stress.max = 6 + bDepois.stress;
@@ -1430,7 +1442,9 @@
     var invalida = (c.primaria === GOLPE && !!cl && cl.nome !== "Brawler") || (!!pr0 && pr0.magica && semMagia(p));
     if (invalida) { c.primaria = ""; c.golpe = ""; escreve(p, "armas.primaria", arma(), true); }
     var pr = procura(D.armasPrimarias, c.primaria), ar = procura(D.armaduras, c.armadura);
-    if (semSecundaria(p) && c.secundaria) { c.secundaria = ""; escreve(p, "armas.secundaria", arma(), true); }
+    // Também as secundárias que dão dano mágico (Rune Shield, Focus Runes) precisam de spellcast trait (SRD p.55).
+    var se0 = procura(D.armasSecundarias, c.secundaria);
+    if (c.secundaria && (semSecundaria(p) || (se0 && se0.magica && semMagia(p)))) { c.secundaria = ""; escreve(p, "armas.secundaria", arma(), true); }
     var se = procura(D.armasSecundarias, c.secundaria);
     if (c.primaria === GOLPE) {
       var pf = proficiencia(p);
@@ -1475,7 +1489,7 @@
       case 2: return (c.ancestralidade === "Mista" ? (c.mistaA && c.mistaB) : c.ancestralidade) ? (c.comunidade ? "" : T("Falta a comunidade.", "The community is missing.")) : T("Falta a ancestralidade.", "The ancestry is missing.");
       case 3: return tracosOk(p) ? "" : T("Dá um valor a cada trait: +2, +1, +1, +0, +0 e −1.", "Give each trait a value: +2, +1, +1, +0, +0 and −1.");
       case 4: return !cr.primaria ? T("Falta a arma principal.", "The primary weapon is missing.") : (precisaSecundaria(p) && !cr.secundaria) ? T("Com uma arma de uma mão, escolhe também uma secundária.", "With a one-handed weapon, also choose a secondary.") :
-                     !cr.armadura ? T("Falta a armadura.", "The armor is missing.") : !cr.pocao ? T("Falta a poção.", "The potion is missing.") : !cr.item ? T("Falta o objeto da classe.", "The class item is missing.") : "";
+                     !cr.armadura ? T("Falta a armadura.", "The armor is missing.") : !cr.pocao ? T("Falta a poção.", "The potion is missing.") : itensDe(classe(p.classe)).indexOf(cr.item) < 0 ? T("Falta o objeto da classe.", "The class item is missing.") : "";
       case 5: return c.dominio.filter(Boolean).length === maxDominio(p) ? "" : T("Escolhe {0} cartas.", "Choose {0} cards.", maxDominio(p));
       case 6: return (p.experiences[0].texto && p.experiences[1].texto) ? "" : T("Escreve duas Experiences.", "Write two Experiences.");
       case 7: return p.nome ? "" : T("Falta o nome.", "The name is missing.");
@@ -1742,7 +1756,10 @@
     ]);
     var linha = el("div", "a-linha");
     linha.appendChild(seletor("Primary", grupos, cr.primaria, function (v) { muda1("primaria", v, "eq:primaria"); }));
-    var secs = [{ itens: (D.armasSecundarias || []).map(function (a) { return [a.nome, desc(a)]; }) }];
+    var secun = D.armasSecundarias || [], secs = [
+      { titulo: T("Armas físicas", "Physical weapons"), itens: secun.filter(function (a) { return !a.magica; }).map(function (a) { return [a.nome, desc(a)]; }) },
+      { titulo: T("Armas mágicas", "Magic weapons") + (sem ? T(" (precisam de spellcast trait)", " (need a Spellcast trait)") : ""), itens: secun.filter(function (a) { return a.magica; }).map(function (a) { return [a.nome, desc(a), sem]; }) }
+    ];
     var s2 = seletor("Secondary", secs, cr.secundaria, function (v) { muda1("secundaria", v, "eq:secundaria"); });
     if (semSecundaria(p)) { s2.querySelector("select").disabled = true; s2.appendChild(el("small", "", cr.primaria === GOLPE ? T("O Brawler's Strike só conta sem outras armas ativas.", "Brawler's Strike only counts with no other active weapons.") : T("A principal é de duas mãos: sem secundária.", "The primary is two-handed: no secondary."))); }
     linha.appendChild(s2);
@@ -1775,9 +1792,8 @@
     aCorpo.appendChild(gp);
     var cl = classe(p.classe);
     if (cl) {
-      var itens = cl.itens.split(" or ").map(function (x) { x = x.trim(); return x.charAt(0).toUpperCase() + x.slice(1); });
       var gi = el("div", "a-grelha a-largas");
-      itens.forEach(function (it) {
+      itensDe(cl).forEach(function (it) {
         gi.appendChild(opcao(it, [T("Objeto da classe ({0})", "Class item ({0})", cl.nome)], cr.item === it, "item:" + it, function () { muda1("item", it, "item:" + it); }));
       });
       aCorpo.appendChild(gi);

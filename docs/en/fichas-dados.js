@@ -2021,7 +2021,8 @@ window.DADOS = {
    "feature": {
     "nome": "Follow-Up",
     "texto": "On a successful attack with your primary weapon within Melee range, you can mark a Stress to gain a +1 bonus to your Proficiency for this attack."
-   }
+   },
+   "magica": false
   },
   {
    "nome": "Shortsword",
@@ -2032,7 +2033,8 @@ window.DADOS = {
    "feature": {
     "nome": "Paired",
     "texto": "+2 to primary weapon damage to targets within Melee range"
-   }
+   },
+   "magica": false
   },
   {
    "nome": "Offhand Brass Knuckles",
@@ -2043,7 +2045,8 @@ window.DADOS = {
    "feature": {
     "nome": "Paired",
     "texto": "+2 to primary weapon damage to targets within Melee range"
-   }
+   },
+   "magica": false
   },
   {
    "nome": "Round Shield",
@@ -2054,7 +2057,8 @@ window.DADOS = {
    "feature": {
     "nome": "Protective",
     "texto": "+1 to Armor Score"
-   }
+   },
+   "magica": false
   },
   {
    "nome": "Tower Shield",
@@ -2065,7 +2069,8 @@ window.DADOS = {
    "feature": {
     "nome": "Barrier",
     "texto": "+2 to Armor Score; −1 to Evasion"
-   }
+   },
+   "magica": false
   },
   {
    "nome": "Small Dagger",
@@ -2076,7 +2081,8 @@ window.DADOS = {
    "feature": {
     "nome": "Paired",
     "texto": "+2 to primary weapon damage to targets within Melee range"
-   }
+   },
+   "magica": false
   },
   {
    "nome": "Throwing Knives",
@@ -2087,7 +2093,8 @@ window.DADOS = {
    "feature": {
     "nome": "Stockpiled",
     "texto": "You can throw this weapon within Close range by making an attack roll using Finesse. You don’t have to retrieve it, as you always have another on hand."
-   }
+   },
+   "magica": false
   },
   {
    "nome": "Fighting Cloak",
@@ -2098,7 +2105,8 @@ window.DADOS = {
    "feature": {
     "nome": "Padded",
     "texto": "+2 to damage thresholds"
-   }
+   },
+   "magica": false
   },
   {
    "nome": "Rune Shield",
@@ -2109,7 +2117,8 @@ window.DADOS = {
    "feature": {
     "nome": "Protective",
     "texto": "+1 to Armor Score"
-   }
+   },
+   "magica": true
   },
   {
    "nome": "Focus Runes",
@@ -2120,7 +2129,8 @@ window.DADOS = {
    "feature": {
     "nome": "Focused",
     "texto": "+1 to primary weapon damage to targets within Very Close range"
-   }
+   },
+   "magica": true
   },
   {
    "nome": "Whip",
@@ -2131,7 +2141,8 @@ window.DADOS = {
    "feature": {
     "nome": "Startling",
     "texto": "Mark a Stress to crack the whip and force all adversaries within Melee range back to Close range."
-   }
+   },
+   "magica": false
   },
   {
    "nome": "Grappler",
@@ -2142,7 +2153,8 @@ window.DADOS = {
    "feature": {
     "nome": "Hooked",
     "texto": "On a successful attack, you can pull the target into Melee range."
-   }
+   },
+   "magica": false
   },
   {
    "nome": "Hand Crossbow",
@@ -2150,7 +2162,8 @@ window.DADOS = {
    "range": "Far",
    "dano": "d6+1 phy",
    "burden": "One-Handed",
-   "feature": null
+   "feature": null,
+   "magica": false
   }
  ],
  "armaduras": [
