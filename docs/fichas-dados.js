@@ -2514,7 +2514,7 @@ window.DADOS = {
      },
      {
       "nome": "Copista",
-      "ajuda": "ler e escrever, reconhecer letras, selos e documentos"
+      "ajuda": "escrever e copiar documentos, reconhecer letras e selos"
      },
      {
       "nome": "Canteiro",
@@ -2591,7 +2591,7 @@ window.DADOS = {
      },
      {
       "nome": "Latim de igreja",
-      "ajuda": "ler documentos, falar com clérigos, missas e rezas"
+      "ajuda": "perceber documentos de igreja, falar com clérigos, missas e rezas"
      },
      {
       "nome": "Falar árabe",

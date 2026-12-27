@@ -74,7 +74,7 @@
       // O que se escolheu no assistente, para o equipamento (a ficha guarda o resultado; isto serve para refazer as contas).
       criacao: { primaria: "", secundaria: "", armadura: "", pocao: "", item: "", magias: "", golpe: "",
                  // os últimos valores calculados: só se trocam os campos que ainda os têm (o que se escreveu à mão fica)
-                 auto: { evasion: "", armor: "", major: "", severe: "", primaria: "", secundaria: "", armadura: "" } },
+                 auto: { evasion: "", armor: "", major: "", severe: "", primaria: "", secundaria: "", armadura: "", inventario: "" } },
       // Os campos de classe das fichas oficiais: Warlock (patrono, esfera, Favor), Seraph (Prayer Dice),
       // Guardian (Unstoppable Die) e Wizard (Strange Patterns).
       classeExtra: { patrono: "", esfera: "", favor: 3, oracao: ["", "", "", "", "", ""], unstoppable: "", padrao: "", combo: "d4" },
@@ -122,6 +122,8 @@
     copia(p, o);
     p.id = /^[a-z0-9-]{4,40}$/.test(p.id) ? p.id : id;
     Object.keys(LIMITES).forEach(function (k) { set(p, k, lim(get(p, k), 0, LIMITES[k])); });
+    // As fichas guardadas antes de se guardar o texto do inventário: aprende-se ao abri-las na língua em que foram feitas.
+    if (!p.criacao.auto.inventario && p.inventario === inventarioDe(p)) p.criacao.auto.inventario = p.inventario;
     // A mesa tem chaves que dependem das cartas: só ficam as que têm a forma de uma carta.
     var m = o && o.mesa && typeof o.mesa === "object" ? o.mesa : {};
     var vs = m.viradas && typeof m.viradas === "object" ? m.viradas : {}, ts = m.tokens && typeof m.tokens === "object" ? m.tokens : {};
@@ -516,7 +518,7 @@
     // O inventário acompanha se ainda estiver como o assistente o deixou; o que foi escrito à mão fica.
     if (itensDe(classe(depois)).indexOf(p.criacao.item) < 0) p.criacao.item = "";
     if (semMagia(p)) p.criacao.magias = "";
-    if (p.inventario === iAntes) p.inventario = inventarioDe(p);
+    trocaInventario(p, iAntes);
     var bDepois = bonusSlots(p);
     if (a ? p.hp.max === a.hp + bAntes.hp : p.hp.max === 6 + bAntes.hp) p.hp.max = d.hp + bDepois.hp;
     if (p.stress.max === 6 + bAntes.stress) p.stress.max = 6 + bDepois.stress;
@@ -579,7 +581,7 @@
       // Os campos Heritage e Subclass da frente acompanham as cartas, se ainda não foram escritos à mão.
       p.heritage = troca(p.heritage, hAntes, heritageDe(p.cartas));
       p.subclasse = troca(p.subclasse, sAntes, p.cartas.subclasse);
-      if (campo === "cartas.comunidade") { p.inventario = troca(p.inventario, iAntes, inventarioDe(p)); tiraPerguntasComunidade(p, antes); }
+      if (campo === "cartas.comunidade") { trocaInventario(p, iAntes, true); tiraPerguntasComunidade(p, antes); }
       aplicaSlots(p, bAntes);
       aplicaEquipamento(p);
       preenche();
@@ -1372,6 +1374,13 @@
     if (c.magias) ls.push(c.magias + T(" (onde guardo as magias)", " (where I keep my spells)"));
     return ls.join("\n");
   }
+  // O inventário acompanha as escolhas enquanto estiver como o assistente o deixou; o que se escreveu à mão fica.
+  // "antes": o que o assistente lá poria antes da mudança. Guarda-se também o texto que lá pôs, porque a mesma ficha abre em
+  // português e em inglês, e o texto calculado muda com a língua da página. "enche": escreve também num inventário vazio.
+  function trocaInventario(p, antes, enche) {
+    var a = p.criacao.auto;
+    if (p.inventario ? p.inventario === antes || p.inventario === a.inventario : enche) p.inventario = a.inventario = inventarioDe(p);
+  }
   var GOLPE = "Brawler’s Strike", SEM_ARMADURA = "sem";
   // Warrior (Combat Training): "You ignore burden when equipping weapons" — pode juntar uma secundária a uma arma de duas mãos.
   function ignoraBurden(p) { return p.classe === "Warrior"; }
@@ -1614,7 +1623,7 @@
     var hAntes = heritageDe(p.cartas), sAntes = p.cartas.subclasse, bAntes = bonusSlots(p), iAntes = inventarioDe(p), cAntes = p.cartas.comunidade;
     p.cartas[campo] = v;
     if (campo === "comunidade") tiraPerguntasComunidade(p, cAntes);
-    p.inventario = troca(p.inventario, iAntes, inventarioDe(p));
+    trocaInventario(p, iAntes, true);
     p.heritage = troca(p.heritage, hAntes, heritageDe(p.cartas));
     p.subclasse = troca(p.subclasse, sAntes, p.cartas.subclasse);
     aplicaSlots(p, bAntes);
@@ -1740,7 +1749,7 @@
     function muda1(campo, v, foco) {
       var antes = inventarioDe(p);
       cr[campo] = v;
-      p.inventario = troca(p.inventario, antes, inventarioDe(p));
+      trocaInventario(p, antes, true);
       aplicaEquipamento(p, ["primaria", "secundaria", "armadura"].indexOf(campo) >= 0 ? campo : false);
       depois(p, foco);
     }
@@ -1799,7 +1808,7 @@
       aCorpo.appendChild(gi);
     }
     if (tr) aCorpo.appendChild(campoTexto(T("Onde guardas as magias (opcional)", "Where you keep your spells (optional)"), cr.magias, function (v) {
-      var antes = inventarioDe(p); cr.magias = v; p.inventario = troca(p.inventario, antes, inventarioDe(p)); muda(p); preenche(); atualizaFalta(p);
+      var antes = inventarioDe(p); cr.magias = v; trocaInventario(p, antes, true); muda(p); preenche(); atualizaFalta(p);
     }, { placeholder: T("um livro de horas, um saquinho de ossos, um caderno…", "a book of hours, a little bag of bones, a notebook…") }));
   }
   function passoCartas(p) {
@@ -1927,6 +1936,14 @@
   var imprimindo = false;
   window.addEventListener("beforeprint", function () { if (atual()) { imprimindo = true; preenche(); } $$("textarea", ficha).forEach(cresce); });
   window.addEventListener("afterprint", function () { if (imprimindo) { imprimindo = false; preenche(); } });
+  // A altura das caixas de texto depende da largura (rodar o telemóvel, mudar a janela) e das letras, que podem chegar depois.
+  var larguraAntes = window.innerWidth, esperaLargura = 0;
+  function cresceTodas() { $$("textarea", ficha).forEach(function (t) { if (t.offsetParent) cresce(t); }); }
+  window.addEventListener("resize", function () {
+    if (window.innerWidth === larguraAntes) return;   // só mudou a altura: o teclado ou a barra do browser
+    larguraAntes = window.innerWidth; clearTimeout(esperaLargura); esperaLargura = setTimeout(cresceTodas, 80);
+  });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", cresceTodas);
   $("#efeitos").addEventListener("click", function (e) {
     var p = atual();
     if (!p) return;

@@ -3190,7 +3190,7 @@ window.GM_DADOS =
     "nome": "Ester",
     "povo": "judeu",
     "genero": "f",
-    "livro": false
+    "livro": true
    },
    {
     "nome": "Abraão",

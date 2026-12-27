@@ -485,11 +485,72 @@ table.gm-dif td:first-child { color: var(--ochre); }
   .gm-juntar-ficha { grid-column: 1 / -1; }
   .painel { padding: 0 .9rem; }
 }
+/* telemóvel deitado: as duas barras ficam numa linha cada, para sobrar ecrã */
+@media (max-width: 47.99rem) and (max-height: 26rem) { .gm-tab { flex-direction: row; gap: .4rem; min-height: 2.4rem; } }
+@media (min-width: 40rem) and (max-width: 47.99rem) and (max-height: 26rem) {
+  .gm-hud-in { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "fear rol cd"; padding-block: .3rem .4rem; }
+  .gm-hud-cd { max-width: 7rem; }
+}
+@media (min-width: 34rem) and (max-width: 39.99rem) and (max-height: 26rem) {
+  .gm-hud-in { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "fear rol cd"; padding-block: .3rem .4rem; }
+  .gm-hud-rotulo { display: none; }
+  .gm-hud-cd { max-width: 2.2rem; }   /* só a ampulheta */
+}
+/* o telemóvel mais pequeno deitado (480 px): a mesma linha, mais apertada */
+@media (min-width: 29rem) and (max-width: 33.99rem) and (max-height: 26rem) {
+  .gm-hud-in { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "fear rol cd"; gap: .3rem; padding: .3rem .35rem .4rem; }
+  .gm-hud-rotulo { display: none; }
+  .gm-hud-fear { padding: 0; gap: 0; }
+  .gm-hud-fear .gm-passo { width: 2.1rem; }
+  .gm-hud-num { padding: 0 .1rem; }
+  .gm-rolagem { gap: .2rem; }
+  .gm-res { padding-inline: 0; }
+  .gm-res b { font-size: .78rem; }
+  .gm-res span { font-size: .66rem; }
+  .gm-hud-cd { max-width: 1.9rem; padding-inline: .4rem; }   /* só a ampulheta */
+}
+/* telemóvel maior deitado: a Fear vai para a linha dos separadores */
+@media (min-width: 48rem) and (max-width: 64rem) and (max-height: 28rem) {
+  .gm-hud-in { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tabs fear undo" "rol rol cd"; gap: .35rem .6rem; padding-block: .3rem .4rem; }
+  .gm-tabs { flex-wrap: nowrap; gap: 0; }
+  .gm-tab { font-size: .9rem; padding-inline: .5rem; }
+  .gm-tab svg { display: none; }
+  .gm-fear-faixa { display: none; }   /* não cabe: fica «Fear N ⌄ − +» */
+  .gm-hud-fear { justify-self: end; }
+  .gm-hud-cd { max-width: 18rem; }
+  .gm-fear-mais { left: auto; right: 0; width: min(25rem, 80vw); max-height: calc(100vh - 4.5rem); overflow-y: auto; }
+}
 @media (max-width: 22rem) {
   .gm-hud-rotulo { display: none; }
   .gm-res b { font-size: .78rem; }
   .gm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Só com a letra do browser muito aumentada (vem depois das outras larguras, para lhes ganhar): na barra e nos separadores,
+   os botões têm medidas fixas e os rótulos seguem a largura do ecrã; se crescessem com a letra, tapavam-se uns aos outros. */
+@media (max-width: 19rem) {
+  .gm-hud-in { gap: 6px; padding: 6px 8px 8px; }
+  .gm-hud .gm-passo, .gm-hud .gm-desfazer { width: 40px; height: 40px; min-height: 0; }
+  .gm-hud .gm-passo svg, .gm-hud .gm-desfazer svg, .gm-hud-cd svg { width: 20px; height: 20px; }
+  .gm-hud-num { min-height: 40px; padding: 0 2px; }
+  .gm-hud-num output { font-size: min(1.3rem, 32px); }
+  .gm-hud-cd { width: 40px; max-width: 40px; min-height: 40px; padding: 0; justify-content: center; }
+  .gm-hud-cd [data-barra-cd] { display: none; }   /* só a ampulheta */
+  .gm-rolagem { gap: 4px; }
+  .gm-res { min-height: 44px; padding: 2px 0; }
+  .gm-res b { font-size: min(.78rem, 4.2vw); }
+  .gm-res span { font-size: min(.7rem, 3.5vw); }
+  .gm-tab { flex-direction: column; gap: 1px; min-height: 0; padding-block: 4px; font-size: min(.75rem, 4.4vw); }
+  .gm-tab svg { width: 24px; height: 24px; }
+  .gm-pcs { flex-wrap: wrap; }
+  .gm-fear-ctl { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: center; }   /* o número por cima do − e do + */
+  .gm-fear-num { grid-row: 1; grid-column: 1 / -1; }
+  .gm-passo-grande { width: 3rem; height: 3rem; }
+  .painel > summary { font-size: min(.85rem, 6.4vw); overflow-wrap: anywhere; }
+  .gm-form { grid-template-columns: minmax(0, 1fr); }
+  .gm-form > * { grid-column: 1; }
+}
+/* a mesma letra com o telemóvel deitado: a barra de cima deixa de ficar presa, para sobrar ecrã */
+@media (max-height: 13rem) { .gm-hud { position: static; } }
 
 @media (prefers-reduced-motion: reduce) {
   .gm-toast, .gm-medidor span, .gm-passo, .gm-fear-chip, .gm-fear-barra i, .gm-hud-seta, .gm-hud-num { transition: none; }
@@ -497,8 +558,10 @@ table.gm-dif td:first-child { color: var(--ochre); }
 }
 
 @media print {
+  :root { --gm-campo: #fff; --gm-borda: #999; --gm-fear: 160 24 48; }
   .gm-hud, .gm-toast, .gm-form, .gm-acoes, .gm-dano, .gm-abas, .gm-regras-barra, .gm-juntar-form, .gm-novo { display: none !important; }
-  .gm-painel[hidden] { display: grid !important; }
+  .gm-painel, .gm-painel[hidden] { display: block !important; }
+  .box:has(> .gm-juntar-form) { display: none; }
   body { padding-bottom: 0; }
   .painel { break-inside: avoid; }
 }

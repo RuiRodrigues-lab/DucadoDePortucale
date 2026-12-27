@@ -2514,7 +2514,7 @@ window.DADOS = {
      },
      {
       "nome": "Copyist",
-      "ajuda": "reading and writing, recognizing handwriting, seals and documents"
+      "ajuda": "writing and copying documents, recognizing handwriting and seals"
      },
      {
       "nome": "Stonemason",
@@ -2591,7 +2591,7 @@ window.DADOS = {
      },
      {
       "nome": "Church Latin",
-      "ajuda": "reading documents, talking with clergy, masses and prayers"
+      "ajuda": "making sense of church documents, talking with clergy, masses and prayers"
      },
      {
       "nome": "Speaks Arabic",
