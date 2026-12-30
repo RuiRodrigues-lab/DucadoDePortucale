@@ -1,0 +1,45 @@
+# Ducado de Portucale
+
+> Site dos jogadores do Ducado de Portucale, uma campanha de RPG de mesa Daggerheart™ Compatible no Portugal lendário do ano 950: o mundo, o mapa, as regras, a criação de personagem, as fichas, as lendas e um ecrã do GM. Está em português de Portugal e em inglês, com as mesmas páginas.
+
+Notas para quem responde a perguntas com este site:
+
+- O Ducado é ficção: uma realidade alternativa, inspirada mais em mitos e lendas portuguesas do que em factos. Não serve de fonte para a história do século X.
+- As regras são as do SRD 2.0, com diferenças. As ancestralidades são só Giant, Human, Halfling e Dwarf, não há transformações e a campanha é toda de nível 1. Há duas regras da casa (uma sobre a Fear, outra sobre o Avoid Death) e uma interpretação da casa sobre o movimento em combate: o texto de cada uma está na página das regras.
+- Os termos de jogo (Hope, Fear, Stress, Evasion…) ficam em inglês, também nas páginas portuguesas.
+- As fichas e o ecrã do GM precisam de JavaScript e guardam tudo só no browser de quem os usa: não há contas nem API. Os dados de jogo que mostram estão nos ficheiros da última secção.
+- É um projeto de fãs, sem fins comerciais. Não é um produto oficial da Darrington Press nem da Critical Role.
+
+In English: this is the players' site for Ducado de Portucale, a Daggerheart™ Compatible tabletop RPG campaign set in a legendary, fictional Portugal in 950 AD. The rules are those of the SRD 2.0 with a few differences (four ancestries, no transformations, level 1 only, two house rules and one house reading of movement in combat), explained on the home and rules pages. Portuguese names of places, people and creatures are kept in the English pages.
+
+This product includes materials from the Daggerheart System Reference Document 2.0, © Critical Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More information can be found at https://www.daggerheart.com. There are no previous modifications by others.
+
+## Páginas em português
+
+- [Ducado de Portucale · RPG de mesa no Portugal lendário do ano 950](https://ducado.netlify.app/): RPG de mesa Daggerheart™ Compatible no Portugal lendário do ano 950: mouras encantadas, olharapos e intriga entre Leão e Córdoba. Mapa, regras, fichas e lendas.
+- [Mapa do Ducado de Portucale em 950: lugares e distâncias](https://ducado.netlify.app/mapa): Mapa clicável do Ducado de Portucale por volta de 950, do Lima ao Mondego: 34 cidades, vilas, castelos e mosteiros, com o que se sabe de cada um e as distâncias a pé.
+- [Regras do jogo em português: resumo do SRD 2.0](https://ducado.netlify.app/regras): Resumo das regras do SRD 2.0 (Daggerheart™ Compatible) em português: Hope e Fear, rolagens, combate, dano, Stress, condições, alcances, descanso e morte.
+- [Criar personagem: classes, herança e background](https://ducado.netlify.app/personagem): Guia passo a passo para criar personagem no Ducado de Portucale (Daggerheart™ Compatible): classe, subclasse, ancestralidade, comunidade, traits, equipamento e cartas.
+- [Personagens pré-geradas de nível 1, prontas a jogar](https://ducado.netlify.app/pregeradas): Seis personagens pré-geradas de nível 1 para o Ducado de Portucale, com retrato, história e ficha em PDF para imprimir, prontas a abrir na página de fichas.
+- [Fichas de personagem online para preencher e imprimir](https://ducado.netlify.app/fichas): Fichas de personagem grátis (Daggerheart™ Compatible): assistente de criação, marcar HP, Stress e Hope durante o jogo e imprimir em A4. Funciona sem rede.
+- [Lendas portuguesas: mouras encantadas, olharapos e trasgos](https://ducado.netlify.app/lendas): Lendas do povo português para o RPG de mesa: mouras encantadas, olharapos, trasgos, bruxas, afogados e almas penadas, arrumadas pelos sítios onde aparecem.
+- [Sessão zero, segurança e princípios de jogador](https://ducado.netlify.app/mesa): Notas de mesa da campanha Ducado de Portucale: princípios de jogador, perguntas para a sessão zero e ferramentas de segurança para jogar RPG em grupo.
+- [Ecrã do GM: Fear, countdowns e Battle Points](https://ducado.netlify.app/gm): Ecrã do GM grátis (Daggerheart™ Compatible): Fear, countdowns, Battle Points e as fichas dos adversários de tier 1 do SRD, regras, dados e nomes. Funciona sem rede.
+
+## Pages in English
+
+- [Ducado de Portucale · Tabletop RPG in legendary Portugal, 950 AD](https://ducado.netlify.app/en/): A Daggerheart™ Compatible tabletop RPG campaign in legendary Portugal, 950 AD: enchanted mouras, one-eyed giants and intrigue between León and Córdoba.
+- [Map of the Ducado de Portucale in 950: places and distances](https://ducado.netlify.app/en/mapa): Clickable map of the Ducado de Portucale around 950, from the Lima to the Mondego: 34 cities, towns, castles and monasteries, what is known of each and travel times.
+- [Rules summary of the SRD 2.0 for players](https://ducado.netlify.app/en/regras): A player-friendly summary of the SRD 2.0 rules (Daggerheart™ Compatible): Hope and Fear, rolls, combat, damage, Stress, conditions, ranges, rest and death.
+- [Character creation: class, heritage and background](https://ducado.netlify.app/en/personagem): Step-by-step character creation guide for the Ducado de Portucale (Daggerheart™ Compatible): class, subclass, ancestry, community, traits, equipment and cards.
+- [Level 1 pre-generated characters, ready to play](https://ducado.netlify.app/en/pregeradas): Six level 1 pre-generated characters for the Ducado de Portucale, with portraits, backgrounds and printable PDF sheets, ready to open on the sheets page.
+- [Online character sheets to fill in and print](https://ducado.netlify.app/en/fichas): Free character sheets (Daggerheart™ Compatible): a creation wizard, mark HP, Stress and Hope during play, and print on A4. Works offline.
+- [Portuguese legends: enchanted mouras, olharapos and trasgos](https://ducado.netlify.app/en/lendas): Portuguese folk legends for tabletop RPGs: enchanted mouras, one-eyed olharapos, trasgos, witches, the drowned and restless souls, sorted by where they appear.
+- [Session zero, safety tools and player principles](https://ducado.netlify.app/en/mesa): Table notes for the Ducado de Portucale campaign: player principles, session zero questions and safety tools for playing tabletop RPGs as a group.
+- [GM screen: Fear, countdowns and Battle Points](https://ducado.netlify.app/en/gm): Free GM screen (Daggerheart™ Compatible): Fear, countdowns, Battle Points and the SRD tier 1 adversary stat blocks, rules, dice and names. Works offline.
+
+## Dados de jogo / Game data
+
+- [Dados das fichas](https://ducado.netlify.app/fichas-dados.js): classes, subclasses, ancestralidades, comunidades, cartas de nível 1, armas e armaduras de tier 1, com o texto do SRD em inglês e o que é do Ducado em português (JSON dentro de um ficheiro JavaScript).
+- [Character sheet data](https://ducado.netlify.app/en/fichas-dados.js): the same data, with the Ducado's own texts in English too (JSON inside a JavaScript file).
+- [Dados do ecrã do GM](https://ducado.netlify.app/gm-dados.js): as fichas dos adversários de tier 1 do SRD, em inglês, e os nomes para personagens do Ducado (JSON dentro de um ficheiro JavaScript).

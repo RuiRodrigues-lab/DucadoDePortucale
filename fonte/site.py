@@ -1,6 +1,6 @@
 # Gera as páginas do site dos jogadores (../docs/) a partir de paginas/ e de posicoes.json,
 # a versão inglesa das mesmas páginas (../docs/en/, a partir de en/), o en/manifest.json,
-# o robots.txt e o sitemap.xml (com as datas de datas.json) para os motores de busca,
+# o robots.txt e o sitemap.xml (com as datas de datas.json) para os motores de busca, o llms.txt para os assistentes de IA,
 # e o service worker (../docs/sw.js) que guarda o site para funcionar sem rede (PWA).
 # Uso: python -I site.py                  (os caminhos são relativos a esta pasta)
 #      python -I site.py --ingles-em-dia  (depois de pôr o inglês em dia com o português: ver EM_DIA, mais abaixo)
@@ -652,6 +652,47 @@ open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8", newline="\n").write
     f"# Gerado por fonte/site.py. Os motores de busca podem ver o site todo; o sitemap diz que páginas há.\nUser-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
 print("escrito sitemap.xml e robots.txt")
 
+# ---------- llms.txt: o site em poucas linhas, para os assistentes de IA (o formato é o do llmstxt.org, v2.1) ----------
+# O título, o resumo e as notas são daqui; a lista das páginas sai das PAGES, com os mesmos títulos e descrições.
+# As regras da casa não se repetem aqui por extenso, para não ficarem diferentes das páginas: diz-se quais são e onde estão.
+
+
+def llms_paginas(lingua):
+    return "\n".join(f"- [{titulo.removesuffix(' · ' + NOME)}]({url(fname, lingua)}): {desc}" for fname, titulo, desc, *_ in PAGES[lingua])
+
+
+open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8", newline="\n").write(f"""# {NOME}
+
+> Site dos jogadores do {NOME}, uma campanha de RPG de mesa Daggerheart™ Compatible no Portugal lendário do ano 950: o mundo, o mapa, as regras, a criação de personagem, as fichas, as lendas e um ecrã do GM. Está em português de Portugal e em inglês, com as mesmas páginas.
+
+Notas para quem responde a perguntas com este site:
+
+- O Ducado é ficção: uma realidade alternativa, inspirada mais em mitos e lendas portuguesas do que em factos. Não serve de fonte para a história do século X.
+- As regras são as do SRD 2.0, com diferenças. As ancestralidades são só Giant, Human, Halfling e Dwarf, não há transformações e a campanha é toda de nível 1. Há duas regras da casa (uma sobre a Fear, outra sobre o Avoid Death) e uma interpretação da casa sobre o movimento em combate: o texto de cada uma está na página das regras.
+- Os termos de jogo (Hope, Fear, Stress, Evasion…) ficam em inglês, também nas páginas portuguesas.
+- As fichas e o ecrã do GM precisam de JavaScript e guardam tudo só no browser de quem os usa: não há contas nem API. Os dados de jogo que mostram estão nos ficheiros da última secção.
+- É um projeto de fãs, sem fins comerciais. Não é um produto oficial da Darrington Press nem da Critical Role.
+
+In English: this is the players' site for {NOME}, a Daggerheart™ Compatible tabletop RPG campaign set in a legendary, fictional Portugal in 950 AD. The rules are those of the SRD 2.0 with a few differences (four ancestries, no transformations, level 1 only, two house rules and one house reading of movement in combat), explained on the home and rules pages. Portuguese names of places, people and creatures are kept in the English pages.
+
+This product includes materials from the Daggerheart System Reference Document 2.0, © Critical Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More information can be found at https://www.daggerheart.com. There are no previous modifications by others.
+
+## Páginas em português
+
+{llms_paginas("pt")}
+
+## Pages in English
+
+{llms_paginas("en")}
+
+## Dados de jogo / Game data
+
+- [Dados das fichas]({SITE}fichas-dados.js): classes, subclasses, ancestralidades, comunidades, cartas de nível 1, armas e armaduras de tier 1, com o texto do SRD em inglês e o que é do Ducado em português (JSON dentro de um ficheiro JavaScript).
+- [Character sheet data]({SITE}en/fichas-dados.js): the same data, with the Ducado's own texts in English too (JSON inside a JavaScript file).
+- [Dados do ecrã do GM]({SITE}gm-dados.js): as fichas dos adversários de tier 1 do SRD, em inglês, e os nomes para personagens do Ducado (JSON dentro de um ficheiro JavaScript).
+""")
+print("escrito llms.txt")
+
 # ---------- service worker (PWA): guarda tudo o que está em docs/ para funcionar sem rede ----------
 SW = r'''// Service worker do site dos jogadores: guarda o site no telemóvel ou no computador para funcionar sem rede.
 // GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro da cópia (a lista FICHEIROS);
@@ -762,11 +803,11 @@ def fora_da_copia(f):
     vai buscá-lo quando for preciso): os PDFs (são para descarregar e ficam no aparelho), as imagens de partilha (só as
     redes sociais as veem), as letras latin-ext (servem só a nomes escritos nas fichas), menos a do texto normal, que
     desenha o † da lista de nomes do ecrã do GM, os PNG e JPG que têm um WebP ao lado (as páginas mostram o WebP; ficam
-    para os browsers antigos) e o que é só para os motores de busca."""
+    para os browsers antigos) e o que é só para os motores de busca e para os assistentes de IA."""
     return bool(f.endswith(".pdf") or f.startswith("img/partilha")
                 or (f.endswith("-latin-ext.woff2") and f != "fontes/alegreya-sans-400-latin-ext.woff2")
                 or (f.endswith((".png", ".jpg")) and os.path.exists(os.path.join(OUT, f.rsplit(".", 1)[0] + ".webp")))
-                or re.fullmatch(r"google[0-9a-f]+\.html|robots\.txt|sitemap\.xml", f))
+                or re.fullmatch(r"google[0-9a-f]+\.html|robots\.txt|sitemap\.xml|llms\.txt", f))
 
 
 ficheiros = sorted(f for f in (os.path.relpath(os.path.join(d, x), OUT).replace(os.sep, "/")
