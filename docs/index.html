@@ -37,8 +37,12 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="index.html">Ducado de Portucale</a>
-    <nav class="site-nav" aria-label="Menu principal"><ul><li><a href="index.html" aria-current="page">Início</a></li><li><a href="mapa.html">Mapa</a></li><li><a href="regras.html">Regras</a></li><li><a href="personagem.html">Personagem</a></li><li><a href="pregeradas.html">Pré-geradas</a></li><li><a href="fichas.html">Fichas</a></li><li><a href="lendas.html">Lendas</a></li><li><a href="mesa.html">À mesa</a></li><li><a href="gm.html">GM</a></li></ul></nav>
-    <nav class="lingua" aria-label="Língua"><a href="index.html" hreflang="pt-PT" lang="pt-PT" title="Português" aria-current="true">PT</a><a href="en/index.html" hreflang="en" lang="en" title="English">EN</a></nav>
+    <button type="button" class="cab-botao procura-botao" id="procura-abrir" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" aria-label="Procurar no site" title="Procurar (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5"/></svg></button>
+    <button type="button" class="cab-botao menu-botao" id="menu-botao" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span class="barras" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <div class="menu" id="menu">
+      <nav class="site-nav" aria-label="Menu principal"><ul><li><a href="index.html" aria-current="page">Início</a></li><li><a href="mapa.html">Mapa</a></li><li><a href="regras.html">Regras</a></li><li><a href="personagem.html">Personagem</a></li><li><a href="pregeradas.html">Pré-geradas</a></li><li><a href="fichas.html">Fichas</a></li><li><a href="lendas.html">Lendas</a></li><li><a href="mesa.html">À mesa</a></li><li><a href="gm.html">GM</a></li></ul></nav>
+      <nav class="lingua" aria-label="Língua"><a href="index.html" hreflang="pt-PT" lang="pt-PT" title="Português" aria-current="true">PT</a><a href="en/index.html" hreflang="en" lang="en" title="English">EN</a></nav>
+    </div>
   </div>
 </header>
 <main class="wrap">
@@ -152,5 +156,6 @@
   </div>
 </footer>
 <script src="site.js" defer></script>
+<script src="procura.js" defer></script>
 </body>
 </html>

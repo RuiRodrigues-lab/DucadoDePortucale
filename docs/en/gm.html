@@ -36,8 +36,12 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="index.html">Ducado de Portucale</a>
-    <nav class="site-nav" aria-label="Main menu"><ul><li><a href="index.html">Home</a></li><li><a href="mapa.html">Map</a></li><li><a href="regras.html">Rules</a></li><li><a href="personagem.html">Character</a></li><li><a href="pregeradas.html">Pre-gens</a></li><li><a href="fichas.html">Sheets</a></li><li><a href="lendas.html">Legends</a></li><li><a href="mesa.html">At the table</a></li><li><a href="gm.html" aria-current="page">GM</a></li></ul></nav>
-    <nav class="lingua" aria-label="Language"><a href="../gm.html" hreflang="pt-PT" lang="pt-PT" title="Português">PT</a><a href="gm.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav>
+    <button type="button" class="cab-botao procura-botao" id="procura-abrir" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5"/></svg></button>
+    <button type="button" class="cab-botao menu-botao" id="menu-botao" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span class="barras" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <div class="menu" id="menu">
+      <nav class="site-nav" aria-label="Main menu"><ul><li><a href="index.html">Home</a></li><li><a href="mapa.html">Map</a></li><li><a href="regras.html">Rules</a></li><li><a href="personagem.html">Character</a></li><li><a href="pregeradas.html">Pre-gens</a></li><li><a href="fichas.html">Sheets</a></li><li><a href="lendas.html">Legends</a></li><li><a href="mesa.html">At the table</a></li><li><a href="gm.html" aria-current="page">GM</a></li></ul></nav>
+      <nav class="lingua" aria-label="Language"><a href="../gm.html" hreflang="pt-PT" lang="pt-PT" title="Português">PT</a><a href="gm.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav>
+    </div>
   </div>
 </header>
 <main class="wrap wide">
@@ -239,7 +243,7 @@
   <section id="luta" class="gm-painel" role="tabpanel" aria-labelledby="tab-luta">
     <h2 class="gm-sr">Fight</h2>
     <div class="gm-duas-col">
-      <div class="box">
+      <div id="battle-points" class="box">
         <div class="gm-topo">
           <h3>Battle Points</h3>
           <p class="gm-bp-total"><strong id="bp-gasto">0</strong> of <strong id="bp-orcamento">14</strong> <span id="bp-resto" class="gm-mini"></span></p>
@@ -270,7 +274,7 @@
         </details>
       </div>
 
-      <div class="box">
+      <div id="juntar-adversarios" class="box">
         <h3>Add adversaries</h3>
         <form id="adv-srd" class="gm-juntar-form">
           <label class="gm-campo gm-juntar-ficha">SRD stat block (tier 1)
@@ -777,7 +781,7 @@
         </div>
         <div class="gm-saida" id="dados-saida" aria-live="polite"></div>
       </form>
-      <div class="box">
+      <div id="nomes-do-ducado" class="box">
         <h3>Names of the Ducado</h3>
         <p class="note">Name (d100), “son/daughter of” (d12) and, if you like, a nickname (d20), as on the names sheet.</p>
         <div class="gm-acoes">
@@ -801,6 +805,7 @@
   </div>
 </footer>
 <script src="../site.js" defer></script>
+<script src="../procura.js" defer></script>
 <script src="../gm-dados.js" defer></script>
 <script src="../gm.js" defer></script>
 </body>

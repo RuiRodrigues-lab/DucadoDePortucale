@@ -35,8 +35,12 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="index.html">Ducado de Portucale</a>
-    <nav class="site-nav" aria-label="Menu principal"><ul><li><a href="index.html">Início</a></li><li><a href="mapa.html">Mapa</a></li><li><a href="regras.html">Regras</a></li><li><a href="personagem.html">Personagem</a></li><li><a href="pregeradas.html">Pré-geradas</a></li><li><a href="fichas.html">Fichas</a></li><li><a href="lendas.html" aria-current="page">Lendas</a></li><li><a href="mesa.html">À mesa</a></li><li><a href="gm.html">GM</a></li></ul></nav>
-    <nav class="lingua" aria-label="Língua"><a href="lendas.html" hreflang="pt-PT" lang="pt-PT" title="Português" aria-current="true">PT</a><a href="en/lendas.html" hreflang="en" lang="en" title="English">EN</a></nav>
+    <button type="button" class="cab-botao procura-botao" id="procura-abrir" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" aria-label="Procurar no site" title="Procurar (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5"/></svg></button>
+    <button type="button" class="cab-botao menu-botao" id="menu-botao" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span class="barras" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <div class="menu" id="menu">
+      <nav class="site-nav" aria-label="Menu principal"><ul><li><a href="index.html">Início</a></li><li><a href="mapa.html">Mapa</a></li><li><a href="regras.html">Regras</a></li><li><a href="personagem.html">Personagem</a></li><li><a href="pregeradas.html">Pré-geradas</a></li><li><a href="fichas.html">Fichas</a></li><li><a href="lendas.html" aria-current="page">Lendas</a></li><li><a href="mesa.html">À mesa</a></li><li><a href="gm.html">GM</a></li></ul></nav>
+      <nav class="lingua" aria-label="Língua"><a href="lendas.html" hreflang="pt-PT" lang="pt-PT" title="Português" aria-current="true">PT</a><a href="en/lendas.html" hreflang="en" lang="en" title="English">EN</a></nav>
+    </div>
   </div>
 </header>
 <main class="wrap">
@@ -64,31 +68,31 @@
   <section id="aguas">
     <h2 class="section-head">Nas fontes e nas águas</h2>
     <div class="cards">
-      <article class="card">
+      <article id="moura-encantada" class="card">
         <div class="card-top"><strong>Moura encantada</strong><span class="chip">Fontes e castros</span></div>
         <p>Uma donzela encantada há séculos, que guarda um tesouro junto a uma fonte, um penedo ou um castro. Quando a ameaçam, mostra-se como serpente.</p>
       </article>
-      <article class="card">
+      <article id="ondinas-e-tagides" class="card">
         <div class="card-top"><strong>Ondinas e tágides</strong><span class="chip">Rios e lagoas</span></div>
         <p>Espíritos das águas com forma de mulher. Cantam aos viajantes e puxam-nos para o fundo.</p>
       </article>
-      <article class="card">
+      <article id="afogados" class="card">
         <div class="card-top"><strong>Afogados</strong><span class="chip">Rios em cheia</span></div>
         <p>Mortos do rio, inchados e cobertos de lodo, que saem da água nas noites de cheia.</p>
       </article>
-      <article class="card">
+      <article id="maria-da-manta-e-maria-gancha" class="card">
         <div class="card-top"><strong>Maria da Manta e Maria Gancha</strong><span class="chip">Poços e rios</span></div>
         <p>Papões das águas. A Maria da Manta tem cornos, fogo nos olhos e uma manta negra encharcada; a Maria Gancha puxa com um gancho. Atraem as crianças para a beira da água e afogam-nas.</p>
       </article>
-      <article class="card">
+      <article id="hira" class="card">
         <div class="card-top"><strong>Hirã</strong><span class="chip">Rochas da costa</span></div>
         <p>Uma rapariga de cabeça muito grande e corpo franzino que, aos doze anos, se torna serpente e vai viver para o mar. Encontra-se nas rochas: uma serpente do mar de cabeça enorme.</p>
       </article>
-      <article class="card">
+      <article id="coca" class="card">
         <div class="card-top"><strong>Coca</strong><span class="chip">Grutas junto aos rios</span></div>
         <p>Uma serpe de escamas verdes e asas pequenas que guarda o ninho nas grutas dos rios e cospe fogo.</p>
       </article>
-      <article class="card">
+      <article id="fogachos" class="card">
         <div class="card-top"><strong>Fogachos</strong><span class="chip">Pauis e caminhos</span></div>
         <p>Luzes que dançam à noite nos caminhos e nos pauis, e levam quem as segue para o lodo.</p>
       </article>
@@ -98,35 +102,35 @@
   <section id="serras">
     <h2 class="section-head">Nas serras e nos montes</h2>
     <div class="cards">
-      <article class="card">
+      <article id="olharapo" class="card">
         <div class="card-top"><strong>Olharapo</strong><span class="chip">Grutas e penedias</span></div>
         <p>Um gigante de um só olho que vive nas grutas da serra e come gado, e gente.</p>
       </article>
-      <article class="card">
+      <article id="olhapins" class="card">
         <div class="card-top"><strong>Olhapins</strong><span class="chip">Trás-os-Montes</span></div>
         <p>Duendes pequenos com quatro olhos, dois na cara e dois na nuca, que veem tudo à volta. Andam em bando, de funda na mão. Há quem os confunda com o olharapo.</p>
       </article>
-      <article class="card">
+      <article id="corredor-do-fado" class="card">
         <div class="card-top"><strong>Corredor do fado</strong><span class="chip">Noites de lua</span></div>
         <p>Um homem que, nas noites de lua, "corre o fado" em forma de lobo, por sete lugares cada noite. De dia não se lembra de nada.</p>
       </article>
-      <article class="card">
+      <article id="peeira" class="card">
         <div class="card-top"><strong>Peeira</strong><span class="chip">Com os lobos</span></div>
         <p>Uma rapariga que anda com os lobos e fala com eles. Protege a alcateia e castiga quem a caça. Há quem diga que também corre o fado.</p>
       </article>
-      <article class="card">
+      <article id="corrilario" class="card">
         <div class="card-top"><strong>Corrilário</strong><span class="chip">Caminhos de noite</span></div>
         <p>Um cão negro e magro, de olhos acesos, que segue os viajantes de noite e anda em matilha. Diz-se que é a alma de um corredor do fado que morreu antes de o acabar.</p>
       </article>
-      <article class="card">
+      <article id="cabra-cabriola" class="card">
         <div class="card-top"><strong>Cabra Cabriola</strong><span class="chip">Aldeias da serra</span></div>
         <p>Uma cabra enorme de cornos retorcidos que, dizem, entra nas casas para comer as crianças desobedientes.</p>
       </article>
-      <article class="card">
+      <article id="jas" class="card">
         <div class="card-top"><strong>Jãs</strong><span class="chip">Soutos e carvalhais</span></div>
         <p>Fadas guerreiras dos bosques, que defendem os soutos e as árvores antigas.</p>
       </article>
-      <article class="card">
+      <article id="galhardo" class="card">
         <div class="card-top"><strong>Galhardo</strong><span class="chip">Pontes e caminhos</span></div>
         <p>Um dos nomes do diabo. Faz pontes e caminhos numa só noite e cobra como paga a primeira alma que os atravessa.</p>
       </article>
@@ -136,19 +140,19 @@
   <section id="caminhos">
     <h2 class="section-head">Nos caminhos e nas encruzilhadas</h2>
     <div class="cards">
-      <article class="card">
+      <article id="almajonas" class="card">
         <div class="card-top"><strong>Almajonas</strong><span class="chip">Caminhos e adros</span></div>
         <p>Mulheres altíssimas, vestidas de branco, com o dobro da altura de uma pessoa, que aparecem de noite nos caminhos e nos adros. O povo diz que são almas penadas.</p>
       </article>
-      <article class="card">
+      <article id="balborinho" class="card">
         <div class="card-top"><strong>Balborinho</strong><span class="chip">Encruzilhadas</span></div>
         <p>Um remoinho de pó e palha que se levanta às horas abertas, ao meio-dia e à meia-noite. Lá dentro ouvem-se as almas de quem mudou marcos ou roubou a água ao vizinho.</p>
       </article>
-      <article class="card">
+      <article id="rosemunho" class="card">
         <div class="card-top"><strong>Rosemunho</strong><span class="chip">Campo aberto</span></div>
         <p>Um remoinho grande, muito maior do que o balborinho, que arranca telhados e leva o que encontra.</p>
       </article>
-      <article class="card">
+      <article id="bruxas-do-saba" class="card">
         <div class="card-top"><strong>Bruxas do sabá</strong><span class="chip">Encruzilhadas, à meia-noite</span></div>
         <p>Bruxas que fizeram pacto e se reúnem no sabá, na serra e nas encruzilhadas, à meia-noite, com gente da aldeia de cara pintada.</p>
       </article>
@@ -158,15 +162,15 @@
   <section id="mortos">
     <h2 class="section-head">Nos adros, nas mamoas e nos castros</h2>
     <div class="cards">
-      <article class="card">
+      <article id="bisarma" class="card">
         <div class="card-top"><strong>Bisarma</strong><span class="chip">Vales e mamoas</span></div>
         <p>Um fantasma enorme, feito de névoa, que se ergue sobre os vales ao cair da noite e canta com uma voz terrível.</p>
       </article>
-      <article class="card">
+      <article id="medos" class="card">
         <div class="card-top"><strong>Medos</strong><span class="chip">Onde houve má morte</span></div>
         <p>Aparições sem forma que se juntam nos sítios onde alguém morreu de má morte.</p>
       </article>
-      <article class="card">
+      <article id="homem-de-pedra" class="card">
         <div class="card-top"><strong>Homem de pedra</strong><span class="chip">Serra da Freita</span></div>
         <p>Na serra de Arouca há pedras que "parem" pedras. Às vezes, dizem, parem um homem de pedra que anda.</p>
       </article>
@@ -176,23 +180,23 @@
   <section id="casa">
     <h2 class="section-head">Em casa, de noite</h2>
     <div class="cards">
-      <article class="card">
+      <article id="bicho-papao" class="card">
         <div class="card-top"><strong>Bicho-papão</strong><span class="chip">Camas e palheiros</span></div>
         <p>Uma sombra comprida com dedos a mais, que vive debaixo das camas e nos palheiros e leva quem anda sozinho de noite.</p>
       </article>
-      <article class="card">
+      <article id="tardo" class="card">
         <div class="card-top"><strong>Tardo</strong><span class="chip">À cabeceira</span></div>
         <p>Uma pessoa que, de noite, toma a forma de um animal (um burro, um cão, um gato…) e se senta no peito de quem dorme, dando-lhe pesadelos.</p>
       </article>
-      <article class="card">
+      <article id="trasgos" class="card">
         <div class="card-top"><strong>Trasgos</strong><span class="chip">Casas e moinhos</span></div>
         <p>Duendes pequenos de barrete vermelho que entram nas casas e nos moinhos. Uns só fazem partidas; outros, os maus, são perigosos.</p>
       </article>
-      <article class="card">
+      <article id="joao-pestana" class="card">
         <div class="card-top"><strong>João Pestana</strong><span class="chip">Hora de dormir</span></div>
         <p>O sono em pessoa. Quando chega, os olhos fecham-se e as pestanas juntam-se, por isso nenhuma criança o vê. As mães chamam por ele. Não é mau.</p>
       </article>
-      <article class="card">
+      <article id="besta-fera" class="card">
         <div class="card-top"><strong>Besta-fera</strong><span class="chip">Onde houve pacto</span></div>
         <p>Uma besta negra que cheira a enxofre e só aparece onde alguém fez pacto com o diabo.</p>
       </article>
@@ -213,5 +217,6 @@
   </div>
 </footer>
 <script src="site.js" defer></script>
+<script src="procura.js" defer></script>
 </body>
 </html>

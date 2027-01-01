@@ -182,8 +182,8 @@
     window.scrollTo(0, Math.max(0, y));
     h.style.scrollBehavior = "";
   }
-  // A posição do ecrã em que o separador aberto começa logo abaixo da barra de cima.
-  function inicioPaineis() { return $(E.sep).getBoundingClientRect().top + window.pageYOffset - hud.offsetHeight - 12; }
+  // A posição do ecrã em que o separador aberto começa logo abaixo da barra de cima (que, no telemóvel, está por baixo do cabeçalho do site).
+  function inicioPaineis() { return $(E.sep).getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(hud).top) || 0) - hud.offsetHeight - 12; }
   function mostraSep(id, foca) {
     if (SEPARADORES.indexOf(id) < 0) id = "sessao";
     var antes = E.sep;
@@ -223,7 +223,8 @@
     if (!p) return false;
     mostraSep(p.id);
     if (alvo.tagName === "DETAILS") alvo.open = true;
-    if (alvo === p) { if (window.pageYOffset > inicioPaineis()) rolaPara(inicioPaineis()); }
+    if (alvo === quadro && larga.matches) abreMais();       // no computador o quadro da Fear não se vê: o que tem está no painel da faixa
+    if (alvo === p || !alvo.offsetHeight) { if (window.pageYOffset > inicioPaineis()) rolaPara(inicioPaineis()); }
     else alvo.scrollIntoView({ block: "start" });
     return true;
   }
@@ -409,8 +410,11 @@
     if (larga.matches) numHud.setAttribute("aria-expanded", "false");
     if (dentro) numHud.focus();   // quem usa o teclado não perde o sítio
   }
+  // Os separadores também mudam: no telemóvel são uma barra presa em baixo, e têm de estar fora da barra de cima.
+  var separadores = $("gm-tabs"), hudDentro = hud.querySelector(".gm-hud-in");
   function arruma() {
     fechaMais();
+    if (larga.matches) hudDentro.insertBefore(separadores, hudDentro.firstChild); else hud.parentNode.insertBefore(separadores, hud);
     pecas.forEach(function (p) { (larga.matches ? mais : quadro).appendChild(p); });
     if (larga.matches) numHud.setAttribute("aria-expanded", "false"); else numHud.removeAttribute("aria-expanded");
   }
@@ -1091,6 +1095,7 @@
   document.documentElement.classList.add("gm-js");
   var h0 = "";
   try { h0 = decodeURIComponent(location.hash.slice(1)); } catch (x) { h0 = ""; }
+  medeHud();                          // antes do salto: é a altura da barra que diz onde ele pára
   if (!vaiPara(h0)) mostraSep(E.sep);
   // depois de usada, a âncora sai do endereço: ao recarregar, o ecrã abre no separador onde se estava
   else if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);

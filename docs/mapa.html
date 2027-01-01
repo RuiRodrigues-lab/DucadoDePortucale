@@ -35,8 +35,12 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="index.html">Ducado de Portucale</a>
-    <nav class="site-nav" aria-label="Menu principal"><ul><li><a href="index.html">Início</a></li><li><a href="mapa.html" aria-current="page">Mapa</a></li><li><a href="regras.html">Regras</a></li><li><a href="personagem.html">Personagem</a></li><li><a href="pregeradas.html">Pré-geradas</a></li><li><a href="fichas.html">Fichas</a></li><li><a href="lendas.html">Lendas</a></li><li><a href="mesa.html">À mesa</a></li><li><a href="gm.html">GM</a></li></ul></nav>
-    <nav class="lingua" aria-label="Língua"><a href="mapa.html" hreflang="pt-PT" lang="pt-PT" title="Português" aria-current="true">PT</a><a href="en/mapa.html" hreflang="en" lang="en" title="English">EN</a></nav>
+    <button type="button" class="cab-botao procura-botao" id="procura-abrir" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" aria-label="Procurar no site" title="Procurar (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5"/></svg></button>
+    <button type="button" class="cab-botao menu-botao" id="menu-botao" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span class="barras" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <div class="menu" id="menu">
+      <nav class="site-nav" aria-label="Menu principal"><ul><li><a href="index.html">Início</a></li><li><a href="mapa.html" aria-current="page">Mapa</a></li><li><a href="regras.html">Regras</a></li><li><a href="personagem.html">Personagem</a></li><li><a href="pregeradas.html">Pré-geradas</a></li><li><a href="fichas.html">Fichas</a></li><li><a href="lendas.html">Lendas</a></li><li><a href="mesa.html">À mesa</a></li><li><a href="gm.html">GM</a></li></ul></nav>
+      <nav class="lingua" aria-label="Língua"><a href="mapa.html" hreflang="pt-PT" lang="pt-PT" title="Português" aria-current="true">PT</a><a href="en/mapa.html" hreflang="en" lang="en" title="English">EN</a></nav>
+    </div>
   </div>
 </header>
 <main class="wrap wide">
@@ -69,7 +73,7 @@
 
   <section id="lugares">
     <h2 class="section-head">Lugares</h2>
-    <h3>Cidades</h3>
+    <h3 id="cidades">Cidades</h3>
     <div class="place-list">
       <article class="card place" id="lugar-portucale" data-cat="cidade">
         <div class="card-top"><strong>Portucale</strong><span class="chip">Cidade</span></div>
@@ -114,7 +118,7 @@
         <p><a href="#mapa" class="ver-no-mapa" data-lugar="lugar-chaves">Ver no mapa</a></p>
       </article>
     </div>
-    <h3>Vilas</h3>
+    <h3 id="vilas">Vilas</h3>
     <div class="place-list">
       <article class="card place" id="lugar-vimaranes" data-cat="vila">
         <div class="card-top"><strong>Vimaranes</strong><span class="chip">Vila</span></div>
@@ -182,7 +186,7 @@
         <p><a href="#mapa" class="ver-no-mapa" data-lugar="lugar-casconha">Ver no mapa</a></p>
       </article>
     </div>
-    <h3>Aldeias</h3>
+    <h3 id="aldeias">Aldeias</h3>
     <div class="place-list">
       <article class="card place" id="lugar-quinta-de-azevedo" data-cat="aldeia">
         <div class="card-top"><strong>Quinta de Azevedo</strong><span class="chip">Aldeia</span></div>
@@ -223,7 +227,7 @@
         <p><a href="#mapa" class="ver-no-mapa" data-lugar="lugar-alavario">Ver no mapa</a></p>
       </article>
     </div>
-    <h3>Outros lugares</h3>
+    <h3 id="outros-lugares">Outros lugares</h3>
     <div class="place-list">
       <article class="card place" id="lugar-dume" data-cat="outro">
         <div class="card-top"><strong>Dume</strong><span class="chip">Castelo, mosteiro ou ruína</span></div>
@@ -332,13 +336,13 @@
       <table class="compact">
         <thead><tr><th>Lugar</th><th>Porquê</th></tr></thead>
         <tbody>
-          <tr><td>Santiago de Compostela</td><td>Destino dos peregrinos que atravessam o Ducado</td></tr>
-          <tr><td>Celanova</td><td>Mosteiro na Galiza, ligado ao bispo Rosendo</td></tr>
-          <tr><td>Tui</td><td>Bispado logo a norte do Minho; as terras do bispo descem até ao Lima, e o Souto dos Magos fica nelas</td></tr>
-          <tr><td>León</td><td>A corte do rei Ramiro II e de Ordonho III</td></tr>
-          <tr><td>Salamanca</td><td>Onde se estuda</td></tr>
-          <tr><td>Córdoba</td><td>Capital do Califado; a melhor escola da Península</td></tr>
-          <tr><td>Tortosa</td><td>Terra da Ordem da Machadinha</td></tr>
+          <tr id="santiago-de-compostela"><td>Santiago de Compostela</td><td>Destino dos peregrinos que atravessam o Ducado</td></tr>
+          <tr id="celanova"><td>Celanova</td><td>Mosteiro na Galiza, ligado ao bispo Rosendo</td></tr>
+          <tr id="tui"><td>Tui</td><td>Bispado logo a norte do Minho; as terras do bispo descem até ao Lima, e o Souto dos Magos fica nelas</td></tr>
+          <tr id="leon"><td>León</td><td>A corte do rei Ramiro II e de Ordonho III</td></tr>
+          <tr id="salamanca"><td>Salamanca</td><td>Onde se estuda</td></tr>
+          <tr id="cordoba"><td>Córdoba</td><td>Capital do Califado; a melhor escola da Península</td></tr>
+          <tr id="tortosa"><td>Tortosa</td><td>Terra da Ordem da Machadinha</td></tr>
         </tbody>
       </table>
     </div>
@@ -352,5 +356,6 @@
   </div>
 </footer>
 <script src="site.js" defer></script>
+<script src="procura.js" defer></script>
 </body>
 </html>

@@ -3,19 +3,19 @@
    No telemóvel (até 48rem) os separadores passam para uma barra fixa em baixo, ao alcance do polegar. */
 
 /* A barra de cima tapa o topo do ecrã: os saltos e o foco do teclado param abaixo dela (a altura vem do gm.js) */
-html { scroll-padding-top: calc(var(--gm-hud, 7rem) + .75rem); }
+html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 /* Cores só deste ecrã: o fundo dos campos, a borda roxa da barra de cima e a Fear em canais (para as transparências) */
 :root { --gm-campo: #150f26; --gm-borda: #5b3fa0; --gm-fear: 242 122 140; }
 [hidden] { display: none !important; }
 .gm-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.gm-hud svg, .gm-procura svg, .gm-fear svg { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none; }
+.gm-hud svg, .gm-tabs svg, .gm-procura svg, .gm-fear svg { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none; }
 
 /* Cabeçalho mais curto: o ecrã é uma ferramenta */
 .gm-cabeca { gap: .6rem; }
 .gm-cabeca .lead { font-size: 1.05rem; color: var(--muted); max-width: 46rem; }
 
 /* ---------------------------------------------------------------- barra de cima */
-.gm-hud { position: sticky; top: 0; z-index: 20; margin-top: -1.6rem; }
+.gm-hud { position: sticky; top: var(--cab); z-index: 20; margin-top: -1.6rem; }   /* no telemóvel, por baixo do cabeçalho do site (--cab, no estilo.css) */
 .gm-hud-in {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tabs undo" "fear fear" "rol cd";
   align-items: center; gap: .55rem 1rem; padding: .55rem .8rem;
@@ -466,9 +466,9 @@ table.gm-dif td:first-child { color: var(--ochre); }
   .gm-res span { font-size: .72rem; }
   .gm-hud-cd { padding: .2rem .55rem; font-size: .85rem; }
 
-  /* os separadores numa barra fixa em baixo */
+  /* os separadores numa barra fixa em baixo (o gm.js tira-os da barra de cima, que também se prende: uma barra presa dentro de outra já deu erros em Safaris antigos) */
   .gm-tabs {
-    position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
+    position: fixed; z-index: 20; left: 0; right: 0; bottom: 0;
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .2rem;
     padding: .3rem max(.3rem, env(safe-area-inset-right, 0px)) calc(.3rem + env(safe-area-inset-bottom, 0px)) max(.3rem, env(safe-area-inset-left, 0px));
     background: var(--header); border-top: 1px solid var(--gm-borda); box-shadow: 0 -6px 18px rgba(0, 0, 0, .45);
@@ -485,7 +485,8 @@ table.gm-dif td:first-child { color: var(--ochre); }
   .gm-juntar-ficha { grid-column: 1 / -1; }
   .painel { padding: 0 .9rem; }
 }
-/* telemóvel deitado: as duas barras ficam numa linha cada, para sobrar ecrã */
+/* telemóvel deitado: as duas barras ficam numa linha cada, para sobrar ecrã, e o cabeçalho do site não se prende */
+@media (max-width: 64rem) and (max-height: 28rem) { :root { --cab: 0px; } .site-header { position: relative; } .menu { max-height: calc(100vh - var(--cab-linha) - 1px); } }
 @media (max-width: 47.99rem) and (max-height: 26rem) { .gm-tab { flex-direction: row; gap: .4rem; min-height: 2.4rem; } }
 @media (min-width: 40rem) and (max-width: 47.99rem) and (max-height: 26rem) {
   .gm-hud-in { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "fear rol cd"; padding-block: .3rem .4rem; }
@@ -559,7 +560,7 @@ table.gm-dif td:first-child { color: var(--ochre); }
 
 @media print {
   :root { --gm-campo: #fff; --gm-borda: #999; --gm-fear: 160 24 48; }
-  .gm-hud, .gm-toast, .gm-form, .gm-acoes, .gm-dano, .gm-abas, .gm-regras-barra, .gm-juntar-form, .gm-novo { display: none !important; }
+  .gm-hud, .gm-tabs, .gm-toast, .gm-form, .gm-acoes, .gm-dano, .gm-abas, .gm-regras-barra, .gm-juntar-form, .gm-novo { display: none !important; }
   .gm-painel, .gm-painel[hidden] { display: block !important; }
   .box:has(> .gm-juntar-form) { display: none; }
   body { padding-bottom: 0; }

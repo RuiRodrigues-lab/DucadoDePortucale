@@ -1,14 +1,16 @@
 # Gera as páginas do site dos jogadores (../docs/) a partir de paginas/ e de posicoes.json,
 # a versão inglesa das mesmas páginas (../docs/en/, a partir de en/), o en/manifest.json,
 # o robots.txt e o sitemap.xml (com as datas de datas.json) para os motores de busca, o llms.txt para os assistentes de IA,
+# o índice da procura (../docs/procura-dados.js e ../docs/en/procura-dados.js),
 # e o service worker (../docs/sw.js) que guarda o site para funcionar sem rede (PWA).
 # Uso: python -I site.py                  (os caminhos são relativos a esta pasta)
 #      python -I site.py --ingles-em-dia  (depois de pôr o inglês em dia com o português: ver EM_DIA, mais abaixo)
 # SÓ material para jogadores: nada de segredos aqui.
-# estilo.css, site.js, manifest.json, _headers (os cabeçalhos de segurança do Netlify) e img/ ficam em ../docs/
+# estilo.css, site.js, procura.js, manifest.json, _headers (os cabeçalhos de segurança do Netlify) e img/ ficam em ../docs/
 # e não são gerados aqui; mas, quando mudam, corre-se este script outra vez para o sw.js mudar de versão
 # e os browsers os irem buscar.
 import sys, os, json, re, html, hashlib, datetime
+from html.parser import HTMLParser
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "paginas")
@@ -119,8 +121,12 @@ def page(fname, title, desc, body, wide=False, lingua="pt"):
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="index.html">Ducado de Portucale</a>
-    <nav class="site-nav" aria-label="{'Main menu' if en else 'Menu principal'}"><ul>{nav}</ul></nav>
-    <nav class="lingua" aria-label="{'Language' if en else 'Língua'}">{seletor}</nav>
+    <button type="button" class="cab-botao procura-botao" id="procura-abrir" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" aria-label="{'Search the site' if en else 'Procurar no site'}" title="{'Search' if en else 'Procurar'} (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5"/></svg></button>
+    <button type="button" class="cab-botao menu-botao" id="menu-botao" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span class="barras" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <div class="menu" id="menu">
+      <nav class="site-nav" aria-label="{'Main menu' if en else 'Menu principal'}"><ul>{nav}</ul></nav>
+      <nav class="lingua" aria-label="{'Language' if en else 'Língua'}">{seletor}</nav>
+    </div>
   </div>
 </header>
 <main class="wrap{' wide' if wide else ''}">
@@ -136,6 +142,7 @@ def page(fname, title, desc, body, wide=False, lingua="pt"):
   </div>
 </footer>
 <script src="{R}site.js" defer></script>
+<script src="{R}procura.js" defer></script>
 {body_extra}</body>
 </html>
 """
@@ -588,12 +595,173 @@ PAGES = {"pt": [
      read_en("gm.body.html"), True),
 ]}
 assert [p[0] for p in PAGES["pt"]] == [p[0] for p in PAGES["en"]] == [h for h, _ in MENU["pt"]] == [h for h, _ in MENU["en"]]
+
+# ---------- o índice da procura (procura-dados.js, que o procura.js lê quando se abre a procura) ----------
+# Sai do corpo das páginas, por isso nunca diz nada que não esteja nelas e não há uma segunda lista para manter: cada
+# secção, cartão (lugar, lenda, comunidade…), quadro e linha de algumas tabelas é uma entrada, com o texto que é só seu.
+# Cada entrada abre no seu sítio da página: as que ainda não têm id ganham um aqui, tirado do título português, e o
+# inglês usa os mesmos (o seletor de língua leva a âncora).
+SO_A_PAGINA = {"fichas.html"}                         # a ficha só se vê com uma personagem aberta: não há sítio para onde saltar
+# As tabelas em que cada linha é uma coisa que se procura pelo nome: (página, secção) e quais das tabelas dela (None: todas).
+# No passo 7 são a dos ofícios e a dos saberes: as outras são exemplos e sugestões por classe, que ficam no texto.
+LINHAS = {("personagem.html", "passo-1"): None, ("personagem.html", "passo-7"): (1, 2), ("regras.html", "especiais"): None,
+          ("regras.html", "alcances"): None, ("mapa.html", "fora"): None}
+# Outras palavras que levam à entrada com este título: quem não sabe o termo inglês do jogo procura-o em português, e há
+# quem procure pelo singular ou pelo que quer fazer. (Os lugares também respondem pelo nome de hoje: Porto, Guimarães…)
+TAMBEM = {"pt": {
+    "Bard": "bardo", "Druid": "druida", "Guardian": "guardião", "Ranger": "patrulheiro", "Rogue": "ladino", "Seraph": "serafim",
+    "Sorcerer": "feiticeiro", "Warrior": "guerreiro", "Wizard": "mago", "Assassin": "assassino", "Warlock": "bruxo", "Witch": "bruxa",
+    "Anões": "anão anã", "\"Hobbits\"": "pequenos", "Hope e Fear": "esperança medo", "Hope": "esperança", "Fear": "medo",
+    "Reaction roll": "reação", "Avoid Death": "pvp", "Hidden": "escondido", "Restrained": "preso agarrado", "Vulnerable": "vulnerável", "Dano, HP, Armor e Stress": "vida armadura ferimentos",
+    "Traits": "atributos", "Combate": "iniciativa ataque", "Alcances": "distância", "Descanso e downtime": "descansar dormir acampar",
+    "Morte": "morrer", "Experiences": "perícias habilidades", "Ouro": "dinheiro moedas", "Ecrã do GM": "mestre",
+    "Notas de mesa": "one-shot", "Fichas de personagem": "imprimir exportar importar assistente"}, "en": {
+    "Small folk": "hobbit", "Avoid Death": "pvp", "Character sheets": "print export import wizard", "Experiences": "skills", "Gold": "money coins"}}
+VAZIAS = {"meta", "link", "br", "img", "hr", "input", "source", "col", "wbr", "path"}
+JUNTO = {"a", "b", "strong", "em", "i", "span", "small", "abbr", "output", "sup", "sub"}      # tags que não separam palavras
+FORA_DO_TEXTO = {"nav", "button", "form", "select", "label", "script", "svg", "dialog", "figure", "thead", "h1", "h2"}
+FORA_CLASSES = {"card-top", "chip", "dist", "eyebrow", "step-head", "ver-no-mapa", "pregen-acoes", "pregen-tracos", "pregen-topo", "gm-sr", "gm-novo", "gm-topo",
+                "gm-fear-cabeca", "gm-fear-pe", "gm-fear-rest", "gm-fear-ctl", "gm-vazio", "gm-saida", "gm-regras-barra"}
+
+
+class Arvore(HTMLParser):
+    """O corpo de uma página numa árvore simples: cada nó é um dicionário com a tag, os atributos, os filhos e a posição no texto."""
+    def __init__(self, t):
+        super().__init__()
+        self.linhas = [0] + [m.end() for m in re.finditer("\n", t)]
+        self.raiz = self.no = dict(tag="", a={}, cl=set(), f=[], pai=None, pos=0)
+        self.feed(t)
+
+    def handle_starttag(self, tag, attrs):
+        l, c = self.getpos(); a = dict(attrs)
+        n = dict(tag=tag, a=a, cl=set((a.get("class") or "").split()), f=[], pai=self.no, pos=self.linhas[l - 1] + c)
+        self.no["f"].append(n)
+        if tag not in VAZIAS: self.no = n
+
+    def handle_endtag(self, tag):
+        if tag not in VAZIAS: self.no = self.no["pai"]
+
+    def handle_data(self, d): self.no["f"].append(d)
+
+
+def nos(n):
+    for x in n["f"]:
+        if isinstance(x, dict):
+            yield x; yield from nos(x)
+
+
+def limpo(s): return re.sub(r"\s+([,.;:!?)])", r"\1", re.sub(r"\s+", " ", s)).strip(" ·:")
+
+
+def texto(n, saltar=()):
+    """O texto que se lê num nó, sem os botões, os títulos e as entradas que estão lá dentro (saltar)."""
+    if isinstance(n, str): return n
+    if any(n is s for s in saltar) or n["tag"] in FORA_DO_TEXTO or n["cl"] & FORA_CLASSES or n["a"].get("aria-hidden") == "true" or "hidden" in n["a"]: return " "
+    if n["tag"] == "tr":
+        c = [limpo("".join(texto(x, saltar) for x in td["f"])) for td in n["f"] if isinstance(td, dict)]
+        return c[0] + ": " + " · ".join(c[1:]) + " · "
+    t = "".join(texto(x, saltar) for x in n["f"])
+    if n["tag"] in ("h3", "h4", "dt", "summary") or (n["tag"] == "span" and "qs" in n["pai"]["cl"]): return " " + t + ": "
+    if n["tag"] in ("li", "p", "dd", "td") and t.strip() and not re.search(r"[.,!?:;…·]\s*$", t): return " " + t + " · "
+    return t if n["tag"] in JUNTO and n["pai"]["cl"] != {"gm-duas"} and not (n["tag"] == "span" and n["pai"]["tag"] == "li") else " " + t + " "
+
+
+def titulo(n): return limpo("".join(x if isinstance(x, str) else titulo(x) for x in n["f"]))
+def curto(s): return re.split(r" ?[(:]", s)[0]                  # "Alcances (mapa sem grelha)" → "Alcances"
+
+
+def entrada_de(n, fname, seccao, tabela):
+    """Se o nó é uma entrada da procura: (o nó do título, o subtítulo, os nós com o texto); senão, None."""
+    def primeiro(cond): return next((x for x in nos(n) if cond(x)), None)
+    if n["tag"] == "section" and fname != "gm.html":
+        h = primeiro(lambda x: x["tag"] == "h2"); return h and (h, "", n["f"])
+    if n["tag"] == "article" and "card" in n["cl"]:
+        ch = primeiro(lambda x: "chip" in x["cl"]); return primeiro(lambda x: x["tag"] == "strong"), titulo(ch) if ch else "", n["f"]
+    if n["tag"] == "article" and "pregen" in n["cl"]:
+        return primeiro(lambda x: x["tag"] == "h2"), titulo(primeiro(lambda x: x["tag"] == "li")), n["f"]
+    if (n["tag"] == "details" and "painel" in n["cl"]) or (n["tag"] == "div" and "box" in n["cl"]):
+        h = primeiro(lambda x: x["tag"] == "h3"); return h and (h, "", n["f"])
+    if n["tag"] == "h3" and n["pai"]["tag"] == "section":       # um subtítulo: o texto é o que vem a seguir, até ao próximo
+        irmaos = n["pai"]["f"]; i = next(k for k, x in enumerate(irmaos) if x is n) + 1; seg = []
+        while i < len(irmaos) and not (isinstance(irmaos[i], dict) and irmaos[i]["tag"] == "h3"): seg.append(irmaos[i]); i += 1
+        return n, "", seg
+    if n["tag"] == "tr" and n["pai"]["tag"] == "tbody" and (fname, seccao) in LINHAS and tabela in (LINHAS[fname, seccao] or (tabela,)):
+        c = [x for x in n["f"] if isinstance(x, dict)]; return c[0], "", c[1:]
+    return None
+
+
+IDS = {}       # por página, os ids que o português deu às entradas que não tinham
+
+
+def indexa(fname, corpo, lingua):
+    """(o corpo com um id em cada entrada, as entradas da procura): [âncora, título, subtítulo, onde está, texto, outras palavras]."""
+    arv = Arvore(corpo).raiz
+    lead = next(x for x in nos(arv) if "lead" in x["cl"])
+    h1 = titulo(next(x for x in nos(arv) if x["tag"] == "h1"))
+    achados, por_id, conta = [], [], {}
+    usados = {x["a"]["id"] for x in nos(arv) if x["a"].get("id")}
+
+    def anda(n, onde, seccao):
+        sub_ = ""                                                # o subtítulo (h3) por baixo do qual se vai
+        for x in n["f"]:
+            if not isinstance(x, dict): continue
+            if x["tag"] == "table": conta[seccao] = conta.get(seccao, -1) + 1
+            e_ = entrada_de(x, fname, seccao, conta.get(seccao)) if fname not in SO_A_PAGINA else None
+            if e_:
+                achados.append((x, *e_, onde if x["tag"] == "h3" else " · ".join(y for y in (onde, sub_) if y)))
+                if x["tag"] == "h3": sub_ = curto(titulo(x))
+            if e_ and x["tag"] == "section": anda(x, curto(titulo(e_[0])), x["a"].get("id"))
+            elif e_ and x["tag"] in ("div", "article", "details"): anda(x, curto(titulo(e_[0])), seccao)
+            else: anda(x, " · ".join(y for y in (onde, sub_) if y), x["a"].get("id", seccao) if x["tag"] == "section" else seccao)
+    anda(arv, "", None)
+    todos = [x for x, *_ in achados]
+    # um subtítulo não está à volta do seu texto: o que é dele sai do texto da secção
+    de_h3 = [y for x, _, _, seg, _ in achados if x["tag"] == "h3" for y in seg if isinstance(y, dict)]
+    ent = [["", h1, "", "", limpo(titulo(lead)), TAMBEM[lingua].get(h1, "")]]
+    for x, no_tit, sub, seg, onde in achados:
+        tit, ident = titulo(no_tit), x["a"].get("id")
+        saltar = [y for y in todos + (de_h3 if x["tag"] == "section" else []) if y is not x] + [no_tit]
+        txt = limpo(" ".join(texto(y, saltar) for y in seg))
+        if not txt:                                              # só tem outras entradas lá dentro: diz quais são
+            dentro = [y for s in seg if isinstance(s, dict) for y in [s, *nos(s)]]
+            filhos = [(y, titulo(h)) for y, h, *_ in achados if any(y is z for z in dentro)]
+            txt = " · ".join([f for y, f in filhos if y["tag"] == "h3"] or [f for _, f in filhos])
+        if not ident:
+            if lingua == "pt":
+                base = ident = slug(curto(tit)); k = 2
+                while ident in usados: ident = f"{base}-{k}"; k += 1
+                usados.add(ident)
+            else: ident = IDS[fname][len(por_id)]
+            por_id.append((x["pos"] + 1 + len(x["tag"]), ident))
+        hoje_ = next((titulo(y).split(":", 1)[1].strip() for y in nos(x) if "today" in y["cl"]), "") if "place" in x["cl"] else ""
+        ent.append(["#" + ident, tit, sub, onde, txt, hoje_ or TAMBEM[lingua].get(curto(tit), "")])
+    if lingua == "pt": IDS[fname] = [i for _, i in por_id]
+    assert len(por_id) == len(IDS[fname]), f"{fname}: o inglês tem {len(por_id)} entradas da procura sem id, e o português {len(IDS[fname])}"
+    for p, ident in sorted(por_id, reverse=True): corpo = corpo[:p] + f' id="{ident}"' + corpo[p:]
+    return corpo, ent
+
+
+PROCURA = {}
+for lingua, pages in PAGES.items():
+    PROCURA[lingua] = [(f, *indexa(f, b, lingua)) for f, _, _, b, _ in pages]
+    sem = set(TAMBEM[lingua]) - {t for _, _, ent in PROCURA[lingua] for x in ent for t in (x[1], curto(x[1]))}
+    assert not sem, f"TAMBEM ({lingua}): não há nenhuma entrada com o título {sorted(sem)} (o título mudou na página?)"
+    PAGES[lingua] = [(f, t, d, c, w) for (f, t, d, _, w), (_, c, _) in zip(pages, PROCURA[lingua])]
 for lingua, pages in PAGES.items():
     pasta = os.path.join(OUT, LINGUAS[lingua][2])
     os.makedirs(pasta, exist_ok=True)
     for fname, title, desc, b, wide in pages:
         open(os.path.join(pasta, fname), "w", encoding="utf-8", newline="\n").write(page(fname, title, desc, b, wide, lingua))
         print("escrito", LINGUAS[lingua][2] + fname)
+    nomes = dict(MENU[lingua])
+    linhas = [[i, *x] for i, (_, _, ent) in enumerate(PROCURA[lingua]) for x in ent]
+    open(os.path.join(pasta, "procura-dados.js"), "w", encoding="utf-8", newline="\n").write(
+        "// O índice da procura do site. GERADO por fonte/site.py a partir das páginas: não editar à mão.\n"
+        "// Cada entrada: [página, âncora, título, subtítulo, onde está, texto, outras palavras que levam lá].\n"
+        "// This file includes materials from the Daggerheart System Reference Document 2.0, © Critical Role, LLC, under the DPCGL.\n"
+        "window.DUCADO_PROCURA = {\n\"paginas\": " + json.dumps([[f, nomes[f]] for f, *_ in pages], ensure_ascii=False) + ",\n\"entradas\": [\n"
+        + ",\n".join(json.dumps(x, ensure_ascii=False) for x in linhas) + "\n]};\n")
+    print("escrito", LINGUAS[lingua][2] + "procura-dados.js", f"({len(linhas)} entradas)")
 
 # O manifest da versão inglesa: o do português (docs/manifest.json, feito à mão), com a descrição e a língua em inglês.
 # A app instalada a partir das páginas inglesas abre no início inglês (o "./" do en/manifest.json é docs/en/).

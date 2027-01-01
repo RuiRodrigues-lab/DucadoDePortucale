@@ -19,6 +19,29 @@ document.querySelectorAll(".lingua a:not([aria-current])").forEach(function (a) 
   a.addEventListener("click", function () { if (location.hash) a.hash = location.hash; });
 });
 
+// No telemóvel, as três barras abrem e fecham o menu (ver .menu no estilo.css).
+(function () {
+  var cab = document.querySelector(".site-header"), botao = document.getElementById("menu-botao"), menu = document.getElementById("menu");
+  if (!cab || !botao || !menu) return;
+  function poe(aberto) {
+    cab.classList.toggle("menu-aberto", aberto);
+    botao.setAttribute("aria-expanded", aberto ? "true" : "false");
+  }
+  function aberto() { return cab.classList.contains("menu-aberto"); }
+  botao.addEventListener("click", function () { poe(!aberto()); });
+  // fecha com um toque fora dele, com Esc, quando o foco do teclado sai e quando se vai para outra página (ao voltar atrás, está fechado)
+  // (o fundo escuro cobre a página e é do cabeçalho; o clique ouve-se nele e não no document, que no iPhone não recebe os toques no vazio)
+  cab.addEventListener("click", function (e) { if (aberto() && !menu.contains(e.target) && !botao.contains(e.target)) poe(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && aberto()) { poe(false); botao.focus(); } });
+  document.addEventListener("focusin", function (e) { if (aberto() && !menu.contains(e.target) && !botao.contains(e.target)) poe(false); });
+  window.addEventListener("pagehide", function () { poe(false); });
+  // o telemóvel rodou, ou o ecrã deixou de ser de telemóvel e o menu passa a estar sempre à vista (a mesma condição do estilo.css)
+  ["(orientation: landscape)", "(max-width: 47.99rem), (max-width: 64rem) and (max-height: 28rem)"].forEach(function (q) {
+    var m = window.matchMedia(q);
+    if (m.addEventListener) m.addEventListener("change", function () { poe(false); });
+  });
+})();
+
 // Mapa clicável: tocar num lugar mostra a descrição por baixo do mapa.
 (function () {
   var map = document.querySelector(".map");
@@ -127,6 +150,14 @@ document.querySelectorAll(".lingua a:not([aria-current])").forEach(function (a) 
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   });
   if (location.hash.indexOf("#lugar-") === 0) show(location.hash.slice(1), false);
+  // A procura do site leva a um lugar (ou a um grupo de lugares) desta mesma página: se um filtro o esconde, volta-se a "Todos".
+  window.addEventListener("hashchange", function () {
+    var alvo = document.getElementById(location.hash.slice(1));
+    if (!alvo) return;
+    if (alvo.closest("[hidden]")) document.querySelector('.filter[data-filtro="todos"]').click();
+    if (alvo.classList.contains("place")) show(alvo.id, false);
+    alvo.scrollIntoView({ block: "start" });   // o painel que abriu por cima empurrou a lista
+  });
 })();
 
 // Filtros por tipo de lugar (mapa e lista).

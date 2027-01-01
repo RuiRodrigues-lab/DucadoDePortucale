@@ -78,25 +78,163 @@ p { margin: 0; }
 }
 .site-nav a:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
 .site-nav a[aria-current="page"] { opacity: 1; background: rgba(255, 255, 255, .16); font-weight: 700; }
-/* O seletor de língua (PT · EN), no canto de cima à direita do cabeçalho */
-.site-header .inner { position: relative; padding-right: calc(max(16px, env(safe-area-inset-right, 0px)) + 5.75rem); }
+/* O seletor de língua (PT · EN) */
 .lingua {
-  position: absolute; top: .7rem; right: max(16px, env(safe-area-inset-right, 0px));
   display: flex; border: 1px solid rgba(232, 189, 98, .45); border-radius: 999px; overflow: hidden;
   font-family: var(--caps); font-size: .95rem; letter-spacing: .06em; line-height: 1;
 }
 .lingua a { display: block; padding: .5rem .65rem; color: var(--header-fg); text-decoration: none; opacity: .8; }
 .lingua a:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
 .lingua a[aria-current="true"] { opacity: 1; background: rgba(232, 189, 98, .2); font-weight: 700; }
-/* nos telemóveis estreitos o nome do site encolhe um pouco, para caber ao lado do seletor */
-.brand { font-size: clamp(1rem, 5.2vw, 1.35rem); }
-/* em ecrãs largos cabe tudo numa linha: o nome, o menu e o seletor no fim, à direita */
-@media (min-width: 68rem) {
-  .site-header .inner { padding-right: max(16px, env(safe-area-inset-right, 0px)); column-gap: 1rem; }
-  .site-nav { margin-left: auto; }
-  .site-nav a { padding-inline: .55rem; }
-  .lingua { position: static; }
+/* A lupa (abre a procura) e as três barras (abrem o menu no telemóvel) */
+.cab-botao {
+  flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; cursor: pointer;
+  color: var(--header-fg); background: none; border: 0; border-radius: 50%; -webkit-tap-highlight-color: transparent;
 }
+.cab-botao:hover { background: rgba(255, 255, 255, .1); }
+.cab-botao svg { width: 1.35rem; height: 1.35rem; stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none; }
+.menu-botao { display: none; }
+/* Em ecrãs médios: o nome, a lupa e a língua em cima, e o menu por baixo; nos largos, tudo numa linha.
+   O .menu é só a caixa que se abre no telemóvel: aqui, o que tem dentro arruma-se como se ela não existisse. */
+.site-header .inner { max-width: 68rem; }
+.brand { margin-right: auto; }
+.menu { display: contents; }
+.site-nav { order: 1; flex-basis: 100%; }
+.procura-botao { margin: -.3rem -.9rem -.3rem 0; }
+@media (min-width: 72rem) {
+  .site-header .inner { flex-wrap: nowrap; column-gap: 1rem; }
+  .site-nav { order: 0; flex: none; }
+  .site-nav a { padding-inline: .55rem; }
+  .procura-botao { order: 1; margin-inline: -.35rem; }
+  .lingua { order: 2; }
+}
+/* No telemóvel (estreito, ou deitado: largo mas baixo): uma linha só, com o nome, a lupa e as três barras, que viram um X e abrem o menu por cima da página.
+   Fica presa no topo: --cab é a altura dela, que os saltos para uma secção e as outras barras presas (fichas.css, gm.css) descontam. */
+:root { --cab: 0px; --cab-linha: 3.25rem; }
+@media (max-width: 64rem) and (max-height: 28rem) { :root { --cab-linha: 2.75rem; } }      /* deitado: mais baixa, para sobrar ecrã */
+@media (max-width: 19rem) { :root { --cab-linha: 52px; } .cab-botao { width: 44px; height: 44px; } }   /* letra muito aumentada: não cresce com ela */
+@media (max-width: 47.99rem), (max-width: 64rem) and (max-height: 28rem) {
+  :root { --cab: calc(var(--cab-linha) + env(safe-area-inset-top, 0px) + 1px); }
+  html { scroll-padding-top: var(--cab); }
+  .site-header { position: sticky; top: 0; z-index: 30; }
+  .site-header .inner { flex-wrap: nowrap; gap: 0; height: calc(var(--cab-linha) + env(safe-area-inset-top, 0px)); padding-block: env(safe-area-inset-top, 0px) 0; }
+  .brand { font-size: min(5.2vw, 1.35rem); min-width: 0; margin-right: auto; padding-right: .4rem; line-height: 1.25; white-space: nowrap; }
+  .procura-botao { margin: 0; }
+  .menu-botao { display: grid; margin-right: -11px; }
+  .barras { position: relative; width: 1.4rem; height: 1rem; }
+  .barras i { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; border-radius: 2px; background: currentColor; }
+  .barras i:first-child { transform: translateY(-.42rem); }
+  .barras i:last-child { transform: translateY(.42rem); }
+  .menu-aberto .barras i { background: var(--ochre); }
+  .menu-aberto .barras i:first-child { transform: rotate(45deg); }
+  .menu-aberto .barras i:nth-child(2) { opacity: 0; }
+  .menu-aberto .barras i:last-child { transform: rotate(-45deg); }
+
+  .menu {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    padding: .5rem max(16px, env(safe-area-inset-right, 0px)) 1.1rem max(16px, env(safe-area-inset-left, 0px));
+    max-height: calc(100vh - var(--cab)); max-height: calc(100dvh - var(--cab)); overflow-y: auto; overscroll-behavior: contain;   /* se não cabe no ecrã, desliza */
+    background: linear-gradient(180deg, #160d2b, #1c1236); border-bottom: 1px solid #5b3fa0;
+    box-shadow: 0 1px 0 rgba(232, 189, 98, .25), 0 24px 48px rgba(0, 0, 0, .55);
+  }
+  .menu-aberto .menu { display: block; }
+  html:has(.menu-aberto) { overflow: hidden; }   /* com o menu aberto, a página de trás não desliza */
+  /* o resto da página escurece; tocar lá fecha o menu, sem carregar no que está por baixo */
+  .menu-aberto.site-header::before { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(6, 3, 14, .62); }
+  .site-nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0 1.5rem; }
+  .site-nav li { border-bottom: 1px solid rgba(195, 164, 255, .14); }
+  .site-nav a { padding: .7rem 0; font-size: 1.15rem; border-radius: 0; opacity: 1; }
+  .site-nav a:hover { background: rgba(255, 255, 255, .05); }
+  .site-nav a[aria-current="page"] { background: none; color: var(--ochre); }
+  .site-nav a[aria-current="page"]::after { content: ""; float: right; width: .5rem; height: .5rem; margin: .65rem .3rem 0 0; background: var(--ochre); transform: rotate(45deg); }
+  .menu .lingua { width: max-content; margin-top: 1.1rem; font-size: 1.05rem; }
+  .menu .lingua a { padding: .8rem 1.2rem; }
+}
+@media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference), (max-width: 64rem) and (max-height: 28rem) and (prefers-reduced-motion: no-preference) {
+  .barras i { transition: transform .22s cubic-bezier(.3, .8, .3, 1), opacity .12s, background-color .2s; }
+  .menu-aberto .menu > * { animation: menu-entra .22s cubic-bezier(.2, .8, .3, 1); }
+  .menu-aberto.site-header::before { animation: escurece .2s; }
+}
+@keyframes menu-entra { from { opacity: 0; transform: translateY(-.5rem); } }
+@keyframes escurece { from { opacity: 0; } }
+/* nos modos de alto contraste o browser tira os fundos: as barras e o resultado escolhido têm de se ver na mesma */
+@media (forced-colors: active) {
+  .barras i, .menu-aberto .barras i { forced-color-adjust: none; background: ButtonText; }
+  .procura-op[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+/* sem JavaScript não há nada que abra o menu nem a procura: os botões saem e o menu fica à vista */
+@media (scripting: none) {
+  .cab-botao { display: none !important; }
+  :root { --cab: 0px !important; }
+  .site-header { position: static !important; }
+  .menu { display: block !important; position: static !important; max-height: none !important; flex: 1 0 100%; }
+  .site-header .inner { flex-wrap: wrap !important; height: auto !important; padding-block: .6rem !important; }
+}
+
+/* A procura: uma janela por cima da página (no telemóvel, o ecrã todo), feita pelo procura.js */
+.procura {
+  width: min(42rem, calc(100vw - 2rem)); max-width: none; margin: min(12vh, 7rem) auto auto; padding: 0; overflow: hidden;
+  max-height: min(40rem, calc(100vh - min(24vh, 14rem)));
+  color: var(--fg); background: #171029; border: 1px solid #5b3fa0; border-radius: 18px;
+  box-shadow: 0 0 0 1px rgba(232, 189, 98, .18), 0 30px 80px rgba(0, 0, 0, .65);
+}
+.procura[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.procura::backdrop { background: rgba(6, 3, 14, .66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.procura-campo { display: flex; align-items: center; gap: .8rem; padding: .55rem .6rem .55rem 1.2rem; border-bottom: 1px solid var(--line); }
+.procura-campo > svg { flex: none; width: 1.4rem; height: 1.4rem; color: var(--ochre); }
+.procura svg { stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none; }
+.procura input {
+  flex: 1; min-width: 0; height: 3rem; padding: 0; font: inherit; font-size: 1.3rem; color: var(--fg);
+  background: none; border: 0; outline: 0; -webkit-appearance: none; appearance: none;
+}
+.procura input::placeholder { color: var(--muted); opacity: 1; }
+.procura input::-webkit-search-cancel-button { display: none; }
+.procura-fechar { color: var(--muted); }
+.procura-fechar:hover { color: var(--fg); }
+.procura-corpo { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #5b3fa0 transparent; padding: .4rem .6rem .8rem; }
+.procura-grupo > p { font-family: var(--display); font-size: 1.05rem; color: var(--ochre); padding: .9rem .7rem .3rem; }
+.procura-op {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; align-items: baseline; width: 100%;
+  padding: .55rem .7rem; border-radius: 10px; color: var(--fg); text-decoration: none; scroll-margin: 2.6rem .6rem;
+}
+.procura-op b { font-size: 1.08rem; }
+.procura-op small { font-family: var(--caps); font-weight: 500; font-size: .9rem; letter-spacing: .03em; color: var(--indigo); text-align: right; }
+.procura-op span {
+  grid-column: 1 / -1; color: var(--muted); font-size: .98rem; line-height: 1.45;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.procura-op[aria-selected="true"] { background: var(--indigo-soft); box-shadow: inset 3px 0 0 var(--ochre); }
+.procura-op[aria-selected="true"] span { color: #c9bfe0; }
+button.procura-op { font: inherit; font-size: .98rem; text-align: left; color: var(--indigo); background: none; border: 0; cursor: pointer; }
+.procura mark { background: none; color: var(--ochre); font-weight: 700; }
+.procura-aviso { padding: .7rem .7rem 0; color: var(--muted); font-size: .98rem; }
+.procura-vazio { display: grid; gap: .8rem; padding: 1.1rem .7rem .9rem; }
+.procura-vazio > p { color: var(--muted); }
+.procura-vazio > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.procura-vazio button {
+  font: inherit; font-size: 1rem; cursor: pointer; padding: .4rem .95rem; border-radius: 999px;
+  color: var(--fg); background: var(--surface); border: 1px solid var(--line);
+}
+.procura-vazio button:hover { border-color: var(--indigo); }
+.procura-pe { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 1.3rem; min-height: 2.6rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+.procura-pe kbd { font: inherit; color: var(--fg); border: 1px solid var(--line); border-radius: 5px; padding: .05rem .4rem; margin-right: .3rem; background: var(--surface); }
+.procura-pe span + span { margin-left: .9rem; }
+@media (pointer: coarse), (max-width: 47.99rem), (max-width: 64rem) and (max-height: 28rem) { .procura-teclas { display: none; } }
+@media (max-width: 47.99rem), (max-width: 64rem) and (max-height: 28rem) {
+  .procura { width: 100%; height: 100%; max-height: none; margin: 0; border: 0; border-radius: 0; box-shadow: none; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  .procura-campo { padding-left: 1rem; }
+  .procura-corpo { padding-inline: .3rem; }
+  .procura-pe:has(> :empty) { border-color: transparent; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .procura[open] { animation: procura-entra .18s cubic-bezier(.2, .8, .3, 1); }
+  .procura[open]::backdrop { animation: escurece .18s; }
+}
+@keyframes procura-entra { from { opacity: 0; transform: translateY(-.6rem) scale(.985); } }
+/* o sítio onde se chega: fica com uma luz de ouro por uns instantes (as partes das páginas não: já se veem pelo título) */
+.card, .box, .table-scroll tr, h3 { scroll-margin-top: 1rem; }
+:is(.card:not(.place), .box:not(.pregen), .painel, tr, h3):target { animation: achado 2.6s ease-out; }
+@keyframes achado { 0%, 45% { background-color: rgba(232, 189, 98, .2); box-shadow: 0 0 0 2px var(--ochre); } }
 
 /* Corpo das páginas */
 .wrap {

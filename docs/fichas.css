@@ -34,7 +34,7 @@ main.wrap { word-break: break-word; overflow-wrap: anywhere; }   /* word-break: 
 /* Barra por cima da ficha */
 .ficha-area { gap: 1.25rem; }
 .barra-ficha {
-  position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+  position: sticky; top: var(--cab); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
   padding: .6rem 0; background: var(--bg); border-bottom: 1px solid var(--line);
 }
 .barra-ficha .estado { flex: 1 1 0; min-width: 0; color: var(--muted); font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -218,7 +218,13 @@ main.wrap { word-break: break-word; overflow-wrap: anywhere; }   /* word-break: 
 .saltos { display: flex; gap: .15rem; }
 .saltos a { color: var(--muted); text-decoration: none; padding: .3rem .55rem; border-radius: 999px; font-size: .95rem; white-space: nowrap; }
 .saltos a:hover { color: var(--fg); background: rgba(255, 255, 255, .06); }
-#folha-frente, #folha-verso, #cartas { scroll-margin-top: 4.2rem; }
+/* Com a ficha aberta, a página desconta a barra dela: nem os saltos nem o campo com o foco do teclado ficam lá debaixo */
+:root { --barra: 0px; }
+@media screen and (min-width: 19.95rem) {   /* mais estreito, a barra não se prende */
+  html:has(.ficha-area:not([hidden])) { --barra: 4.2rem; scroll-padding-top: calc(var(--cab) + var(--barra)); }
+}
+#personagens, #ficha { scroll-margin-top: calc(1rem - var(--barra)); }   /* estas ficam por cima da barra: não a descontam */
+#folha-frente, #folha-verso, #cartas, #extras { scroll-margin-top: 0; }
 /* O que só sai no papel (as cartas no verso). ".folha .so-impressao" para ganhar a ".folha section { display: grid }";
    em "screen", porque este ficheiro também vale na impressão, onde o fichas-print.css as mostra. */
 @media screen { .so-impressao, .folha .so-impressao { display: none; } }
@@ -325,7 +331,6 @@ main.wrap { word-break: break-word; overflow-wrap: anywhere; }   /* word-break: 
 /* Folhas extra: companheiro, Martial Stances, Beastform (só aparecem quando a classe ou a subclasse as usa) */
 .extras { display: grid; gap: 1.25rem; }
 .folha[hidden], .extras [hidden] { display: none !important; }
-#extras { scroll-margin-top: 4.2rem; }
 .f-comp-topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: center; }
 .f-comp-topo .f-ident { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
 .f-comp-ataque { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }

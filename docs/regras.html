@@ -35,8 +35,12 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="index.html">Ducado de Portucale</a>
-    <nav class="site-nav" aria-label="Menu principal"><ul><li><a href="index.html">Início</a></li><li><a href="mapa.html">Mapa</a></li><li><a href="regras.html" aria-current="page">Regras</a></li><li><a href="personagem.html">Personagem</a></li><li><a href="pregeradas.html">Pré-geradas</a></li><li><a href="fichas.html">Fichas</a></li><li><a href="lendas.html">Lendas</a></li><li><a href="mesa.html">À mesa</a></li><li><a href="gm.html">GM</a></li></ul></nav>
-    <nav class="lingua" aria-label="Língua"><a href="regras.html" hreflang="pt-PT" lang="pt-PT" title="Português" aria-current="true">PT</a><a href="en/regras.html" hreflang="en" lang="en" title="English">EN</a></nav>
+    <button type="button" class="cab-botao procura-botao" id="procura-abrir" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" aria-label="Procurar no site" title="Procurar (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5"/></svg></button>
+    <button type="button" class="cab-botao menu-botao" id="menu-botao" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span class="barras" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <div class="menu" id="menu">
+      <nav class="site-nav" aria-label="Menu principal"><ul><li><a href="index.html">Início</a></li><li><a href="mapa.html">Mapa</a></li><li><a href="regras.html" aria-current="page">Regras</a></li><li><a href="personagem.html">Personagem</a></li><li><a href="pregeradas.html">Pré-geradas</a></li><li><a href="fichas.html">Fichas</a></li><li><a href="lendas.html">Lendas</a></li><li><a href="mesa.html">À mesa</a></li><li><a href="gm.html">GM</a></li></ul></nav>
+      <nav class="lingua" aria-label="Língua"><a href="regras.html" hreflang="pt-PT" lang="pt-PT" title="Português" aria-current="true">PT</a><a href="en/regras.html" hreflang="en" lang="en" title="English">EN</a></nav>
+    </div>
   </div>
 </header>
 <main class="wrap">
@@ -84,7 +88,7 @@
   <section id="hope-fear">
     <h2 class="section-head">Hope e Fear</h2>
     <div class="two-col">
-      <div class="box">
+      <div id="hope" class="box">
         <h3>Hope (a tua)</h3>
         <p>Começas com 2 e podes ter até <strong>6</strong>. Passa de uma sessão para a outra. Gasta-se para:</p>
         <ul class="plain">
@@ -94,7 +98,7 @@
           <li><strong>Hope features:</strong> as da tua classe custam 3 Hope.</li>
         </ul>
       </div>
-      <div class="box">
+      <div id="fear" class="box">
         <h3>Fear (do GM)</h3>
         <p>O GM ganha 1 Fear sempre que alguém rola com Fear, e pode ter até <strong>12</strong>. Gasta-a para fazer jogadas mais fortes, dar o spotlight a mais adversários ou usar as features mais perigosas deles.</p>
         <p class="note">O GM também faz uma jogada quando falhas, quando fazes algo com consequências ou quando olham para ele à espera do que acontece.</p>
@@ -120,10 +124,10 @@
       <table class="compact">
         <thead><tr><th>Rolagem</th><th>Como funciona</th></tr></thead>
         <tbody>
-          <tr><td>Reaction roll</td><td>Só quando um efeito o pede (uma feature de adversário, um perigo, uma magia), por exemplo “Agility Reaction Roll (14)”. <strong>Os ataques normais não pedem reaction roll:</strong> o adversário rola contra a tua Evasion. Não dá Hope nem Fear e ninguém pode usar Help an Ally. Num crítico, ignoras os efeitos que sofrerias mesmo com sucesso (por exemplo, metade do dano ou marcar Stress), mas não ganhas Hope nem limpas Stress.</td></tr>
-          <tr><td>Group action</td><td>Várias personagens fazem algo juntas. Uma lidera e rola; as outras fazem reaction rolls. O líder ganha +1 por cada uma que tiver sucesso e −1 por cada uma que falhar.</td></tr>
-          <tr><td>Tag Team</td><td>3 Hope, uma vez por sessão por jogador. As duas personagens rolam e escolhem um dos resultados para as duas ações. Com Hope, todos os envolvidos ganham 1 Hope; com Fear, o GM ganha 1 Fear por cada um. Num ataque, somam os danos.</td></tr>
-          <tr><td>Spellcast roll</td><td>Usa o teu trait de Spellcast (vem da subclasse). Só se faz quando uma feature o pede. Se pode fazer dano, também é um ataque.</td></tr>
+          <tr id="reaction-roll"><td>Reaction roll</td><td>Só quando um efeito o pede (uma feature de adversário, um perigo, uma magia), por exemplo “Agility Reaction Roll (14)”. <strong>Os ataques normais não pedem reaction roll:</strong> o adversário rola contra a tua Evasion. Não dá Hope nem Fear e ninguém pode usar Help an Ally. Num crítico, ignoras os efeitos que sofrerias mesmo com sucesso (por exemplo, metade do dano ou marcar Stress), mas não ganhas Hope nem limpas Stress.</td></tr>
+          <tr id="group-action"><td>Group action</td><td>Várias personagens fazem algo juntas. Uma lidera e rola; as outras fazem reaction rolls. O líder ganha +1 por cada uma que tiver sucesso e −1 por cada uma que falhar.</td></tr>
+          <tr id="tag-team"><td>Tag Team</td><td>3 Hope, uma vez por sessão por jogador. As duas personagens rolam e escolhem um dos resultados para as duas ações. Com Hope, todos os envolvidos ganham 1 Hope; com Fear, o GM ganha 1 Fear por cada um. Num ataque, somam os danos.</td></tr>
+          <tr id="spellcast-roll"><td>Spellcast roll</td><td>Usa o teu trait de Spellcast (vem da subclasse). Só se faz quando uma feature o pede. Se pode fazer dano, também é um ataque.</td></tr>
         </tbody>
       </table>
     </div>
@@ -170,10 +174,10 @@
   <section id="condicoes">
     <h2 class="section-head">Condições</h2>
     <div class="two-col">
-      <div class="box"><h3>Hidden</h3><p>Ninguém te vê nem sabe onde estás. As rolagens contra ti têm desvantagem. Deixas de estar Hidden se te virem, se apareceres ou se atacares.</p></div>
-      <div class="box"><h3>Restrained</h3><p>Não te podes mover, mas podes agir de onde estás.</p></div>
-      <div class="box"><h3>Vulnerable</h3><p>Todas as rolagens contra ti têm vantagem.</p></div>
-      <div class="box"><h3>Temporárias</h3><p>Uma condição marcada como temporária tira-se com uma ação: normalmente uma rolagem bem-sucedida com o trait certo.</p></div>
+      <div id="hidden" class="box"><h3>Hidden</h3><p>Ninguém te vê nem sabe onde estás. As rolagens contra ti têm desvantagem. Deixas de estar Hidden se te virem, se apareceres ou se atacares.</p></div>
+      <div id="restrained" class="box"><h3>Restrained</h3><p>Não te podes mover, mas podes agir de onde estás.</p></div>
+      <div id="vulnerable" class="box"><h3>Vulnerable</h3><p>Todas as rolagens contra ti têm vantagem.</p></div>
+      <div id="temporarias" class="box"><h3>Temporárias</h3><p>Uma condição marcada como temporária tira-se com uma ação: normalmente uma rolagem bem-sucedida com o trait certo.</p></div>
     </div>
   </section>
 
@@ -184,11 +188,11 @@
       <table class="compact">
         <thead><tr><th>Alcance</th><th>Na história</th><th>Na mesa (até)</th></tr></thead>
         <tbody>
-          <tr><td>Melee</td><td>Ao alcance da mão</td><td>Encostado (até 2,5 cm)</td></tr>
-          <tr><td>Very Close</td><td>Até 3 m</td><td>7,5 cm: mais ou menos o lado curto de uma carta</td></tr>
-          <tr><td>Close</td><td>Até 9 m</td><td>15 cm: mais ou menos um lápis</td></tr>
-          <tr><td>Far</td><td>Até 30 m</td><td>30 cm: mais ou menos o lado comprido de uma folha A4</td></tr>
-          <tr><td>Very Far</td><td>Até 90 m</td><td>Mais de 30 cm, mas ainda dentro da cena</td></tr>
+          <tr id="melee"><td>Melee</td><td>Ao alcance da mão</td><td>Encostado (até 2,5 cm)</td></tr>
+          <tr id="very-close"><td>Very Close</td><td>Até 3 m</td><td>7,5 cm: mais ou menos o lado curto de uma carta</td></tr>
+          <tr id="close"><td>Close</td><td>Até 9 m</td><td>15 cm: mais ou menos um lápis</td></tr>
+          <tr id="far"><td>Far</td><td>Até 30 m</td><td>30 cm: mais ou menos o lado comprido de uma folha A4</td></tr>
+          <tr id="very-far"><td>Very Far</td><td>Até 90 m</td><td>Mais de 30 cm, mas ainda dentro da cena</td></tr>
         </tbody>
       </table>
     </div>
@@ -224,7 +228,7 @@
     <h2 class="section-head">Descanso e downtime</h2>
     <p>Em cada descanso, cada personagem faz <strong>dois downtime moves</strong> (pode repetir o mesmo). Depois de três short rests seguidos, o próximo tem de ser long. Um short rest interrompido não conta; um long rest interrompido conta como short.</p>
     <div class="two-col">
-      <div class="box">
+      <div id="short-rest" class="box">
         <h3>Short rest (cerca de 1 hora)</h3>
         <ul class="plain">
           <li><strong>Tend to Wounds:</strong> limpa 1d4+1 HP a ti ou a um aliado.</li>
@@ -234,7 +238,7 @@
         </ul>
         <p class="note">O "+1" é o tier: a campanha é toda de tier 1. O GM ganha 1d4 Fear.</p>
       </div>
-      <div class="box">
+      <div id="long-rest" class="box">
         <h3>Long rest (várias horas)</h3>
         <ul class="plain">
           <li><strong>Tend to All Wounds:</strong> limpa todos os HP a ti ou a um aliado.</li>
@@ -253,9 +257,9 @@
     <h2 class="section-head">Morte</h2>
     <p>Quando marcas o último HP, escolhes um <strong>death move</strong>:</p>
     <div class="two-col">
-      <div class="box"><h3>Blaze of Glory</h3><p>Fazes uma última ação, que é um crítico automático (com o acordo do GM). Depois, morres.</p></div>
-      <div class="box"><h3>Risk It All</h3><p>Rola os Duality Dice. <strong>Dado de Hope mais alto:</strong> não cais e limpas um total de HP e Stress igual ao valor do dado de Hope, numa combinação à tua escolha (por exemplo, com um 5: 3 HP e 2 Stress). <strong>Dado de Fear mais alto:</strong> morres. <strong>Iguais:</strong> não cais e limpas todo o HP e todo o Stress.</p></div>
-      <div class="box span-all"><h3>Avoid Death</h3><p class="callout"><strong>Regra da casa:</strong> só podes escolher Avoid Death se foi <strong>outro PC</strong> a fazer-te marcar o último HP. Contra adversários, perigos e ambientes, escolhes Blaze of Glory ou Risk It All.</p><p>Ficas inconsciente e a situação piora. Acordas quando um aliado te limpa HP ou depois de um long rest. Rola o dado de Hope: se sair igual ou abaixo do teu nível (1), ganhas uma <strong>cicatriz</strong> e riscas um slot de Hope para sempre.</p></div>
+      <div id="blaze-of-glory" class="box"><h3>Blaze of Glory</h3><p>Fazes uma última ação, que é um crítico automático (com o acordo do GM). Depois, morres.</p></div>
+      <div id="risk-it-all" class="box"><h3>Risk It All</h3><p>Rola os Duality Dice. <strong>Dado de Hope mais alto:</strong> não cais e limpas um total de HP e Stress igual ao valor do dado de Hope, numa combinação à tua escolha (por exemplo, com um 5: 3 HP e 2 Stress). <strong>Dado de Fear mais alto:</strong> morres. <strong>Iguais:</strong> não cais e limpas todo o HP e todo o Stress.</p></div>
+      <div id="avoid-death" class="box span-all"><h3>Avoid Death</h3><p class="callout"><strong>Regra da casa:</strong> só podes escolher Avoid Death se foi <strong>outro PC</strong> a fazer-te marcar o último HP. Contra adversários, perigos e ambientes, escolhes Blaze of Glory ou Risk It All.</p><p>Ficas inconsciente e a situação piora. Acordas quando um aliado te limpa HP ou depois de um long rest. Rola o dado de Hope: se sair igual ou abaixo do teu nível (1), ganhas uma <strong>cicatriz</strong> e riscas um slot de Hope para sempre.</p></div>
     </div>
   </section>
 
@@ -273,5 +277,6 @@
   </div>
 </footer>
 <script src="site.js" defer></script>
+<script src="procura.js" defer></script>
 </body>
 </html>

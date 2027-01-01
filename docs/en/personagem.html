@@ -35,8 +35,12 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="index.html">Ducado de Portucale</a>
-    <nav class="site-nav" aria-label="Main menu"><ul><li><a href="index.html">Home</a></li><li><a href="mapa.html">Map</a></li><li><a href="regras.html">Rules</a></li><li><a href="personagem.html" aria-current="page">Character</a></li><li><a href="pregeradas.html">Pre-gens</a></li><li><a href="fichas.html">Sheets</a></li><li><a href="lendas.html">Legends</a></li><li><a href="mesa.html">At the table</a></li><li><a href="gm.html">GM</a></li></ul></nav>
-    <nav class="lingua" aria-label="Language"><a href="../personagem.html" hreflang="pt-PT" lang="pt-PT" title="Português">PT</a><a href="personagem.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav>
+    <button type="button" class="cab-botao procura-botao" id="procura-abrir" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5"/></svg></button>
+    <button type="button" class="cab-botao menu-botao" id="menu-botao" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span class="barras" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <div class="menu" id="menu">
+      <nav class="site-nav" aria-label="Main menu"><ul><li><a href="index.html">Home</a></li><li><a href="mapa.html">Map</a></li><li><a href="regras.html">Rules</a></li><li><a href="personagem.html" aria-current="page">Character</a></li><li><a href="pregeradas.html">Pre-gens</a></li><li><a href="fichas.html">Sheets</a></li><li><a href="lendas.html">Legends</a></li><li><a href="mesa.html">At the table</a></li><li><a href="gm.html">GM</a></li></ul></nav>
+      <nav class="lingua" aria-label="Language"><a href="../personagem.html" hreflang="pt-PT" lang="pt-PT" title="Português">PT</a><a href="personagem.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav>
+    </div>
   </div>
 </header>
 <main class="wrap">
@@ -74,19 +78,19 @@
       <table>
         <thead><tr><th>Class</th><th>In the Ducado</th></tr></thead>
         <tbody>
-          <tr><td>Bard</td><td>Minstrel, troubadour, teller of legends</td></tr>
-          <tr><td>Druid</td><td>Pagan priest: burial mounds, hillforts, sacred springs. The Church doesn't like you</td></tr>
-          <tr><td>Guardian</td><td>Knight, squire, Order of Santiago</td></tr>
-          <tr><td>Ranger</td><td>Huntsman, hunter, border scout (the Beastbound travels with a dog or a falcon)</td></tr>
-          <tr><td>Rogue</td><td>Thief, spy, convict on the run</td></tr>
-          <tr><td>Seraph</td><td>Someone who works miracles. The Church doesn't know what to do with you yet. Winged Sentinel: the wings are a miraculous apparition</td></tr>
-          <tr><td>Sorcerer</td><td>Innate magic; people are wary of you</td></tr>
-          <tr><td>Warrior</td><td>Soldier, mercenary, Knight of the Hatchet or of Santiago</td></tr>
-          <tr><td>Wizard</td><td>Arcane scholar (Salamanca, Córdoba, Souto dos Magos)</td></tr>
-          <tr><td>Assassin</td><td>Killer for hire or former hangman; the Poisoners are apothecaries</td></tr>
-          <tr><td>Brawler</td><td>Fairground fighter (Juggernaut) or warrior monk (Martial Artist)</td></tr>
-          <tr><td>Warlock</td><td>A pact with a patron: a saint, a moura (an enchanted maiden), a fae being… The priests call it a pact with the devil</td></tr>
-          <tr><td>Witch</td><td>Folk healer or wise woman (Hedge), or witch (Moon). Beware the bishop</td></tr>
+          <tr id="bard"><td>Bard</td><td>Minstrel, troubadour, teller of legends</td></tr>
+          <tr id="druid"><td>Druid</td><td>Pagan priest: burial mounds, hillforts, sacred springs. The Church doesn't like you</td></tr>
+          <tr id="guardian"><td>Guardian</td><td>Knight, squire, Order of Santiago</td></tr>
+          <tr id="ranger"><td>Ranger</td><td>Huntsman, hunter, border scout (the Beastbound travels with a dog or a falcon)</td></tr>
+          <tr id="rogue"><td>Rogue</td><td>Thief, spy, convict on the run</td></tr>
+          <tr id="seraph"><td>Seraph</td><td>Someone who works miracles. The Church doesn't know what to do with you yet. Winged Sentinel: the wings are a miraculous apparition</td></tr>
+          <tr id="sorcerer"><td>Sorcerer</td><td>Innate magic; people are wary of you</td></tr>
+          <tr id="warrior"><td>Warrior</td><td>Soldier, mercenary, Knight of the Hatchet or of Santiago</td></tr>
+          <tr id="wizard"><td>Wizard</td><td>Arcane scholar (Salamanca, Córdoba, Souto dos Magos)</td></tr>
+          <tr id="assassin"><td>Assassin</td><td>Killer for hire or former hangman; the Poisoners are apothecaries</td></tr>
+          <tr id="brawler"><td>Brawler</td><td>Fairground fighter (Juggernaut) or warrior monk (Martial Artist)</td></tr>
+          <tr id="warlock"><td>Warlock</td><td>A pact with a patron: a saint, a moura (an enchanted maiden), a fae being… The priests call it a pact with the devil</td></tr>
+          <tr id="witch"><td>Witch</td><td>Folk healer or wise woman (Hedge), or witch (Moon). Beware the bishop</td></tr>
         </tbody>
       </table>
     </div>
@@ -95,25 +99,25 @@
   <section id="passo-2">
     <div class="step-head"><span class="step-num">2</span><h2>Heritage: ancestry and community</h2></div>
 
-    <h3>Ancestry: people of different sizes</h3>
+    <h3 id="ancestralidade">Ancestry: people of different sizes</h3>
     <p>There are no elves, orcs or other "races": those are legends. Choose one of these four. The features are the SRD's.</p>
     <div class="cards">
-      <article class="card">
+      <article id="gigantes" class="card">
         <div class="card-top"><strong>Giants</strong><span class="chip">Giant</span></div>
         <p class="who">Very tall people. Ignore the card's "one to three eyes".</p>
         <p class="feat"><b>Endurance:</b> +1 Hit Point slot.<br><b>Reach:</b> anything with Melee range becomes Very Close.</p>
       </article>
-      <article class="card">
+      <article id="humanos" class="card">
         <div class="card-top"><strong>Humans</strong><span class="chip">Human</span></div>
         <p class="who">Most of the Ducado's people.</p>
         <p class="feat"><b>High Stamina:</b> +1 Stress slot.<br><b>Adaptability:</b> when you fail a roll that used one of your Experiences, you can mark 1 Stress to reroll.</p>
       </article>
-      <article class="card">
+      <article id="hobbits" class="card">
         <div class="card-top"><strong>Small folk</strong><span class="chip">Halfling</span></div>
         <p class="who">Short people.</p>
         <p class="feat"><b>Luckbringer:</b> at the start of each session, the whole company gains 1 Hope.<br><b>Internal Compass:</b> when you roll a 1 on your Hope Die, you can reroll it.</p>
       </article>
-      <article class="card">
+      <article id="anoes" class="card">
         <div class="card-top"><strong>Dwarves</strong><span class="chip">Dwarf</span></div>
         <p class="who">Short, broad and tough.</p>
         <p class="feat"><b>Thick Skin:</b> when you take Minor damage, you can mark 2 Stress instead of 1 HP.<br><b>Increased Fortitude:</b> spend 3 Hope to halve incoming physical damage.</p>
@@ -121,94 +125,94 @@
     </div>
     <p class="callout"><strong>Mixed ancestry</strong> (SRD rule): the child of parents of different sizes. You take the first feature of one ancestry and the second of the other. Example: a half-giant with Endurance (Giant) and Adaptability (Human).</p>
 
-    <h3>Community: where you come from in the Ducado</h3>
+    <h3 id="comunidade">Community: where you come from in the Ducado</h3>
     <p>Choose the card of the community that raised you. <strong>The feature is the card's, unchanged.</strong> What changes is who you are in the Ducado. Answer one or two questions, or make up your own.</p>
     <div class="cards">
-      <article class="card">
+      <article id="gente-de-linhagem" class="card">
         <div class="card-top"><strong>Noble houses</strong><span class="chip">Highborne</span></div>
         <p class="who">Nobles and lesser lords of the houses of Maia, Baião and Coimbra, and of the Duchess's court.</p>
         <p class="feat"><b>Privilege:</b> advantage when dealing with nobles, negotiating prices or leveraging your name.</p>
         <p class="qs"><span>questions</span>Which noble house do you belong to, and which side is it on, Mumadona's or Gonçalo's? · What family duty did you leave unfulfilled?</p>
       </article>
-      <article class="card">
+      <article id="gente-de-letras" class="card">
         <div class="card-top"><strong>Learned folk</strong><span class="chip">Loreborne</span></div>
         <p class="who">Literate clergy, copyists, students from Salamanca or Córdoba, Jewish physicians, Mozarab scholars.</p>
         <p class="feat"><b>Well-Read:</b> advantage on rolls about the history, culture or politics of a prominent person or place.</p>
         <p class="qs"><span>questions</span>Where did you study, and what forbidden book did you read? · Which teacher taught you to doubt?</p>
       </article>
-      <article class="card">
+      <article id="gente-de-regra" class="card">
         <div class="card-top"><strong>Folk of the rule</strong><span class="chip">Orderborne</span></div>
         <p class="who">Raised in a Benedictine monastery, or in the orders of Santiago or of the Hatchet.</p>
         <p class="feat"><b>Dedicated:</b> write down three sayings or values. Once per rest, when you act in line with one of them, you roll a d20 as your Hope Die.<br><span class="term">E.g.: Ora et labora · Who gives to the poor lends to God · A word given is never taken back · For Santiago!</span></p>
         <p class="qs"><span>questions</span>Which monastery or order raised you? Why are you now traveling with a company that has no lord? · Which oath weighs on you most?</p>
       </article>
-      <article class="card">
+      <article id="gente-da-aldeia" class="card">
         <div class="card-top"><strong>Village folk</strong><span class="chip">Hearthborne</span></div>
         <p class="who">Farmers from the estates and villages, from the towns of the Terra de Santa Maria and the Minho.</p>
         <p class="feat"><b>Close-Knit:</b> once per long rest, spend Hope to give the same amount of Hope to an ally within Far range.</p>
         <p class="qs"><span>questions</span>Which feast or pilgrimage from your homeland would you never miss? · Who there is still waiting for you to come back?</p>
       </article>
-      <article class="card">
+      <article id="serranos" class="card">
         <div class="card-top"><strong>Highlanders</strong><span class="chip">Ridgeborne</span></div>
         <p class="who">Shepherds, hunters and guides from the mountains: Gerês, Marão, Montemuro, Caramulo.</p>
         <p class="feat"><b>Steady:</b> advantage to cross crags and ravines, move through difficult terrain and survive in the hills.</p>
         <p class="qs"><span>questions</span>Which mountains do you come from, and what creature lives there? · What does your village never talk about?</p>
       </article>
-      <article class="card">
+      <article id="gente-das-neves" class="card">
         <div class="card-top"><strong>Snow folk</strong><span class="chip">Frostborne</span></div>
         <p class="who">People who live on the peaks where winter closes the roads: Estrela, Larouco, the summer pastures of Castro Laboreiro.</p>
         <p class="feat"><b>Hardy:</b> whenever you rest, you recover 1 Hit Point.</p>
         <p class="qs"><span>questions</span>Which winter does no one in your family forget? · What do you hear on the peaks on snowstorm nights?</p>
       </article>
-      <article class="card">
+      <article id="gente-do-souto" class="card">
         <div class="card-top"><strong>Grove folk</strong><span class="chip">Wildborne</span></div>
         <p class="who">Charcoal burners, woodcutters and hunters who live in the chestnut groves and oak woods, near the mouras and the jãs (warrior fairies).</p>
         <p class="feat"><b>Lightfoot:</b> you move without a sound; advantage to move without being heard.</p>
         <p class="qs"><span>questions</span>Which old custom does your village keep in hiding? · Which wood or spring does your family protect?</p>
       </article>
-      <article class="card">
+      <article id="gente-do-mar-e-do-rio" class="card">
         <div class="card-top"><strong>Sea and river folk</strong><span class="chip">Seaborne</span></div>
         <p class="who">Fishermen from Portucale's Ribeira (the riverside quarter) and the coast, boatmen of the Douro and the Mondego.</p>
         <p class="feat"><b>Know the Tide:</b> when you roll with Fear, you keep a token (up to your level). Spend them for +1 per token on an action roll. They clear at the end of the session.</p>
         <p class="qs"><span>questions</span>What did you lose to the sea, or to the Northmen? · Which tágide or ondina (water spirit) did you see from the beach?</p>
       </article>
-      <article class="card">
+      <article id="gente-das-salinas" class="card">
         <div class="card-top"><strong>Salt-pan folk</strong><span class="chip">Duneborne</span></div>
         <p class="who">Salt workers and fishermen from the coast's dunes and lagoons, from Alavário (Aveiro) southward.</p>
         <p class="feat"><b>Oasis:</b> during a short rest, you or an ally can reroll a die used for a downtime move and keep the higher result.</p>
         <p class="qs"><span>questions</span>Who owns the salt pans where you worked? · Which boat did you see sink on the sandbar, and what washed up on the beach?</p>
       </article>
-      <article class="card">
+      <article id="gente-das-minas" class="card">
         <div class="card-top"><strong>Mine folk</strong><span class="chip">Underborne</span></div>
         <p class="who">Miners from the Roman gold galleries (Três Minas, near Chaves) and the tin mines, and those who live in the tunnels under the hillforts.</p>
         <p class="feat"><b>Low-Light Living:</b> in low light or shadow, advantage to hide, investigate or notice details.</p>
         <p class="qs"><span>questions</span>Which gallery does your family never let anyone open? · What did you see down there that no one believes?</p>
       </article>
-      <article class="card">
+      <article id="gente-da-estrada" class="card">
         <div class="card-top"><strong>Road folk</strong><span class="chip">Wanderborne</span></div>
         <p class="who">Muleteers, Jewish and Mozarab merchants, wandering minstrels, pilgrims to Santiago.</p>
         <p class="feat"><b>Nomadic Pack:</b> once per session, spend 1 Hope to pull a handy mundane item out of your saddlebag.</p>
         <p class="qs"><span>questions</span>Which road did you travel? · Who did you leave at each end of it?</p>
       </article>
-      <article class="card">
+      <article id="gente-de-fora-da-lei" class="card">
         <div class="card-top"><strong>Outlaws</strong><span class="chip">Slyborne</span></div>
         <p class="who">Mountain highwaymen, smugglers, relic forgers, convicts on the run.</p>
         <p class="feat"><b>Scoundrel:</b> advantage to negotiate with criminals, detect lies or find a safe place to hide.</p>
         <p class="qs"><span>questions</span>What crime did you commit (or were accused of), and what was the sentence? · Who from your old gang is still looking for you?</p>
       </article>
-      <article class="card">
+      <article id="gente-da-fronteira" class="card">
         <div class="card-top"><strong>Border folk</strong><span class="chip">Warborne</span></div>
         <p class="who">Those who grew up in the lands of Coimbra, Viseu and Soure, always waiting for the next raid (Moorish or Northman), and the soldiers of the levies.</p>
         <p class="feat"><b>Brave Face:</b> once per session, when you would mark Stress, you spend 1 Hope instead.</p>
         <p class="qs"><span>questions</span>Which raid destroyed your home, and which side did it come from? · Who from the other side of the border once saved you?</p>
       </article>
-      <article class="card">
+      <article id="forros" class="card">
         <div class="card-top"><strong>Freed folk</strong><span class="chip">Freeborne</span></div>
         <p class="who">Freed slaves (Bishop Rosendo frees many, sometimes by buying them) and ransomed captives.</p>
         <p class="feat"><b>Unbound:</b> once per session, when you roll with Fear, it becomes with Hope.</p>
         <p class="qs"><span>questions</span>Who freed you, and what do you owe them? · What are you doing with the freedom you were given back?</p>
       </article>
-      <article class="card">
+      <article id="desenraizados" class="card">
         <div class="card-top"><strong>The uprooted</strong><span class="chip">Reborne</span></div>
         <p class="who">Those who lost their community: converts, Mozarabs who fled the south, captives who came back and no longer belong, people cast out of their village.</p>
         <p class="feat"><b>Found Family:</b> once per rest, spend 1 Hope to use an ally's Experience. If you ever find a new community, you can swap this card for theirs.</p>
@@ -252,7 +256,7 @@
 
   <section id="passo-7">
     <div class="step-head"><span class="step-num">7</span><h2>Experiences</h2></div>
-    <h3>How they work</h3>
+    <h3 id="como-funcionam">How they work</h3>
     <ul class="plain">
       <li>You start with <strong>two Experiences at +2</strong>. The whole campaign is at level 1, so you keep these two: choose well.</li>
       <li><strong>Before you roll</strong>, say you're using one and <strong>spend 1 Hope</strong>: you add the +2 to the roll. It works on action rolls and reaction rolls.</li>
@@ -261,7 +265,7 @@
       <li><strong>Every character can read</strong>, whatever their origin or class: you don't need an Experience for that.</li>
     </ul>
 
-    <h3>What makes a good Experience</h3>
+    <h3 id="o-que-e-uma-boa-experience">What makes a good Experience</h3>
     <p>A <strong>specific</strong> word or phrase that will come up several times and says who you are. It can't be so broad that it applies to everything, nor grant powers the character doesn't have.</p>
     <div class="table-scroll">
       <table class="compact">
@@ -278,50 +282,50 @@
     </div>
     <p class="callout"><strong>In play:</strong> at the Lamego fair, the muleteer haggles over the mules: Presence + Muleteer. The minstrel remembers how to break a moura's enchantment: Knowledge + Legends of my homeland. The ferry capsizes on the Douro: an Agility reaction roll + Douro boatman.</p>
 
-    <h3>Trades</h3>
+    <h3 id="oficios">Trades</h3>
     <div class="table-scroll">
       <table class="compact">
         <thead><tr><th>Experience</th><th>Helps with…</th></tr></thead>
         <tbody>
-          <tr><td>Muleteer</td><td>mules and loads, roads, prices, inns</td></tr>
-          <tr><td>Minstrel</td><td>performing, distracting a crowd, knowing songs and news</td></tr>
-          <tr><td>Huntsman</td><td>following tracks, hunting, setting and disarming traps</td></tr>
-          <tr><td>Copyist</td><td>writing and copying documents, recognizing handwriting and seals</td></tr>
-          <tr><td>Stonemason</td><td>working stone, seeing where a wall will give way</td></tr>
-          <tr><td>Blacksmith</td><td>repairing and appraising weapons and armor</td></tr>
-          <tr><td>Douro boatman</td><td>boats, currents, crossing rivers</td></tr>
-          <tr><td>Ribeira fisherman</td><td>the sea, knots, swimming, the dockside people</td></tr>
-          <tr><td>Dockhand</td><td>lifting, pushing, bearing weight</td></tr>
-          <tr><td>Mountain shepherd</td><td>livestock, weather, mountain paths, wolves</td></tr>
-          <tr><td>Salt worker</td><td>the coast, the tides, enduring sun and hard work</td></tr>
-          <tr><td>Miner</td><td>tunnels, shoring, rock, darkness</td></tr>
-          <tr><td>Charcoal burner</td><td>the woods, fire, enduring smoke and heat</td></tr>
-          <tr><td>Folk healer</td><td>healing with herbs and prayers, the evil eye, superstitions</td></tr>
-          <tr><td>Apothecary</td><td>remedies and poisons, identifying what someone drank</td></tr>
-          <tr><td>Squire</td><td>horses, weapons, court etiquette</td></tr>
-          <tr><td>Smuggler</td><td>hiding things, bribery, hidden paths</td></tr>
-          <tr><td>Border soldier</td><td>keeping watch, holding the line, spotting a raid in time</td></tr>
-          <tr><td>Fairground brawler</td><td>fighting with your fists, taking a beating, betting</td></tr>
-          <tr><td>Former hangman</td><td>intimidating, knots and ropes, knowing where it hurts</td></tr>
+          <tr id="almocreve"><td>Muleteer</td><td>mules and loads, roads, prices, inns</td></tr>
+          <tr id="jogral"><td>Minstrel</td><td>performing, distracting a crowd, knowing songs and news</td></tr>
+          <tr id="monteiro"><td>Huntsman</td><td>following tracks, hunting, setting and disarming traps</td></tr>
+          <tr id="copista"><td>Copyist</td><td>writing and copying documents, recognizing handwriting and seals</td></tr>
+          <tr id="canteiro"><td>Stonemason</td><td>working stone, seeing where a wall will give way</td></tr>
+          <tr id="ferreiro"><td>Blacksmith</td><td>repairing and appraising weapons and armor</td></tr>
+          <tr id="barqueiro-do-douro"><td>Douro boatman</td><td>boats, currents, crossing rivers</td></tr>
+          <tr id="pescador-da-ribeira"><td>Ribeira fisherman</td><td>the sea, knots, swimming, the dockside people</td></tr>
+          <tr id="carregador-do-cais"><td>Dockhand</td><td>lifting, pushing, bearing weight</td></tr>
+          <tr id="pastor-da-serra"><td>Mountain shepherd</td><td>livestock, weather, mountain paths, wolves</td></tr>
+          <tr id="salineiro"><td>Salt worker</td><td>the coast, the tides, enduring sun and hard work</td></tr>
+          <tr id="mineiro"><td>Miner</td><td>tunnels, shoring, rock, darkness</td></tr>
+          <tr id="carvoeiro"><td>Charcoal burner</td><td>the woods, fire, enduring smoke and heat</td></tr>
+          <tr id="benzedeira"><td>Folk healer</td><td>healing with herbs and prayers, the evil eye, superstitions</td></tr>
+          <tr id="boticario"><td>Apothecary</td><td>remedies and poisons, identifying what someone drank</td></tr>
+          <tr id="escudeiro"><td>Squire</td><td>horses, weapons, court etiquette</td></tr>
+          <tr id="contrabandista"><td>Smuggler</td><td>hiding things, bribery, hidden paths</td></tr>
+          <tr id="soldado-da-fronteira"><td>Border soldier</td><td>keeping watch, holding the line, spotting a raid in time</td></tr>
+          <tr id="lutador-de-feira"><td>Fairground brawler</td><td>fighting with your fists, taking a beating, betting</td></tr>
+          <tr id="ex-carrasco"><td>Former hangman</td><td>intimidating, knots and ropes, knowing where it hurts</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h3>Lore</h3>
+    <h3 id="saberes">Lore</h3>
     <div class="table-scroll">
       <table class="compact">
         <thead><tr><th>Experience</th><th>Helps with…</th></tr></thead>
         <tbody>
-          <tr><td>Legends of my homeland</td><td>recognizing creatures and remembering how they're defeated</td></tr>
-          <tr><td>Church Latin</td><td>making sense of church documents, talking with clergy, masses and prayers</td></tr>
-          <tr><td>Speaks Arabic</td><td>bargaining and talking with Moors and Mozarabs</td></tr>
-          <tr><td>Law of the Goths</td><td>courts, contracts, rights and penalties (the law used in the Ducado)</td></tr>
-          <tr><td>Herbs and remedies</td><td>healing, recognizing plants and poisons</td></tr>
-          <tr><td>Relics and saints</td><td>telling a fake relic apart, knowing about saints and pilgrimages</td></tr>
-          <tr><td>Ways of the Ducado</td><td>who rules where, noble families, etiquette</td></tr>
-          <tr><td>Merchant's reckoning</td><td>prices, coins, fraud</td></tr>
-          <tr><td>Stars and tides</td><td>finding your way, predicting the weather</td></tr>
-          <tr><td>Roads to Santiago</td><td>pilgrims, hostels, the northern routes</td></tr>
+          <tr id="lendas-da-minha-terra"><td>Legends of my homeland</td><td>recognizing creatures and remembering how they're defeated</td></tr>
+          <tr id="latim-de-igreja"><td>Church Latin</td><td>making sense of church documents, talking with clergy, masses and prayers</td></tr>
+          <tr id="falar-arabe"><td>Speaks Arabic</td><td>bargaining and talking with Moors and Mozarabs</td></tr>
+          <tr id="lei-dos-godos"><td>Law of the Goths</td><td>courts, contracts, rights and penalties (the law used in the Ducado)</td></tr>
+          <tr id="ervas-e-mezinhas"><td>Herbs and remedies</td><td>healing, recognizing plants and poisons</td></tr>
+          <tr id="reliquias-e-santos"><td>Relics and saints</td><td>telling a fake relic apart, knowing about saints and pilgrimages</td></tr>
+          <tr id="costumes-do-ducado"><td>Ways of the Ducado</td><td>who rules where, noble families, etiquette</td></tr>
+          <tr id="contas-de-mercador"><td>Merchant's reckoning</td><td>prices, coins, fraud</td></tr>
+          <tr id="estrelas-e-mares"><td>Stars and tides</td><td>finding your way, predicting the weather</td></tr>
+          <tr id="caminhos-de-santiago"><td>Roads to Santiago</td><td>pilgrims, hostels, the northern routes</td></tr>
         </tbody>
       </table>
     </div>
@@ -332,7 +336,7 @@
       <li><strong>Sayings:</strong> <span class="term">Slow and steady goes far</span> · <span class="term">I leave no one behind</span> · <span class="term">Who goes to sea prepares on land</span> · <span class="term">Nothing ventured, nothing gained</span> · <span class="term">A word given is never taken back</span> · <span class="term">In the land of the blind, the one-eyed man is king</span>.</li>
     </ul>
 
-    <h3>Suggestions by community and by class</h3>
+    <h3 id="sugestoes-por-comunidade-e-por-classe">Suggestions by community and by class</h3>
     <div class="two-col">
       <div class="table-scroll">
         <table class="compact">
@@ -406,5 +410,6 @@
   </div>
 </footer>
 <script src="../site.js" defer></script>
+<script src="../procura.js" defer></script>
 </body>
 </html>

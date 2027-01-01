@@ -2,7 +2,7 @@
 // GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro da cópia (a lista FICHEIROS);
 // então o browser pergunta ao servidor por cada ficheiro, descarrega só os que mudaram e apaga a cópia antiga.
 "use strict";
-const VERSAO = "ducado-3e70dd977ea8";
+const VERSAO = "ducado-e25abdfec99a";
 const FICHEIROS = [
   "en/fichas-dados.js",
   "en/fichas.html",
@@ -20,6 +20,7 @@ const FICHEIROS = [
   "en/pregeradas/4-zuleima-ducado.json",
   "en/pregeradas/5-froila-ducado.json",
   "en/pregeradas/6-marina-ducado.json",
+  "en/procura-dados.js",
   "en/regras.html",
   "estilo.css",
   "favicon.ico",
@@ -76,6 +77,8 @@ const FICHEIROS = [
   "pregeradas/4-zuleima-ducado.json",
   "pregeradas/5-froila-ducado.json",
   "pregeradas/6-marina-ducado.json",
+  "procura-dados.js",
+  "procura.js",
   "regras.html",
   "site.js"
 ];
