@@ -1,5 +1,5 @@
 "use strict";
-const VERSAO = "ducado-d6c764f04c11";
+const VERSAO = "ducado-088a642d30cc";
 const FICHEIROS = [
   "cena-comum.js",
   "cena-lendas.js",
@@ -97,6 +97,8 @@ const FICHEIROS = [
   "img/pregeradas/mendo.webp",
   "img/pregeradas/trastamiro.webp",
   "img/pregeradas/zuleima.webp",
+  "img/qr-en.svg",
+  "img/qr.svg",
   "index.html",
   "lendas.html",
   "manifest.json",

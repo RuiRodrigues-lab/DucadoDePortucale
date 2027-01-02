@@ -113,6 +113,8 @@ def page(fname, title, desc, body, wide=False, lingua="pt"):
     <button type="button" class="cab-botao menu-botao" id="menu-botao" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span class="barras" aria-hidden="true"><i></i><i></i><i></i></span></button>
     <div class="menu" id="menu">
       <nav class="site-nav" aria-label="{'Main menu' if en else 'Menu principal'}"><ul>{nav}</ul></nav>
+      <button type="button" class="cab-botao partilha-botao" id="partilha-abrir" aria-haspopup="dialog" aria-label="{'Share the site' if en else 'Partilhar o site'}" title="{'Share' if en else 'Partilhar'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>{'Share the site' if en else 'Partilhar o site'}</span></button>
+      <button type="button" class="cab-botao partilha-botao instalar-botao" id="instalar-abrir" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5zM12 7v7.5M9 11.8l3 3 3-3M10.8 18.4h2.4"/></svg><span>{'Install the app' if en else 'Instalar a app'}</span></button>
       <nav class="lingua" aria-label="{'Language' if en else 'Língua'}">{seletor}</nav>
     </div>
   </div>
@@ -588,8 +590,8 @@ TAMBEM = {"pt": {
     "Reaction roll": "reação", "Avoid Death": "pvp", "Hidden": "escondido", "Restrained": "preso agarrado", "Vulnerable": "vulnerável", "Dano, HP, Armor e Stress": "vida armadura ferimentos",
     "Traits": "atributos", "Combate": "iniciativa ataque", "Alcances": "distância", "Descanso e downtime": "descansar dormir acampar",
     "Morte": "morrer", "Experiences": "perícias habilidades", "Ouro": "dinheiro moedas", "Ecrã do GM": "mestre",
-    "Notas de mesa": "one-shot", "Fichas de personagem": "imprimir exportar importar assistente"}, "en": {
-    "Small folk": "hobbit", "Avoid Death": "pvp", "Character sheets": "print export import wizard", "Experiences": "skills", "Gold": "money coins"}}
+    "Notas de mesa": "one-shot", "Fichas de personagem": "imprimir exportar importar assistente instalar app"}, "en": {
+    "Small folk": "hobbit", "Avoid Death": "pvp", "Character sheets": "print export import wizard install app", "Experiences": "skills", "Gold": "money coins"}}
 VAZIAS = {"meta", "link", "br", "img", "hr", "input", "source", "col", "wbr", "path"}
 JUNTO = {"a", "b", "strong", "em", "i", "span", "small", "abbr", "output", "sup", "sub"}
 FORA_DO_TEXTO = {"nav", "button", "form", "select", "label", "script", "svg", "dialog", "figure", "thead", "h1", "h2"}

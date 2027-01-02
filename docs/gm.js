@@ -470,11 +470,12 @@
       if (m) msgs.push(m);
     });
     var semCd = E.cds.length ? T("nenhum countdown avança", "no countdown advances") : T("não há countdowns", "there are no countdowns");
-    E.cdLog = RESULTADO[res] + ": " + (msgs.length ? msgs.join("; ") : semCd) + ".";
+    var fim = (msgs.length ? msgs.join("; ") : semCd).replace(/([^!])$/, "$1.");
+    E.cdLog = RESULTADO[res] + ": " + fim;
     if (JSON.stringify([E.fear, E.cds]) !== antes) marca(RESULTADO[res], copia);
     guarda(); desenhaFear(f0); flutua(E.fear - f0); desenhaCds();
     if (E.fear !== f0) vibra(8);
-    avisa(RESULTADO[res] + ": " + (fear ? fear + "; " : "") + (msgs.length ? msgs.join("; ") : semCd) + ".");
+    avisa(RESULTADO[res] + ": " + (fear ? fear + "; " : "") + fim);
   }
   function desenhaCds() {
     var foco = chaveFoco(), lista = $("cd-lista");

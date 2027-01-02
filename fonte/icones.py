@@ -4,14 +4,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.normpath(os.path.join(HERE, "..", "docs", "img"))
-FONTES = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
+FONTES = os.path.join(OUT, "..", "fontes")
 BG, BG2, OURO, OURO2 = (18, 12, 31), (47, 33, 82), (232, 189, 98), (176, 136, 58)
-
-def letra(px):
-    for f in ("OLDENGL.TTF", "georgiab.ttf"):
-        p = os.path.join(FONTES, f)
-        if os.path.exists(p): return ImageFont.truetype(p, px)
-    return ImageFont.load_default(px)
 
 def icone(lado):
     S = 2048
@@ -24,7 +18,7 @@ def icone(lado):
     c = S / 2
     for r, w, cor in ((.385, .022, OURO), (.345, .008, OURO2)):
         d.ellipse((c - S * r, c - S * r, c + S * r, c + S * r), outline=cor, width=round(S * w))
-    f = letra(round(S * .46))
+    f = ImageFont.truetype(os.path.join(FONTES, "uncial-antiqua-400-latin.woff2"), round(S * .5))
     x0, y0, x1, y1 = d.textbbox((0, 0), "D", font=f)
     d.text((c - (x0 + x1) / 2, c - (y0 + y1) / 2), "D", font=f, fill=OURO)
     return im.resize((lado, lado), Image.LANCZOS)
@@ -45,8 +39,7 @@ TEXTOS = {
 def partilha(lingua):
     cima, baixo, ficheiro = TEXTOS[lingua]
     W, H, M = 1200, 630, 44
-    FT = os.path.join(OUT, "..", "fontes")
-    fonte = lambda f, px: ImageFont.truetype(os.path.join(FT, f), px)
+    fonte = lambda f, px: ImageFont.truetype(os.path.join(FONTES, f), px)
     im = Image.new("RGB", (W, H), BG)
     halo = Image.new("L", (W, H), 0)
     ImageDraw.Draw(halo).ellipse((-260, -300, 760, 700), fill=255)

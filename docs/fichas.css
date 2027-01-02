@@ -9,6 +9,8 @@ main.wrap { word-break: break-word; overflow-wrap: anywhere; }
   border-radius: 999px; padding: .45rem 1rem;
 }
 .botao:hover { border-color: var(--indigo); }
+#instalar-fichas { justify-self: start; gap: .5rem; }
+#instalar-fichas svg { flex: none; width: 1.2rem; height: 1.2rem; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 .botao:disabled { opacity: .45; cursor: default; border-color: var(--line); }
 .botao.principal { background: var(--ochre); border-color: var(--ochre); color: #1d1405; font-weight: 700; }
 .botao.principal:hover { filter: brightness(1.08); }
