@@ -1,5 +1,3 @@
-// Dados do SRD 2.0 para a página de fichas. GERADO por _mapa/fichas_dados.py: não editar à mão.
-// O que está entre "window.DADOS =" e o ";" final é JSON; os testes confirmam cada texto contra o SRD.
 window.DADOS = {
  "fonte": "Daggerheart SRD 2.0 (DH_SRD_2_2026_08_25) e GUIA-PERSONAGEM.md do Ducado; gerado por _mapa/fichas_dados.py; textos do Ducado em inglês: site-jogadores/fonte/en/fichas-dados.json",
  "classes": [

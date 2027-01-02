@@ -1,4 +1,3 @@
-# Gerado por fonte/site.py. Os motores de busca podem ver o site todo; o sitemap diz que páginas há.
 User-agent: *
 Allow: /
 

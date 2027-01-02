@@ -1,9 +1,13 @@
-// Service worker do site dos jogadores: guarda o site no telemóvel ou no computador para funcionar sem rede.
-// GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro da cópia (a lista FICHEIROS);
-// então o browser pergunta ao servidor por cada ficheiro, descarrega só os que mudaram e apaga a cópia antiga.
 "use strict";
-const VERSAO = "ducado-e25abdfec99a";
+const VERSAO = "ducado-d6c764f04c11";
 const FICHEIROS = [
+  "cena-comum.js",
+  "cena-lendas.js",
+  "cena-mapa.js",
+  "cena-mesa.js",
+  "cena-personagem.js",
+  "cena-regras.js",
+  "cena.js",
   "en/fichas-dados.js",
   "en/fichas.html",
   "en/gm.html",
@@ -43,6 +47,35 @@ const FICHEIROS = [
   "gm.css",
   "gm.html",
   "gm.js",
+  "img/cena-largo.webp",
+  "img/cena-lendas-largo.webp",
+  "img/cena-lendas-tablet.webp",
+  "img/cena-lendas-telemovel.webp",
+  "img/cena-lendas-ultralargo.webp",
+  "img/cena-lendas.bin",
+  "img/cena-mapa-largo.webp",
+  "img/cena-mapa-tablet.webp",
+  "img/cena-mapa-telemovel.webp",
+  "img/cena-mapa-ultralargo.webp",
+  "img/cena-mapa.bin",
+  "img/cena-mesa-largo.webp",
+  "img/cena-mesa-tablet.webp",
+  "img/cena-mesa-telemovel.webp",
+  "img/cena-mesa-ultralargo.webp",
+  "img/cena-mesa.bin",
+  "img/cena-personagem-largo.webp",
+  "img/cena-personagem-tablet.webp",
+  "img/cena-personagem-telemovel.webp",
+  "img/cena-personagem-ultralargo.webp",
+  "img/cena-personagem.bin",
+  "img/cena-portatil.webp",
+  "img/cena-regras-largo.webp",
+  "img/cena-regras-tablet.webp",
+  "img/cena-regras-telemovel.webp",
+  "img/cena-regras-ultralargo.webp",
+  "img/cena-regras.bin",
+  "img/cena-telemovel.webp",
+  "img/cena.bin",
   "img/dominios/arcana.png",
   "img/dominios/blade.png",
   "img/dominios/bone.png",
@@ -85,22 +118,19 @@ const FICHEIROS = [
 const PAGINAS = FICHEIROS.filter(f => f.endsWith(".html"));
 const BASE = self.registration.scope;
 const INICIO = new URL("index.html", BASE).href, INICIO_EN = new URL("en/index.html", BASE).href;
-const ESPERA = 3000;                  // ms: com rede lenta, ao fim deste tempo abre-se a cópia guardada
+const ESPERA = 3000;
 
-// A cópia de cada pedido. No Netlify a mesma página abre como "/", "/mapa" ou "/mapa.html" (e a inglesa como
-// "/en/", "/en/mapa" ou "/en/mapa.html"): todas usam a mesma cópia. O "?…" e o "#…" do endereço não contam.
 function chave(req) {
   const u = new URL(req.url);
   let p = (u.origin + u.pathname).slice(BASE.length);
   if (req.mode === "navigate") {
-    if (p === "" || p.endsWith("/")) p += "index.html";          // "/" e "/en/"
+    if (p === "" || p.endsWith("/")) p += "index.html";
     else if (!p.includes(".") && PAGINAS.includes(p + ".html")) p += ".html";
-    else if (!p.includes(".") && PAGINAS.includes(p + "/index.html")) p += "/index.html";   // "/en"
+    else if (!p.includes(".") && PAGINAS.includes(p + "/index.html")) p += "/index.html";
   }
   return new URL(p, BASE).href;
 }
 
-// Uma resposta que veio por redirecionamento não pode servir uma página: copia-se para uma nova.
 async function limpa(r) {
   return r.redirected ? new Response(await r.blob(), { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
 }
@@ -108,8 +138,6 @@ async function limpa(r) {
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSAO);
-    // "no-cache": o servidor confirma cada ficheiro (pela etag); o que não mudou vem da cache HTTP do browser
-    // (um 304, sem descarregar outra vez os ~2 MB da cópia a cada versão nova).
     await Promise.all(FICHEIROS.map(async f => {
       const r = await fetch(new Request(f, { cache: "no-cache" }));
       if (!r.ok) throw new Error(f + ": " + r.status);
@@ -121,33 +149,21 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
-    // apaga as cópias de versões antigas (e a "ducado-fontes", do tempo em que as letras vinham do Google Fonts)
     for (const k of await caches.keys())
       if (k.startsWith("ducado-") && k !== VERSAO) await caches.delete(k);
     await self.clients.claim();
   })());
 });
 
-// Ficheiros do site (páginas, estilo, script, imagens): primeiro a rede, para estar sempre como no
-// servidor; sem rede, com o servidor em baixo ou se a rede demorar, a cópia guardada. O que chega
-// da rede fica guardado (se não mudou, pela etag, não se escreve outra vez). As letras vêm logo da cópia.
 async function local(event) {
   const req = event.request, k = chave(req), u = new URL(req.url);
-  // "/en" sem a barra vai logo para "/en/", como no Netlify, também sem rede: aberta em "/en", a página inglesa
-  // contava as ligações relativas a partir da raiz, e o menu levava às páginas portuguesas
   if (req.mode === "navigate" && k.endsWith("/index.html") && !u.pathname.endsWith("/") && !u.pathname.endsWith(".html"))
     return Response.redirect(u.origin + u.pathname + "/" + u.search, 302);
   const cache = await caches.open(VERSAO), copia = await cache.match(k);
-  // as letras nunca mudam (e, se mudassem, mudava a VERSAO e a cópia nova já as trazia): vêm logo da cópia, sem
-  // esperar pela rede, e o texto não troca de letra a meio
   if (copia && req.destination === "font") return copia;
   let guardar = Promise.resolve();
-  // "no-cache": o browser pergunta sempre ao servidor se o ficheiro mudou (um 304 é barato), em vez de usar uma cópia
-  // da sua cache HTTP que um servidor sem Cache-Control deixa ficar velha durante horas.
   const pedido = req.mode === "navigate" ? new Request(req.url, { cache: "no-cache", credentials: "same-origin" }) : new Request(req, { cache: "no-cache" });
   const rede = fetch(pedido).then(r => {
-    // o servidor mandou para outro endereço (o Netlify manda "/en" para "/en/"): o browser vai lá, para as ligações
-    // relativas da página contarem a partir do endereço certo
     if (r.redirected && req.mode === "navigate") return Response.redirect(r.url, 302);
     const tag = r.headers.get("etag");
     if (r.ok && r.type === "basic" && !r.redirected && !(tag && copia && copia.headers.get("etag") === tag))
@@ -159,7 +175,6 @@ async function local(event) {
   return rede.catch(() => semCopia(req));
 }
 
-// Sem rede e sem cópia: "/mapa/" passa a "/mapa"; outra página qualquer vai para o início (o inglês, se era inglesa).
 function semCopia(req) {
   if (req.mode !== "navigate") return Response.error();
   const u = new URL(req.url), k = chave(req);
@@ -168,8 +183,6 @@ function semCopia(req) {
   return Response.redirect(k.startsWith(BASE + "en/") ? BASE + "en/" : BASE, 302);
 }
 
-// Tudo o que o site usa é do próprio site (as letras incluídas): o que é de fora não passa por aqui.
-// Os PDFs também não: são para descarregar (ficam no aparelho), por isso não se guardam e vão sempre à rede.
 self.addEventListener("fetch", event => {
   const req = event.request, u = new URL(req.url);
   if (req.method !== "GET" || (req.cache === "only-if-cached" && req.mode !== "same-origin")) return;

@@ -1,14 +1,3 @@
-# Gera as páginas do site dos jogadores (../docs/) a partir de paginas/ e de posicoes.json,
-# a versão inglesa das mesmas páginas (../docs/en/, a partir de en/), o en/manifest.json,
-# o robots.txt e o sitemap.xml (com as datas de datas.json) para os motores de busca, o llms.txt para os assistentes de IA,
-# o índice da procura (../docs/procura-dados.js e ../docs/en/procura-dados.js),
-# e o service worker (../docs/sw.js) que guarda o site para funcionar sem rede (PWA).
-# Uso: python -I site.py                  (os caminhos são relativos a esta pasta)
-#      python -I site.py --ingles-em-dia  (depois de pôr o inglês em dia com o português: ver EM_DIA, mais abaixo)
-# SÓ material para jogadores: nada de segredos aqui.
-# estilo.css, site.js, procura.js, manifest.json, _headers (os cabeçalhos de segurança do Netlify) e img/ ficam em ../docs/
-# e não são gerados aqui; mas, quando mudam, corre-se este script outra vez para o sw.js mudar de versão
-# e os browsers os irem buscar.
 import sys, os, json, re, html, hashlib, datetime
 from html.parser import HTMLParser
 sys.stdout.reconfigure(encoding="utf-8")
@@ -18,15 +7,8 @@ pos_json = os.path.join(HERE, "posicoes.json")
 guia_html = os.path.join(SRC, "guia-personagem.html")
 OUT = os.path.normpath(os.path.join(HERE, "..", "docs"))
 
-# ---------- as duas línguas ----------
-# O português é o site de sempre (docs/); o inglês é o mesmo site em docs/en/, com os mesmos nomes de ficheiro.
-# As páginas inglesas usam o estilo, os scripts e as imagens de docs/ (com "../"); só os dados das fichas
-# (en/fichas-dados.js, gerado pelo _mapa/fichas_dados.py) e as pré-geradas (en/pregeradas/) são seus.
-# Os textos ingleses das páginas estão em en/ (um .body.html por página, como em paginas/); os dos lugares,
-# das distâncias e das pré-geradas estão aqui, ao lado dos portugueses. Os nomes próprios ficam em português.
 SRC_EN = os.path.join(HERE, "en")
 LINGUAS = {
-    #      lang do <html>, og:locale, pasta, caminho para docs/
     "pt": ("pt-PT", "pt_PT", "", ""),
     "en": ("en", "en_US", "en/", "../"),
 }
@@ -36,32 +18,39 @@ MENU = {
     "en": [("index.html", "Home"), ("mapa.html", "Map"), ("regras.html", "Rules"), ("personagem.html", "Character"),
            ("pregeradas.html", "Pre-gens"), ("fichas.html", "Sheets"), ("lendas.html", "Legends"), ("mesa.html", "At the table"), ("gm.html", "GM")],
 }
-# Ficheiros que só uma página usa: (no <head>, no fim do <body>). {R} é o caminho para docs/ ("" ou "../").
 EXTRA = {
+    "index.html": ("", '<script src="{R}cena-comum.js" defer></script>\n<script src="{R}cena.js" defer></script>\n'),
     "fichas.html": ('<link rel="stylesheet" href="{R}fichas.css">\n<link rel="stylesheet" href="{R}fichas-print.css" media="print">\n',
                     '<script src="fichas-dados.js" defer></script>\n<script src="{R}fichas.js" defer></script>\n'),
     "gm.html": ('<link rel="stylesheet" href="{R}gm.css">\n',
                 '<script src="{R}gm-dados.js" defer></script>\n<script src="{R}gm.js" defer></script>\n'),
 }
 
-# ---------- para os motores de busca e para as pré-visualizações das ligações ----------
-# O endereço público do site: se mudar de domínio, muda-se só aqui (e corre-se este script).
+FAIXAS = {"mapa.html": "mapa", "regras.html": "regras", "personagem.html": "personagem", "lendas.html": "lendas", "mesa.html": "mesa"}
+EXTRA.update({p: ("", f'<script src="{{R}}cena-comum.js" defer></script>\n<script src="{{R}}cena-{n}.js" defer></script>\n') for p, n in FAIXAS.items()})
+def faixa(m, R):
+    nome, alt = m.groups(); img = f"{R}img/cena-{nome}"
+    return f'''<div class="cena-arte">
+      <picture>
+        <source media="(min-width: 120.5rem)" srcset="{img}-ultralargo.webp" width="1280" height="75">
+        <source media="(min-width: 72rem)" srcset="{img}-largo.webp" width="640" height="75">
+        <source media="(min-width: 40rem)" srcset="{img}-tablet.webp" width="512" height="88">
+        <img src="{img}-telemovel.webp" width="195" height="80" alt="{alt}" fetchpriority="high">
+      </picture>
+      <canvas id="cena" aria-hidden="true"></canvas>
+      <button type="button" class="cena-pausa" id="cena-pausa" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="p1" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="p2" d="M3 0h2v1h2v1h2v1h1v1h1v4h-1v1H9v1H7v1H5v1H3z"/></svg></button>
+    </div>'''
+
 SITE = "https://ducado.netlify.app/"
 NOME = "Ducado de Portucale"
-# 1200 × 630, geradas pelo icones.py (sem "Daggerheart": a licença não o deixa em títulos)
 PARTILHA = {"pt": "img/partilha.jpg", "en": "img/partilha-en.jpg"}
 PARTILHA_ALT = {"pt": "O título Ducado de Portucale ao lado do mapa do Ducado no ano 950, do rio Lima ao Mondego.",
                 "en": "The title Ducado de Portucale beside the map of the Ducado in the year 950, from the Lima river to the Mondego."}
-# A verificação do Google Search Console, na página inicial. É o segundo método; o primeiro é o ficheiro
-# docs/google714248eed761958e.html. Não apagar nenhum dos dois: o Google confirma-os de tempos a tempos.
 GOOGLE = "T6tZu_dvnxWjKeBhYAo40U3GswSrRKxlwEVIviEE7Rg"
-# As letras que todas as páginas mostram logo no topo (o título, o texto e o menu): o browser pede-as logo com o
-# estilo, em vez de só depois de o ler, e o texto aparece com a letra certa sem trocar a meio.
 LETRAS_CEDO = ("uncial-antiqua-400-latin", "alegreya-sans-400-latin", "alegreya-sans-sc-500-latin")
 
 
 def url(fname, lingua="pt"):
-    """O endereço canónico de uma página: o Netlify serve /mapa e /mapa.html, e liga as páginas como /mapa."""
     base = SITE + LINGUAS[lingua][2]
     return base if fname == "index.html" else base + fname[:-len(".html")]
 
@@ -74,7 +63,6 @@ def page(fname, title, desc, body, wide=False, lingua="pt"):
     head_extra, body_extra = (x.replace("{R}", R) for x in EXTRA.get(fname, ("", "")))
     t, d = html.escape(title), html.escape(desc)
     w, h = tamanho_jpg(os.path.join(OUT, PARTILHA[lingua]))
-    # a mesma página na outra língua: para os motores de busca (hreflang) e para o seletor PT · EN no canto do cabeçalho
     alt = "".join(f'<link rel="alternate" hreflang="{LINGUAS[l][0]}" href="{url(fname, l)}">\n' for l in LINGUAS)
     alt += f'<link rel="alternate" hreflang="x-default" href="{url(fname)}">\n'
     outra = "pt" if en else "en"
@@ -84,12 +72,12 @@ def page(fname, title, desc, body, wide=False, lingua="pt"):
         f'title="{nome}"{ATUAL if l == lingua else ""}>{l.upper()}</a>'
         for l, nome in (("pt", "Português"), ("en", "English")))
     ld = ""
-    if fname == "index.html" and not en:   # o nome do site nos resultados do Google (em vez de "netlify.app")
+    if fname == "index.html" and not en:
         dados = {"@context": "https://schema.org", "@type": "WebSite", "name": NOME, "alternateName": "Ducado",
                  "url": SITE, "inLanguage": "pt-PT", "description": desc}
-        # um bloco de dados, não um script: o browser não o corre (a CSP continua sem scripts inline)
         ld = '<script type="application/ld+json">' + json.dumps(dados, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
         ld += f'<meta name="google-site-verification" content="{GOOGLE}">\n'
+    body, n = re.subn(r'<faixa nome="([a-z]+)" alt="([^"]+)">', lambda m: faixa(m, R), body); assert n == (fname in FAIXAS), f"{fname}: {n} faixas"
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -129,7 +117,7 @@ def page(fname, title, desc, body, wide=False, lingua="pt"):
     </div>
   </div>
 </header>
-<main class="wrap{' wide' if wide else ''}">
+<main class="wrap{' wide' if wide else ''}{' com-cena' if fname == 'index.html' or fname in FAIXAS else ''}">
 {body}
 </main>
 <footer class="site-footer">
@@ -150,8 +138,6 @@ def page(fname, title, desc, body, wide=False, lingua="pt"):
 def read(n):
     return open(os.path.join(SRC, n), encoding="utf-8").read()
 
-# ---------- lugares (texto para jogadores) ----------
-# Cada lugar: (hoje, o que se sabe) em português e em inglês. Os nomes próprios ficam em português nas duas línguas.
 CAT = {"pt": {"cidade": ("Cidades", "Cidade"), "vila": ("Vilas", "Vila"), "aldeia": ("Aldeias", "Aldeia"), "outro": ("Outros lugares", "Castelo, mosteiro ou ruína")},
        "en": {"cidade": ("Cities", "City"), "vila": ("Towns", "Town"), "aldeia": ("Villages", "Village"), "outro": ("Other places", "Castle, monastery or ruin")}}
 L = {
@@ -241,7 +227,6 @@ DIST = [
     ('Eminio → Casconha', 40, '1½–2 dias', 'caminho, pelo Mondego e pelo Alva'),
     ('Terra de Santa Maria → Alavário', 40, '1½–2 dias', 'caminho, pela laguna'),
 ]
-# as palavras das distâncias em inglês (cada uma tem de estar aqui)
 DIST_EN = {"meio dia": "half a day", "1 dia": "1 day", "2 dias": "2 days", "1–2 dias": "1–2 days", "5 dias": "5 days", "4 dias": "4 days",
            "2–3 dias": "2–3 days", "3–4 dias": "3–4 days", "1½–2 dias": "1½–2 days",
            "estrada romana": "Roman road", "caminho": "path", "estrada romana, pela serra": "Roman road, through the mountains",
@@ -316,11 +301,15 @@ def mapa_body(lingua):
             ("Tortosa", "Terra da Ordem da Machadinha", "Home of the Order of the Hatchet")]
     fora_rows = chr(10).join(f'          <tr><td>{a}</td><td>{ing if en else pt}</td></tr>' for a, pt, ing in fora)
 
-    return f'''  <header class="page-head">
-    <p class="eyebrow">{t("O Ducado em 950 · do Lima ao Mondego", "The Ducado in 950 · from the Lima to the Mondego")}</p>
-    <h1>{t("O mapa do Ducado", "Map of the Ducado")}</h1>
-    <p class="lead">{t("Toca num lugar do mapa para ler o que se sabe dele. As localizações são aproximadas.",
-                       "Tap a place on the map to read what people know about it. Locations are approximate.")}</p>
+    return f'''  <header class="page-head cena faixa">
+    <faixa nome="mapa" alt="{t("Pixel art: de madrugada, uns almocreves com mulas carregadas passam na crista de um monte, entre um penedo e umas azinheiras, com serras e névoa ao longe e uma torre com uma luz acesa.",
+                               "Pixel art: before dawn, muleteers with loaded mules cross the crest of a hill, between a crag and some holm oaks, with misty mountains in the distance and a tower with a lit window.")}">
+    <div class="cena-texto">
+      <p class="eyebrow">{t("O Ducado em 950 · do Lima ao Mondego", "The Ducado in 950 · from the Lima to the Mondego")}</p>
+      <h1>{t("O mapa do Ducado", "Map of the Ducado")}</h1>
+      <p class="lead">{t("Toca num lugar do mapa para ler o que se sabe dele. As localizações são aproximadas.",
+                         "Tap a place on the map to read what people know about it. Locations are approximate.")}</p>
+    </div>
     <nav class="steps plain-links" aria-label="{t("Nesta página", "On this page")}">
       <a href="#mapa">{t("Mapa", "Map")}</a><a href="#lugares">{t("Lugares", "Places")}</a><a href="#distancias">{t("Distâncias", "Distances")}</a><a href="#fora">{t("Fora do Ducado", "Beyond the Ducado")}</a>
     </nav>
@@ -378,15 +367,16 @@ def mapa_body(lingua):
   </section>'''
 
 
-# ---------- personagem: o corpo do guia publicado ----------
 g = open(guia_html, encoding="utf-8").read()
-# o corpo vai do <div class="wrap"> ao <footer>: cada um tem de aparecer uma só vez (num comentário, cortava o guia)
 assert g.count('<div class="wrap">') == 1 and g.count("<footer>") == 1, "guia-personagem.html: o <div class=\"wrap\"> e o <footer> têm de aparecer uma só vez"
 guia_pt = g[g.index('<div class="wrap">') + len('<div class="wrap">'): g.index("<footer>")].rstrip()
-guia_pt = guia_pt.replace("<header>", '<header class="page-head">', 1).replace('<div class="diffs">', '<div class="box diffs">')
+guia_pt = guia_pt.replace('<div class="diffs">', '<div class="box diffs">')
+guia_pt, n_cab = re.subn(r'<header>\s*(<p class="eyebrow">.*?</p>\s*<h1>.*?</h1>\s*<p class="lead">.*?</p>)', lambda m: '''<header class="page-head cena faixa titulo-longo">
+    <faixa nome="personagem" alt="Pixel art: à noite, ao pé de uma anta, a companhia à volta de uma fogueira: um halfling assa uma chouriça num pau, um guerreiro de capa vermelha afia a espada e uma gigante ruiva bebe de um púcaro, com um podengo deitado aos pés e o escudo e o machado encostados.">
+    <div class="cena-texto">
+      ''' + m.group(1).replace("\n    ", "\n      ") + "\n    </div>", guia_pt, count=1, flags=re.S)
+assert n_cab == 1, "guia-personagem.html: o <header> tem de começar por eyebrow, h1 e lead"
 
-# ---------- pré-geradas: as fichas de docs/pregeradas/ (postas lá pelo _mapa/pregeradas.py), com a arte de docs/img/pregeradas/ ----------
-# O que cada uma faz na mesa, numa frase (o resto vem da ficha).
 PAPEL = {"pt": {
     "pregen-trastamiro": "Linha da frente: aguenta os golpes, atira os inimigos para longe e não deixa ninguém para trás.",
     "pregen-mendo": "Bate com o espadalhão, põe-se à frente dos golpes que iam para os outros e cura com as mãos.",
@@ -407,7 +397,6 @@ ALCANCES = ("Very Close", "Very Far", "Melee", "Close", "Far")
 
 
 def tamanho_jpg(f):
-    """(largura, altura) de um JPEG, lidas do cabeçalho (sem bibliotecas de fora)."""
     b = open(f, "rb").read(); i = 2
     while i < len(b):
         m, n = b[i + 1], int.from_bytes(b[i + 2:i + 4], "big")
@@ -417,8 +406,6 @@ def tamanho_jpg(f):
 
 
 def muda_traco(feature):
-    """As partes da feature do equipamento que mudam um trait (Cumbersome: −1 to Finesse; Very Heavy: −1 to Agility):
-    a ficha guarda o trait sem elas, por isso o cartão tem de as dizer."""
     return [x for x in (feature or "").split(" · ") if re.search(r"[+−-]\d+ to (Agility|Strength|Finesse|Instinct|Presence|Knowledge)\b", x)]
 
 
@@ -438,7 +425,6 @@ e = html.escape
 
 
 def pregeradas_body(lingua):
-    """A página das pré-geradas de uma língua: as fichas de docs/pregeradas/ ou docs/en/pregeradas/."""
     en = lingua == "en"
     t = lambda pt, ing: ing if en else pt
     R = LINGUAS[lingua][3]
@@ -448,7 +434,6 @@ def pregeradas_body(lingua):
         if not f.endswith(".json"): continue
         p = json.load(open(os.path.join(D_PRE, f), encoding="utf-8"))["personagens"][0]
         curto, chave = p["id"][len("pregen-"):], f[:-len(".json")]
-        # o fichas.js só abre ?pregerada=<ficheiro> com estes carateres; e entram sem escape nos endereços e no id do cartão
         assert re.fullmatch(r"[a-z0-9-]{1,40}", chave) and re.fullmatch(r"[a-z0-9-]{1,40}", curto), f"{f}: o nome do ficheiro e o id pregen-<nome> só podem ter a-z, 0-9 e hífenes"
         img = os.path.join(OUT, "img", "pregeradas", curto + ".jpg")
         arte = ""
@@ -500,7 +485,7 @@ def pregeradas_body(lingua):
     if not en:
         global PRE_PT
         PRE_PT = pre
-    else:   # o inglês tem as mesmas pré-geradas, com os mesmos números (o _mapa/pregeradas.py confirma o resto)
+    else:
         assert [c for c, _, _ in pre] == [c for c, _, _ in PRE_PT], "en/pregeradas/ não tem as mesmas pré-geradas que pregeradas/"
 
     return f'''  <header class="page-head">
@@ -534,9 +519,6 @@ def read_en(n):
     return open(os.path.join(SRC_EN, n), encoding="utf-8").read()
 
 
-# (página, título, descrição, corpo, larga). O título e a descrição são o que aparece nos resultados do Google e quando
-# se partilha a ligação: as palavras que se procuram primeiro, ~60 carateres no título e ~160 na descrição.
-# "Daggerheart" nunca no título (a licença não deixa); na descrição só como "Daggerheart™ Compatible".
 PAGES = {"pt": [
     ("index.html", f"{NOME} · RPG de mesa no Portugal lendário do ano 950",
      "RPG de mesa Daggerheart™ Compatible no Portugal lendário do ano 950: mouras encantadas, olharapos e intriga entre Leão e Córdoba. Mapa, regras, fichas e lendas.",
@@ -596,18 +578,9 @@ PAGES = {"pt": [
 ]}
 assert [p[0] for p in PAGES["pt"]] == [p[0] for p in PAGES["en"]] == [h for h, _ in MENU["pt"]] == [h for h, _ in MENU["en"]]
 
-# ---------- o índice da procura (procura-dados.js, que o procura.js lê quando se abre a procura) ----------
-# Sai do corpo das páginas, por isso nunca diz nada que não esteja nelas e não há uma segunda lista para manter: cada
-# secção, cartão (lugar, lenda, comunidade…), quadro e linha de algumas tabelas é uma entrada, com o texto que é só seu.
-# Cada entrada abre no seu sítio da página: as que ainda não têm id ganham um aqui, tirado do título português, e o
-# inglês usa os mesmos (o seletor de língua leva a âncora).
-SO_A_PAGINA = {"fichas.html"}                         # a ficha só se vê com uma personagem aberta: não há sítio para onde saltar
-# As tabelas em que cada linha é uma coisa que se procura pelo nome: (página, secção) e quais das tabelas dela (None: todas).
-# No passo 7 são a dos ofícios e a dos saberes: as outras são exemplos e sugestões por classe, que ficam no texto.
+SO_A_PAGINA = {"fichas.html"}
 LINHAS = {("personagem.html", "passo-1"): None, ("personagem.html", "passo-7"): (1, 2), ("regras.html", "especiais"): None,
           ("regras.html", "alcances"): None, ("mapa.html", "fora"): None}
-# Outras palavras que levam à entrada com este título: quem não sabe o termo inglês do jogo procura-o em português, e há
-# quem procure pelo singular ou pelo que quer fazer. (Os lugares também respondem pelo nome de hoje: Porto, Guimarães…)
 TAMBEM = {"pt": {
     "Bard": "bardo", "Druid": "druida", "Guardian": "guardião", "Ranger": "patrulheiro", "Rogue": "ladino", "Seraph": "serafim",
     "Sorcerer": "feiticeiro", "Warrior": "guerreiro", "Wizard": "mago", "Assassin": "assassino", "Warlock": "bruxo", "Witch": "bruxa",
@@ -618,14 +591,13 @@ TAMBEM = {"pt": {
     "Notas de mesa": "one-shot", "Fichas de personagem": "imprimir exportar importar assistente"}, "en": {
     "Small folk": "hobbit", "Avoid Death": "pvp", "Character sheets": "print export import wizard", "Experiences": "skills", "Gold": "money coins"}}
 VAZIAS = {"meta", "link", "br", "img", "hr", "input", "source", "col", "wbr", "path"}
-JUNTO = {"a", "b", "strong", "em", "i", "span", "small", "abbr", "output", "sup", "sub"}      # tags que não separam palavras
+JUNTO = {"a", "b", "strong", "em", "i", "span", "small", "abbr", "output", "sup", "sub"}
 FORA_DO_TEXTO = {"nav", "button", "form", "select", "label", "script", "svg", "dialog", "figure", "thead", "h1", "h2"}
 FORA_CLASSES = {"card-top", "chip", "dist", "eyebrow", "step-head", "ver-no-mapa", "pregen-acoes", "pregen-tracos", "pregen-topo", "gm-sr", "gm-novo", "gm-topo",
                 "gm-fear-cabeca", "gm-fear-pe", "gm-fear-rest", "gm-fear-ctl", "gm-vazio", "gm-saida", "gm-regras-barra"}
 
 
 class Arvore(HTMLParser):
-    """O corpo de uma página numa árvore simples: cada nó é um dicionário com a tag, os atributos, os filhos e a posição no texto."""
     def __init__(self, t):
         super().__init__()
         self.linhas = [0] + [m.end() for m in re.finditer("\n", t)]
@@ -654,7 +626,6 @@ def limpo(s): return re.sub(r"\s+([,.;:!?)])", r"\1", re.sub(r"\s+", " ", s)).st
 
 
 def texto(n, saltar=()):
-    """O texto que se lê num nó, sem os botões, os títulos e as entradas que estão lá dentro (saltar)."""
     if isinstance(n, str): return n
     if any(n is s for s in saltar) or n["tag"] in FORA_DO_TEXTO or n["cl"] & FORA_CLASSES or n["a"].get("aria-hidden") == "true" or "hidden" in n["a"]: return " "
     if n["tag"] == "tr":
@@ -667,11 +638,10 @@ def texto(n, saltar=()):
 
 
 def titulo(n): return limpo("".join(x if isinstance(x, str) else titulo(x) for x in n["f"]))
-def curto(s): return re.split(r" ?[(:]", s)[0]                  # "Alcances (mapa sem grelha)" → "Alcances"
+def curto(s): return re.split(r" ?[(:]", s)[0]
 
 
 def entrada_de(n, fname, seccao, tabela):
-    """Se o nó é uma entrada da procura: (o nó do título, o subtítulo, os nós com o texto); senão, None."""
     def primeiro(cond): return next((x for x in nos(n) if cond(x)), None)
     if n["tag"] == "section" and fname != "gm.html":
         h = primeiro(lambda x: x["tag"] == "h2"); return h and (h, "", n["f"])
@@ -681,7 +651,7 @@ def entrada_de(n, fname, seccao, tabela):
         return primeiro(lambda x: x["tag"] == "h2"), titulo(primeiro(lambda x: x["tag"] == "li")), n["f"]
     if (n["tag"] == "details" and "painel" in n["cl"]) or (n["tag"] == "div" and "box" in n["cl"]):
         h = primeiro(lambda x: x["tag"] == "h3"); return h and (h, "", n["f"])
-    if n["tag"] == "h3" and n["pai"]["tag"] == "section":       # um subtítulo: o texto é o que vem a seguir, até ao próximo
+    if n["tag"] == "h3" and n["pai"]["tag"] == "section":
         irmaos = n["pai"]["f"]; i = next(k for k, x in enumerate(irmaos) if x is n) + 1; seg = []
         while i < len(irmaos) and not (isinstance(irmaos[i], dict) and irmaos[i]["tag"] == "h3"): seg.append(irmaos[i]); i += 1
         return n, "", seg
@@ -690,11 +660,10 @@ def entrada_de(n, fname, seccao, tabela):
     return None
 
 
-IDS = {}       # por página, os ids que o português deu às entradas que não tinham
+IDS = {}
 
 
 def indexa(fname, corpo, lingua):
-    """(o corpo com um id em cada entrada, as entradas da procura): [âncora, título, subtítulo, onde está, texto, outras palavras]."""
     arv = Arvore(corpo).raiz
     lead = next(x for x in nos(arv) if "lead" in x["cl"])
     h1 = titulo(next(x for x in nos(arv) if x["tag"] == "h1"))
@@ -702,7 +671,7 @@ def indexa(fname, corpo, lingua):
     usados = {x["a"]["id"] for x in nos(arv) if x["a"].get("id")}
 
     def anda(n, onde, seccao):
-        sub_ = ""                                                # o subtítulo (h3) por baixo do qual se vai
+        sub_ = ""
         for x in n["f"]:
             if not isinstance(x, dict): continue
             if x["tag"] == "table": conta[seccao] = conta.get(seccao, -1) + 1
@@ -715,14 +684,13 @@ def indexa(fname, corpo, lingua):
             else: anda(x, " · ".join(y for y in (onde, sub_) if y), x["a"].get("id", seccao) if x["tag"] == "section" else seccao)
     anda(arv, "", None)
     todos = [x for x, *_ in achados]
-    # um subtítulo não está à volta do seu texto: o que é dele sai do texto da secção
     de_h3 = [y for x, _, _, seg, _ in achados if x["tag"] == "h3" for y in seg if isinstance(y, dict)]
     ent = [["", h1, "", "", limpo(titulo(lead)), TAMBEM[lingua].get(h1, "")]]
     for x, no_tit, sub, seg, onde in achados:
         tit, ident = titulo(no_tit), x["a"].get("id")
         saltar = [y for y in todos + (de_h3 if x["tag"] == "section" else []) if y is not x] + [no_tit]
         txt = limpo(" ".join(texto(y, saltar) for y in seg))
-        if not txt:                                              # só tem outras entradas lá dentro: diz quais são
+        if not txt:
             dentro = [y for s in seg if isinstance(s, dict) for y in [s, *nos(s)]]
             filhos = [(y, titulo(h)) for y, h, *_ in achados if any(y is z for z in dentro)]
             txt = " · ".join([f for y, f in filhos if y["tag"] == "h3"] or [f for _, f in filhos])
@@ -756,15 +724,11 @@ for lingua, pages in PAGES.items():
     nomes = dict(MENU[lingua])
     linhas = [[i, *x] for i, (_, _, ent) in enumerate(PROCURA[lingua]) for x in ent]
     open(os.path.join(pasta, "procura-dados.js"), "w", encoding="utf-8", newline="\n").write(
-        "// O índice da procura do site. GERADO por fonte/site.py a partir das páginas: não editar à mão.\n"
-        "// Cada entrada: [página, âncora, título, subtítulo, onde está, texto, outras palavras que levam lá].\n"
         "// This file includes materials from the Daggerheart System Reference Document 2.0, © Critical Role, LLC, under the DPCGL.\n"
         "window.DUCADO_PROCURA = {\n\"paginas\": " + json.dumps([[f, nomes[f]] for f, *_ in pages], ensure_ascii=False) + ",\n\"entradas\": [\n"
         + ",\n".join(json.dumps(x, ensure_ascii=False) for x in linhas) + "\n]};\n")
     print("escrito", LINGUAS[lingua][2] + "procura-dados.js", f"({len(linhas)} entradas)")
 
-# O manifest da versão inglesa: o do português (docs/manifest.json, feito à mão), com a descrição e a língua em inglês.
-# A app instalada a partir das páginas inglesas abre no início inglês (o "./" do en/manifest.json é docs/en/).
 man = json.load(open(os.path.join(OUT, "manifest.json"), encoding="utf-8"))
 man.update(description="The players' site for the Ducado de Portucale: the world, the map, the rules, character creation and the legends. Works offline.",
            lang="en", icons=[dict(i, src="../" + i["src"]) for i in man["icons"]])
@@ -774,11 +738,6 @@ open(os.path.join(OUT, "en", "manifest.json"), "w", encoding="utf-8", newline="\
                        for k, v in man.items()) + "\n}\n")
 print("escrito en/manifest.json")
 
-# ---------- o inglês está em dia com o português? ----------
-# en/origem.json guarda o hash de cada fonte portuguesa no dia em que a versão inglesa foi posta em dia com ela.
-# Quando uma fonte portuguesa muda, o site.py avisa (e o teste J falha) até se atualizar o inglês e correr
-# site.py --ingles-em-dia. Os lugares, as distâncias e o papel das pré-geradas estão neste ficheiro, ao lado do inglês;
-# os textos dos scripts estão em pares T("português", "inglês"); os dados das fichas, no en/fichas-dados.json.
 EM_DIA = os.path.join(SRC_EN, "origem.json")
 
 
@@ -798,16 +757,13 @@ atrasado = [n for n, h in fontes_pt().items() if velho.get(n) != h]
 if atrasado:
     print("AVISO: o português mudou e o inglês ainda não acompanhou:", ", ".join(atrasado))
 
-# ---------- robots.txt e sitemap.xml: o que os motores de busca podem ver e que páginas há ----------
-# A <lastmod> de cada página só muda quando a página muda: o fonte/datas.json guarda, por página, o hash e o dia
-# em que mudou (o Google só confia nas datas se forem certas). Corre-se sempre no mesmo dia em que se muda a página.
 DATAS = os.path.join(HERE, "datas.json")
 datas = json.load(open(DATAS, encoding="utf-8")) if os.path.exists(DATAS) else {}
 hoje = datetime.date.today().isoformat()
 locs, chaves = [], []
 for lingua, pages in PAGES.items():
     for fname, *_ in pages:
-        k = LINGUAS[lingua][2] + fname       # "mapa.html" ou "en/mapa.html"
+        k = LINGUAS[lingua][2] + fname
         hp = hashlib.sha256(open(os.path.join(OUT, k), "rb").read()).hexdigest()[:16]
         if datas.get(k, [None])[0] != hp: datas[k] = [hp, hoje]
         locs.append(f"  <url>\n    <loc>{url(fname, lingua)}</loc>\n    <lastmod>{datas[k][1]}</lastmod>\n  </url>")
@@ -817,12 +773,8 @@ open(DATAS, "w", encoding="utf-8", newline="\n").write(json.dumps(datas, indent=
 open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8", newline="\n").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(locs) + "\n</urlset>\n")
 open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8", newline="\n").write(
-    f"# Gerado por fonte/site.py. Os motores de busca podem ver o site todo; o sitemap diz que páginas há.\nUser-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
+    f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
 print("escrito sitemap.xml e robots.txt")
-
-# ---------- llms.txt: o site em poucas linhas, para os assistentes de IA (o formato é o do llmstxt.org, v2.1) ----------
-# O título, o resumo e as notas são daqui; a lista das páginas sai das PAGES, com os mesmos títulos e descrições.
-# As regras da casa não se repetem aqui por extenso, para não ficarem diferentes das páginas: diz-se quais são e onde estão.
 
 
 def llms_paginas(lingua):
@@ -861,32 +813,25 @@ This product includes materials from the Daggerheart System Reference Document 2
 """)
 print("escrito llms.txt")
 
-# ---------- service worker (PWA): guarda tudo o que está em docs/ para funcionar sem rede ----------
-SW = r'''// Service worker do site dos jogadores: guarda o site no telemóvel ou no computador para funcionar sem rede.
-// GERADO por fonte/site.py: não editar à mão. A VERSAO muda sempre que muda um ficheiro da cópia (a lista FICHEIROS);
-// então o browser pergunta ao servidor por cada ficheiro, descarrega só os que mudaram e apaga a cópia antiga.
-"use strict";
+SW = r'''"use strict";
 const VERSAO = "ducado-__VERSAO__";
 const FICHEIROS = __FICHEIROS__;
 const PAGINAS = FICHEIROS.filter(f => f.endsWith(".html"));
 const BASE = self.registration.scope;
 const INICIO = new URL("index.html", BASE).href, INICIO_EN = new URL("en/index.html", BASE).href;
-const ESPERA = 3000;                  // ms: com rede lenta, ao fim deste tempo abre-se a cópia guardada
+const ESPERA = 3000;
 
-// A cópia de cada pedido. No Netlify a mesma página abre como "/", "/mapa" ou "/mapa.html" (e a inglesa como
-// "/en/", "/en/mapa" ou "/en/mapa.html"): todas usam a mesma cópia. O "?…" e o "#…" do endereço não contam.
 function chave(req) {
   const u = new URL(req.url);
   let p = (u.origin + u.pathname).slice(BASE.length);
   if (req.mode === "navigate") {
-    if (p === "" || p.endsWith("/")) p += "index.html";          // "/" e "/en/"
+    if (p === "" || p.endsWith("/")) p += "index.html";
     else if (!p.includes(".") && PAGINAS.includes(p + ".html")) p += ".html";
-    else if (!p.includes(".") && PAGINAS.includes(p + "/index.html")) p += "/index.html";   // "/en"
+    else if (!p.includes(".") && PAGINAS.includes(p + "/index.html")) p += "/index.html";
   }
   return new URL(p, BASE).href;
 }
 
-// Uma resposta que veio por redirecionamento não pode servir uma página: copia-se para uma nova.
 async function limpa(r) {
   return r.redirected ? new Response(await r.blob(), { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
 }
@@ -894,8 +839,6 @@ async function limpa(r) {
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSAO);
-    // "no-cache": o servidor confirma cada ficheiro (pela etag); o que não mudou vem da cache HTTP do browser
-    // (um 304, sem descarregar outra vez os ~2 MB da cópia a cada versão nova).
     await Promise.all(FICHEIROS.map(async f => {
       const r = await fetch(new Request(f, { cache: "no-cache" }));
       if (!r.ok) throw new Error(f + ": " + r.status);
@@ -907,33 +850,21 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
-    // apaga as cópias de versões antigas (e a "ducado-fontes", do tempo em que as letras vinham do Google Fonts)
     for (const k of await caches.keys())
       if (k.startsWith("ducado-") && k !== VERSAO) await caches.delete(k);
     await self.clients.claim();
   })());
 });
 
-// Ficheiros do site (páginas, estilo, script, imagens): primeiro a rede, para estar sempre como no
-// servidor; sem rede, com o servidor em baixo ou se a rede demorar, a cópia guardada. O que chega
-// da rede fica guardado (se não mudou, pela etag, não se escreve outra vez). As letras vêm logo da cópia.
 async function local(event) {
   const req = event.request, k = chave(req), u = new URL(req.url);
-  // "/en" sem a barra vai logo para "/en/", como no Netlify, também sem rede: aberta em "/en", a página inglesa
-  // contava as ligações relativas a partir da raiz, e o menu levava às páginas portuguesas
   if (req.mode === "navigate" && k.endsWith("/index.html") && !u.pathname.endsWith("/") && !u.pathname.endsWith(".html"))
     return Response.redirect(u.origin + u.pathname + "/" + u.search, 302);
   const cache = await caches.open(VERSAO), copia = await cache.match(k);
-  // as letras nunca mudam (e, se mudassem, mudava a VERSAO e a cópia nova já as trazia): vêm logo da cópia, sem
-  // esperar pela rede, e o texto não troca de letra a meio
   if (copia && req.destination === "font") return copia;
   let guardar = Promise.resolve();
-  // "no-cache": o browser pergunta sempre ao servidor se o ficheiro mudou (um 304 é barato), em vez de usar uma cópia
-  // da sua cache HTTP que um servidor sem Cache-Control deixa ficar velha durante horas.
   const pedido = req.mode === "navigate" ? new Request(req.url, { cache: "no-cache", credentials: "same-origin" }) : new Request(req, { cache: "no-cache" });
   const rede = fetch(pedido).then(r => {
-    // o servidor mandou para outro endereço (o Netlify manda "/en" para "/en/"): o browser vai lá, para as ligações
-    // relativas da página contarem a partir do endereço certo
     if (r.redirected && req.mode === "navigate") return Response.redirect(r.url, 302);
     const tag = r.headers.get("etag");
     if (r.ok && r.type === "basic" && !r.redirected && !(tag && copia && copia.headers.get("etag") === tag))
@@ -945,7 +876,6 @@ async function local(event) {
   return rede.catch(() => semCopia(req));
 }
 
-// Sem rede e sem cópia: "/mapa/" passa a "/mapa"; outra página qualquer vai para o início (o inglês, se era inglesa).
 function semCopia(req) {
   if (req.mode !== "navigate") return Response.error();
   const u = new URL(req.url), k = chave(req);
@@ -954,24 +884,16 @@ function semCopia(req) {
   return Response.redirect(k.startsWith(BASE + "en/") ? BASE + "en/" : BASE, 302);
 }
 
-// Tudo o que o site usa é do próprio site (as letras incluídas): o que é de fora não passa por aqui.
-// Os PDFs também não: são para descarregar (ficam no aparelho), por isso não se guardam e vão sempre à rede.
 self.addEventListener("fetch", event => {
   const req = event.request, u = new URL(req.url);
   if (req.method !== "GET" || (req.cache === "only-if-cached" && req.mode !== "same-origin")) return;
   if (u.origin === location.origin && !u.pathname.endsWith(".pdf")) event.respondWith(local(event));
 });
 '''
-# o sw.js não se guarda a si próprio; o _headers e o _redirects são do Netlify, que os lê e não os publica
 NAO_GUARDAR = ("sw.js", "_headers", "_redirects")
 
 
 def fora_da_copia(f):
-    """O que também fica fora da cópia offline, para a primeira visita não descarregar ~6 MB em segundo plano (o browser
-    vai buscá-lo quando for preciso): os PDFs (são para descarregar e ficam no aparelho), as imagens de partilha (só as
-    redes sociais as veem), as letras latin-ext (servem só a nomes escritos nas fichas), menos a do texto normal, que
-    desenha o † da lista de nomes do ecrã do GM, os PNG e JPG que têm um WebP ao lado (as páginas mostram o WebP; ficam
-    para os browsers antigos) e o que é só para os motores de busca e para os assistentes de IA."""
     return bool(f.endswith(".pdf") or f.startswith("img/partilha")
                 or (f.endswith("-latin-ext.woff2") and f != "fontes/alegreya-sans-400-latin-ext.woff2")
                 or (f.endswith((".png", ".jpg")) and os.path.exists(os.path.join(OUT, f.rsplit(".", 1)[0] + ".webp")))

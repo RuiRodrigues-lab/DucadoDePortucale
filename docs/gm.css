@@ -1,27 +1,20 @@
-/* Ecrã do GM (gm.html): separadores, barra de cima (Fear, action rolls, countdowns, desfazer), aviso, quadros,
-   countdowns, cartas dos adversários, regras, dados e nomes. Usa as cores e as letras do estilo.css.
-   No telemóvel (até 48rem) os separadores passam para uma barra fixa em baixo, ao alcance do polegar. */
-
-/* A barra de cima tapa o topo do ecrã: os saltos e o foco do teclado param abaixo dela (a altura vem do gm.js) */
 html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
-/* Cores só deste ecrã: o fundo dos campos, a borda roxa da barra de cima e a Fear em canais (para as transparências) */
 :root { --gm-campo: #150f26; --gm-borda: #5b3fa0; --gm-fear: 242 122 140; }
 [hidden] { display: none !important; }
 .gm-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .gm-hud svg, .gm-tabs svg, .gm-procura svg, .gm-fear svg { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none; }
 
-/* Cabeçalho mais curto: o ecrã é uma ferramenta */
 .gm-cabeca { gap: .6rem; }
 .gm-cabeca .lead { font-size: 1.05rem; color: var(--muted); max-width: 46rem; }
 
-/* ---------------------------------------------------------------- barra de cima */
-.gm-hud { position: sticky; top: var(--cab); z-index: 20; margin-top: -1.6rem; }   /* no telemóvel, por baixo do cabeçalho do site (--cab, no estilo.css) */
+.gm-hud { position: sticky; top: var(--cab); z-index: 20; margin-top: -1.6rem; }
 .gm-hud-in {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tabs undo" "fear fear" "rol cd";
   align-items: center; gap: .55rem 1rem; padding: .55rem .8rem;
-  background: rgba(11, 7, 22, .97); border: 1px solid var(--gm-borda); border-top: 0; border-radius: 0 0 14px 14px;
+  background: rgba(11, 7, 22, .97); border: 1px solid var(--gm-borda); border-radius: 14px;
   box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
 }
+.gm-presa .gm-hud-in { border-top-color: transparent; border-radius: 0 0 14px 14px; }
 
 .gm-tabs { grid-area: tabs; display: flex; flex-wrap: wrap; gap: .3rem; }
 .gm-tab {
@@ -33,7 +26,6 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 .gm-tab:hover { color: var(--fg); background: rgba(255, 255, 255, .06); }
 .gm-tab[aria-selected="true"] { color: var(--surface); background: var(--indigo); }
 
-/* A Fear na barra de cima: no telemóvel, uma pílula «− Fear N +»; no computador, uma faixa (ver «computador») */
 .gm-hud-fear {
   grid-area: fear; justify-self: start; display: flex; align-items: center; gap: .1rem; padding: 0 .1rem;
   border-radius: 999px; background: rgb(var(--gm-fear) / .08); border: 1px solid rgb(var(--gm-fear) / .25);
@@ -81,7 +73,6 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 .gm-desfazer:disabled { opacity: .45; cursor: default; }
 .gm-desfazer:disabled:hover { border-color: var(--line); }
 
-/* Aviso do que acabou de acontecer (também lido pelos leitores de ecrã) */
 .gm-toast {
   position: fixed; z-index: 40; left: 50%; bottom: 1.25rem; transform: translate(-50%, .6rem);
   width: max-content; max-width: min(36rem, calc(100vw - 2rem));
@@ -91,14 +82,12 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 }
 .gm-toast.gm-visivel { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; cursor: pointer; }
 
-/* ---------------------------------------------------------------- botões, campos e grelhas */
 .gm-btn {
   font: inherit; font-size: .95rem; cursor: pointer; min-height: 2.5rem;
   border: 1px solid var(--line); background: var(--surface); color: var(--fg);
   border-radius: 999px; padding: .3rem .9rem;
 }
 .gm-btn:hover { border-color: var(--indigo); }
-.gm-btn small { color: var(--muted); font-size: .85rem; }
 .gm-forte { background: var(--indigo); border-color: var(--indigo); color: var(--surface); font-weight: 700; }
 .gm-forte:hover { background: #d6c1ff; }
 .gm-btn-sm { min-height: 2.2rem; padding: .15rem .75rem; font-size: .88rem; }
@@ -132,7 +121,6 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 .gm-novo > summary, .gm-ficha summary { cursor: pointer; color: var(--indigo); font-weight: 700; }
 .gm-novo[open] > summary { margin-bottom: .7rem; }
 
-/* PCs: − número + */
 .gm-pcs { display: inline-flex; align-items: center; gap: .35rem; }
 .gm-pcs-rotulo { color: var(--muted); font-size: .92rem; margin-right: .15rem; }
 .gm-pcs input {
@@ -141,8 +129,6 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 }
 .gm-pcs input::-webkit-inner-spin-button, .gm-pcs input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
-/* ---------------------------------------------------------------- Fear */
-/* − e + redondos (no quadro e na pílula): sem borda, na cor da Fear, encolhem ao carregar */
 .gm-passo {
   font: inherit; cursor: pointer; flex: none; display: inline-grid; place-items: center; padding: 0;
   width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%; color: var(--vermilion); background: rgb(var(--gm-fear) / .12);
@@ -155,7 +141,6 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 .gm-passo-grande { width: 3.5rem; height: 3.5rem; }
 .gm-passo-grande svg { width: 1.55rem; height: 1.55rem; }
 
-/* O quadro aquece com a Fear: o brilho de cima cresce de 0 a 12 (--f vem do gm.js) */
 .gm-fear {
   --f: 0; display: grid; gap: 1rem; overflow: hidden;
   background: radial-gradient(120% 85% at 50% -15%, rgb(var(--gm-fear) / calc(var(--f) * .2)), transparent 70%), var(--surface);
@@ -168,7 +153,6 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 .gm-fear-de { font-size: 1.1rem; color: var(--muted); margin-left: .15rem; }
 .gm-fear.gm-zero .gm-fear-num output { color: var(--muted); }
 
-/* A barra de 12 segmentos (dois grupos de 6): toca-se ou arrasta-se o dedo */
 .gm-fear-barra {
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) 3px repeat(6, minmax(0, 1fr)); gap: 4px; height: 2.75rem;
   cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
@@ -188,13 +172,11 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
   animation: gm-acende .32s cubic-bezier(.3, 1.5, .5, 1);
 }
 .gm-fear-barra:focus-visible { outline: 2px solid var(--ochre); outline-offset: 4px; }
-/* com o rato por cima: os segmentos que o clique acende (ou apaga) */
 .gm-fear-barra i.gm-mira:not(.gm-on) { background: rgb(var(--gm-fear) / .3); }
 .gm-fear-barra i.gm-on.gm-mira { opacity: .4; }
 .gm-fear-log { margin: -.4rem 0 0; font-size: .88rem; line-height: 1.4; color: var(--muted); text-align: center; }
 .gm-fear-log:empty { display: none; }
 
-/* Descansos: dois «chips», abaixo do ± (usam-se menos) */
 .gm-fear-rest { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .gm-fear-chip {
   font: inherit; cursor: pointer; display: grid; justify-items: center; gap: .05rem; text-align: center; line-height: 1.25;
@@ -207,7 +189,6 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 .gm-fear-chip:hover { border-color: rgb(var(--gm-fear) / .5); background: rgb(var(--gm-fear) / .06); }
 .gm-fear-chip:active { transform: scale(.96); }
 
-/* Rodapé: o que se acerta uma vez (PCs na mesa, início da campanha) */
 .gm-fear-pe {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
   padding-top: .8rem; border-top: 1px solid rgba(255, 255, 255, .07);
@@ -216,7 +197,6 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 .gm-fear-link { font: inherit; font-size: .9rem; cursor: pointer; color: var(--indigo); background: none; border: 0; padding: .45rem .25rem; border-radius: 6px; }
 .gm-fear-link:hover { text-decoration: underline; }
 
-/* Movimento: o número salta, o «+3» sobe e apaga-se, os segmentos acendem-se, a barra abana nos limites */
 .gm-pulso { animation: gm-pulso .34s cubic-bezier(.3, 1.6, .5, 1); }
 .gm-nao { animation: gm-nao .34s ease; }
 .gm-delta {
@@ -232,7 +212,6 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 @keyframes gm-entra { from { opacity: 0; transform: scale(.9); } }
 @keyframes gm-abre { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
 
-/* ---------------------------------------------------------------- countdowns */
 .gm-cds { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
 .gm-cds:empty { display: none; }
 .gm-cd {
@@ -254,7 +233,6 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 .gm-cd-mau .gm-cd-trilho i.gm-on { background: var(--vermilion); }
 .gm-cd-bom .gm-cd-trilho i.gm-on { background: var(--olive); }
 
-/* ---------------------------------------------------------------- luta */
 .gm-bp-total { font-size: 1.1rem; }
 .gm-bp-total strong { font-weight: 700; font-size: 1.7rem; color: var(--ochre); font-variant-numeric: tabular-nums; }
 .gm-medidor { height: .65rem; border-radius: 999px; background: var(--gm-campo); border: 1px solid var(--line); overflow: hidden; }
@@ -279,11 +257,9 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 .gm-juntar-form { display: grid; grid-template-columns: minmax(0, 1fr) 5rem auto; gap: .5rem; align-items: end; }
 .gm-ficha summary { font-size: .95rem; font-weight: 400; }
 
-/* Cartas dos adversários */
 .gm-advs { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
 .gm-advs:empty { display: none; }
 .gm-adv { gap: .55rem; }
-/* derrotado: fundo apagado e borda tracejada, sem baixar o contraste do texto */
 .gm-derrotado { background: var(--bg); border-style: dashed; }
 .gm-adv-topo { display: flex; align-items: center; gap: .45rem; }
 .gm-adv-topo strong { flex: 1 1 auto; min-width: 0; font-size: 1.12rem; overflow-wrap: anywhere; }
@@ -311,7 +287,6 @@ html { scroll-padding-top: calc(var(--cab) + var(--gm-hud, 7rem) + .75rem); }
 .gm-desc { font-style: italic; color: var(--muted); }
 .gm-feat b { color: var(--olive); }
 
-/* ---------------------------------------------------------------- quadros (abrem e fecham) e regras */
 .gm-paineis { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); align-items: start; }
 .gm-paineis > * { min-width: 0; }
 .painel { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 1.1rem; }
@@ -346,7 +321,6 @@ mark.gm-achado { background: rgba(232, 189, 98, .32); color: inherit; border-rad
 .gm-abas { display: flex; flex-wrap: wrap; gap: .4rem; }
 table.gm-dif { min-width: 32rem; }
 table.gm-dif td:first-child { color: var(--ochre); }
-/* No telemóvel, cada Difficulty mostra os três verbos uns por baixo dos outros, sem deslizar para o lado */
 @media (max-width: 40rem) {
   table.gm-dif { min-width: 0; }
   table.gm-dif thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -375,7 +349,6 @@ table.gm-dif td:first-child { color: var(--ochre); }
   [data-trait="knowledge"] td:nth-child(4)::before { content: "Comprehend · "; }
 }
 
-/* ---------------------------------------------------------------- dados e nomes */
 .gm-dados-rapidos { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); gap: .4rem; }
 .gm-dados-rapidos .gm-btn { border-radius: 10px; padding: .3rem; font-weight: 700; }
 .gm-saida { display: grid; gap: .45rem; }
@@ -402,9 +375,6 @@ table.gm-dif td:first-child { color: var(--ochre); }
 .gm-novo-nome strong { color: var(--ochre); }
 .gm-livro { color: var(--vermilion); font-weight: 700; cursor: help; }
 
-/* ---------------------------------------------------------------- computador */
-/* No computador, a Fear é uma faixa de lado a lado, sempre à vista: «Fear 5 ⌄ − [12 segmentos] +».
-   O «Fear 5 ⌄» abre um painel com os descansos, os PCs e o início; o quadro da Fear (separador Sessão) não aparece. */
 @media (min-width: 48rem) {
   .gm-hud-cdarea { display: contents; }
   .gm-hud-cd { grid-area: cd; justify-self: end; max-width: 20rem; }
@@ -416,7 +386,6 @@ table.gm-dif td:first-child { color: var(--ochre); }
     transition: border-color .3s;
   }
   .gm-hud-fear.gm-nao { animation: gm-nao .34s ease; }
-  /* «Fear 7 ⌄» abre o painel dos descansos, dos PCs e do início */
   .gm-hud-num { order: -1; gap: .45rem; padding: 0 .55rem 0 .75rem; transition: background-color .15s; }
   .gm-hud-num:hover, .gm-hud-fear.gm-aberto .gm-hud-num { background: rgb(var(--gm-fear) / .12); }
   .gm-hud-seta { width: 1rem; height: 1rem; margin-left: -.15rem; color: var(--muted); transition: transform .22s cubic-bezier(.3, 1.4, .5, 1), color .15s; }
@@ -442,7 +411,6 @@ table.gm-dif td:first-child { color: var(--ochre); }
   }
   .gm-fear-log { margin: 0; text-align: left; }
 }
-/* larguras de tablet: a barra de cima fica mais apertada */
 @media (min-width: 48rem) and (max-width: 64rem) {
   .gm-rolagem-rotulo { display: none; }
   .gm-res { min-width: 4.6rem; padding-inline: .45rem; }
@@ -450,7 +418,6 @@ table.gm-dif td:first-child { color: var(--ochre); }
   .gm-tab { padding-inline: .6rem .75rem; }
 }
 
-/* ---------------------------------------------------------------- telemóvel */
 @media (max-width: 47.99rem) {
   body { padding-bottom: calc(4.4rem + env(safe-area-inset-bottom, 0px)); }
   html { scroll-padding-bottom: calc(4.4rem + env(safe-area-inset-bottom, 0px)); }
@@ -466,9 +433,8 @@ table.gm-dif td:first-child { color: var(--ochre); }
   .gm-res span { font-size: .72rem; }
   .gm-hud-cd { padding: .2rem .55rem; font-size: .85rem; }
 
-  /* os separadores numa barra fixa em baixo (o gm.js tira-os da barra de cima, que também se prende: uma barra presa dentro de outra já deu erros em Safaris antigos) */
   .gm-tabs {
-    position: fixed; z-index: 20; left: 0; right: 0; bottom: 0;
+    position: fixed; z-index: 21; left: 0; right: 0; bottom: 0;
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .2rem;
     padding: .3rem max(.3rem, env(safe-area-inset-right, 0px)) calc(.3rem + env(safe-area-inset-bottom, 0px)) max(.3rem, env(safe-area-inset-left, 0px));
     background: var(--header); border-top: 1px solid var(--gm-borda); box-shadow: 0 -6px 18px rgba(0, 0, 0, .45);
@@ -478,14 +444,12 @@ table.gm-dif td:first-child { color: var(--ochre); }
   .gm-tab[aria-selected="true"] { color: var(--indigo); background: var(--indigo-soft); }
   .gm-toast { bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px)); }
 
-  /* Fear ao alcance do polegar: ± maiores e a barra mais alta */
   .gm-passo-grande { width: 3.75rem; height: 3.75rem; }
   .gm-fear-barra { height: 3rem; gap: 3px; }
   .gm-juntar-form { grid-template-columns: 5rem minmax(0, 1fr); }
   .gm-juntar-ficha { grid-column: 1 / -1; }
   .painel { padding: 0 .9rem; }
 }
-/* telemóvel deitado: as duas barras ficam numa linha cada, para sobrar ecrã, e o cabeçalho do site não se prende */
 @media (max-width: 64rem) and (max-height: 28rem) { :root { --cab: 0px; } .site-header { position: relative; } .menu { max-height: calc(100vh - var(--cab-linha) - 1px); } }
 @media (max-width: 47.99rem) and (max-height: 26rem) { .gm-tab { flex-direction: row; gap: .4rem; min-height: 2.4rem; } }
 @media (min-width: 40rem) and (max-width: 47.99rem) and (max-height: 26rem) {
@@ -495,9 +459,8 @@ table.gm-dif td:first-child { color: var(--ochre); }
 @media (min-width: 34rem) and (max-width: 39.99rem) and (max-height: 26rem) {
   .gm-hud-in { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "fear rol cd"; padding-block: .3rem .4rem; }
   .gm-hud-rotulo { display: none; }
-  .gm-hud-cd { max-width: 2.2rem; }   /* só a ampulheta */
+  .gm-hud-cd { max-width: 2.2rem; }
 }
-/* o telemóvel mais pequeno deitado (480 px): a mesma linha, mais apertada */
 @media (min-width: 29rem) and (max-width: 33.99rem) and (max-height: 26rem) {
   .gm-hud-in { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "fear rol cd"; gap: .3rem; padding: .3rem .35rem .4rem; }
   .gm-hud-rotulo { display: none; }
@@ -508,15 +471,14 @@ table.gm-dif td:first-child { color: var(--ochre); }
   .gm-res { padding-inline: 0; }
   .gm-res b { font-size: .78rem; }
   .gm-res span { font-size: .66rem; }
-  .gm-hud-cd { max-width: 1.9rem; padding-inline: .4rem; }   /* só a ampulheta */
+  .gm-hud-cd { max-width: 1.9rem; padding-inline: .4rem; }
 }
-/* telemóvel maior deitado: a Fear vai para a linha dos separadores */
 @media (min-width: 48rem) and (max-width: 64rem) and (max-height: 28rem) {
   .gm-hud-in { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tabs fear undo" "rol rol cd"; gap: .35rem .6rem; padding-block: .3rem .4rem; }
   .gm-tabs { flex-wrap: nowrap; gap: 0; }
   .gm-tab { font-size: .9rem; padding-inline: .5rem; }
   .gm-tab svg { display: none; }
-  .gm-fear-faixa { display: none; }   /* não cabe: fica «Fear N ⌄ − +» */
+  .gm-fear-faixa { display: none; }
   .gm-hud-fear { justify-self: end; }
   .gm-hud-cd { max-width: 18rem; }
   .gm-fear-mais { left: auto; right: 0; width: min(25rem, 80vw); max-height: calc(100vh - 4.5rem); overflow-y: auto; }
@@ -526,8 +488,6 @@ table.gm-dif td:first-child { color: var(--ochre); }
   .gm-res b { font-size: .78rem; }
   .gm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Só com a letra do browser muito aumentada (vem depois das outras larguras, para lhes ganhar): na barra e nos separadores,
-   os botões têm medidas fixas e os rótulos seguem a largura do ecrã; se crescessem com a letra, tapavam-se uns aos outros. */
 @media (max-width: 19rem) {
   .gm-hud-in { gap: 6px; padding: 6px 8px 8px; }
   .gm-hud .gm-passo, .gm-hud .gm-desfazer { width: 40px; height: 40px; min-height: 0; }
@@ -535,7 +495,7 @@ table.gm-dif td:first-child { color: var(--ochre); }
   .gm-hud-num { min-height: 40px; padding: 0 2px; }
   .gm-hud-num output { font-size: min(1.3rem, 32px); }
   .gm-hud-cd { width: 40px; max-width: 40px; min-height: 40px; padding: 0; justify-content: center; }
-  .gm-hud-cd [data-barra-cd] { display: none; }   /* só a ampulheta */
+  .gm-hud-cd [data-barra-cd] { display: none; }
   .gm-rolagem { gap: 4px; }
   .gm-res { min-height: 44px; padding: 2px 0; }
   .gm-res b { font-size: min(.78rem, 4.2vw); }
@@ -543,14 +503,13 @@ table.gm-dif td:first-child { color: var(--ochre); }
   .gm-tab { flex-direction: column; gap: 1px; min-height: 0; padding-block: 4px; font-size: min(.75rem, 4.4vw); }
   .gm-tab svg { width: 24px; height: 24px; }
   .gm-pcs { flex-wrap: wrap; }
-  .gm-fear-ctl { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: center; }   /* o número por cima do − e do + */
+  .gm-fear-ctl { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: center; }
   .gm-fear-num { grid-row: 1; grid-column: 1 / -1; }
   .gm-passo-grande { width: 3rem; height: 3rem; }
   .painel > summary { font-size: min(.85rem, 6.4vw); overflow-wrap: anywhere; }
   .gm-form { grid-template-columns: minmax(0, 1fr); }
   .gm-form > * { grid-column: 1; }
 }
-/* a mesma letra com o telemóvel deitado: a barra de cima deixa de ficar presa, para sobrar ecrã */
 @media (max-height: 13rem) { .gm-hud { position: static; } }
 
 @media (prefers-reduced-motion: reduce) {

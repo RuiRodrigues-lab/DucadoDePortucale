@@ -43,11 +43,23 @@
     </div>
   </div>
 </header>
-<main class="wrap">
-  <header class="page-head">
-    <p class="eyebrow">What people say</p>
-    <h1>Legends of the Ducado</h1>
-    <p class="lead">What the villages tell about the creatures of legend. We keep their Portuguese names, the ones you'll hear at the table.</p>
+<main class="wrap com-cena">
+  <header class="page-head cena faixa">
+    <div class="cena-arte">
+      <picture>
+        <source media="(min-width: 120.5rem)" srcset="../img/cena-lendas-ultralargo.webp" width="1280" height="75">
+        <source media="(min-width: 72rem)" srcset="../img/cena-lendas-largo.webp" width="640" height="75">
+        <source media="(min-width: 40rem)" srcset="../img/cena-lendas-tablet.webp" width="512" height="88">
+        <img src="../img/cena-lendas-telemovel.webp" width="195" height="80" alt="Pixel art: at night, in a misty wood, a moura encantada, an enchanted maiden, combs her golden hair beside an old stone spring whose water glows like gold; on the wall, her shadow is a serpent's." fetchpriority="high">
+      </picture>
+      <canvas id="cena" aria-hidden="true"></canvas>
+      <button type="button" class="cena-pausa" id="cena-pausa" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="p1" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="p2" d="M3 0h2v1h2v1h2v1h1v1h1v4h-1v1H9v1H7v1H5v1H3z"/></svg></button>
+    </div>
+    <div class="cena-texto">
+      <p class="eyebrow">What people say</p>
+      <h1>Legends of the Ducado</h1>
+      <p class="lead">What the villages tell about the creatures of legend. We keep their Portuguese names, the ones you'll hear at the table.</p>
+    </div>
     <nav class="steps plain-links" aria-label="On this page">
       <a href="#aguas">Waters</a>
       <a href="#serras">Mountains and hills</a>
@@ -218,5 +230,7 @@
 </footer>
 <script src="../site.js" defer></script>
 <script src="../procura.js" defer></script>
+<script src="../cena-comum.js" defer></script>
+<script src="../cena-lendas.js" defer></script>
 </body>
 </html>

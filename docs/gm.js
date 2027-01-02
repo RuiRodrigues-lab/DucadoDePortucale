@@ -1,22 +1,15 @@
-// Ecrã do GM: separadores (Sessão, Luta, Regras, Dados), barra de cima (Fear, resultado das action rolls,
-// countdowns mais perto, desfazer), Fear, countdowns, luta (Battle Points, HP e Stress dos adversários),
-// regras (procurar, abrir e fechar, abas da Difficulty), dados e nomes.
-// Tudo fica neste aparelho (localStorage) e funciona sem rede.
-// Os dados (fichas do SRD de tier 1 e tabelas de nomes) vêm do gm-dados.js. Nada entra como HTML.
 (function () {
   "use strict";
   var CHAVE = "ducado.gm.v1";
-  // Língua da página: o mesmo script serve o ecrã em português e em inglês (en/gm.html).
   var EN = document.documentElement.lang === "en";
-  // T("português", "English", a, b…): o texto na língua da página, com {0}, {1}… trocados por a, b… (de uma só vez)
   function T(pt, en) {
     var a = arguments;
     return (EN ? en : pt).replace(/\{(\d)\}/g, function (m, k) { return String(a[2 + Number(k)]); });
   }
-  function Q(nome) { return EN ? "“" + nome + "”" : "«" + nome + "»"; }   // um nome entre aspas
+  function Q(nome) { return EN ? "“" + nome + "”" : "«" + nome + "»"; }
   var POVOS = { judeu: "Jewish", mouro: "Moorish", "moçárabe": "Mozarab", normando: "Norman" };
   var D = window.GM_DADOS || { adversarios: [], nomes: { d100: [], d12: [], d20: [] } };
-  var ADV = Object.create(null);      // sem protótipo: um "ref" guardado como "__proto__" ou "constructor" não é um adversário
+  var ADV = Object.create(null);
   D.adversarios.forEach(function (a) { ADV[a.nome] = a; });
   if (!document.getElementById("fear-pips")) return;
 
@@ -58,12 +51,10 @@
     return 1 + (a[0] % n);
   }
   function sinal(n) { return (n < 0 ? "−" : "+") + Math.abs(n); }
-  function sinalSolto(n) { return (n < 0 ? "− " : "+ ") + Math.abs(n); }   // numa conta: "+ 3", "− 1"
+  function sinalSolto(n) { return (n < 0 ? "− " : "+ ") + Math.abs(n); }
   function porId(lista, id) { return lista.filter(function (x) { return String(x.id) === id; })[0]; }
-  // Uma chave que é mesmo do dicionário (NOME_TIPO["constructor"] também existe: vem do protótipo de todos os objetos).
   function tem(o, k) { return typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k); }
 
-  // ---------------------------------------------------------------- estado guardado
   function base() {
     return { versao: 1, pcs: 4, fear: 0, fearLog: "", cds: [], cdLog: "", prox: 1, aba: "agility", sep: "sessao", paineis: {},
              luta: { facil: false, dificil: false, dano: false, advs: [] }, nomes: [] };
@@ -111,8 +102,6 @@
                                                        "This browser couldn't save (storage full or private mode). The screen works, but forgets everything when closed.")); } }
   }
 
-  // ---------------------------------------------------------------- desfazer e avisos
-  // Antes de cada mudança na Fear, nos countdowns ou na luta guarda-se uma cópia do estado (só nesta visita).
   var pilha = [];
   function marca(oQue, copia) {
     pilha.push({ e: copia || JSON.stringify(E), o: oQue });
@@ -136,7 +125,6 @@
   $("desfazer").addEventListener("click", function () {
     var u = pilha.pop();
     if (!u) return;
-    // as preferências do ecrã (quadros, abas, separador) e os nomes não voltam atrás
     var fica = { paineis: E.paineis, aba: E.aba, sep: E.sep, nomes: E.nomes }, f0 = E.fear;
     E = JSON.parse(u.e);
     Object.keys(fica).forEach(function (k) { E[k] = fica[k]; });
@@ -144,7 +132,6 @@
     avisa(T("Desfeito: {0}.", "Undone: {0}.", u.o));
   });
 
-  // Mantém o foco do teclado no mesmo botão depois de redesenhar uma lista.
   function chaveFoco() {
     var a = document.activeElement;
     if (!a || !a.dataset) return null;
@@ -159,14 +146,12 @@
     if (x && x !== document.activeElement) x.focus();
   }
 
-  // Depois de tirar o item «i» de uma lista, o foco do teclado passa para o «×» do seguinte (ou para «vazio»).
   function focaSeguinte(lista, i, dado, vazio) {
     var prox = lista[Math.min(i, lista.length - 1)];
     var alvo = prox ? document.querySelector("button[data-" + dado + '="' + prox.id + '"][data-acao="tirar"]') : vazio;
     if (alvo) alvo.focus();
   }
 
-  // ---------------------------------------------------------------- separadores
   var tabs = $$('#gm-tabs [role="tab"]'), posicao = {};
   function painelDe(no) {
     while (no && no !== document.body) {
@@ -175,14 +160,12 @@
     }
     return null;
   }
-  // Leva o ecrã para y sem a animação do scroll-behavior (mudar de separador deve ser imediato).
   function rolaPara(y) {
     var h = document.documentElement;
     h.style.scrollBehavior = "auto";
     window.scrollTo(0, Math.max(0, y));
     h.style.scrollBehavior = "";
   }
-  // A posição do ecrã em que o separador aberto começa logo abaixo da barra de cima (que, no telemóvel, está por baixo do cabeçalho do site).
   function inicioPaineis() { return $(E.sep).getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(hud).top) || 0) - hud.offsetHeight - 12; }
   function mostraSep(id, foca) {
     if (SEPARADORES.indexOf(id) < 0) id = "sessao";
@@ -200,7 +183,6 @@
   }
   function trocaSep(id, foca) {
     if (!mostraSep(id, foca)) return;
-    // volta ao sítio onde estava neste separador; da primeira vez, ao início dele
     var topo = inicioPaineis();
     if (posicao[id] != null) rolaPara(posicao[id]);
     else if (window.pageYOffset > topo) rolaPara(topo);
@@ -217,51 +199,42 @@
     ev.preventDefault();
     trocaSep(tabs[(n + tabs.length) % tabs.length].getAttribute("aria-controls"), true);
   });
-  // Uma ligação para #luta, #p-morte, #countdowns… abre o separador certo e mostra o sítio.
   function vaiPara(id) {
     var alvo = id && document.getElementById(id), p = alvo && painelDe(alvo);
     if (!p) return false;
     mostraSep(p.id);
     if (alvo.tagName === "DETAILS") alvo.open = true;
-    if (alvo === quadro && larga.matches) abreMais();       // no computador o quadro da Fear não se vê: o que tem está no painel da faixa
+    if (alvo === quadro && larga.matches) abreMais();
     if (alvo === p || !alvo.offsetHeight) { if (window.pageYOffset > inicioPaineis()) rolaPara(inicioPaineis()); }
     else alvo.scrollIntoView({ block: "start" });
     return true;
   }
   window.addEventListener("hashchange", function () {
-    try { vaiPara(decodeURIComponent(location.hash.slice(1))); } catch (x) { /* endereço mal escrito */ }
+    try { vaiPara(decodeURIComponent(location.hash.slice(1))); } catch (x) { }
   });
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-ir]");
     if (b) vaiPara(b.dataset.ir);
   });
-  // A altura da barra de cima, para os saltos e o foco do teclado pararem abaixo dela.
   var hud = $("gm-hud");
   function medeHud() { document.documentElement.style.setProperty("--gm-hud", hud.offsetHeight + "px"); }
   if (window.ResizeObserver) new ResizeObserver(medeHud).observe(hud);
   window.addEventListener("resize", medeHud);
 
-  // ---------------------------------------------------------------- Fear
-  // Um só controlo à vista: − e +, o número e uma barra de 12 segmentos onde se toca ou se arrasta o dedo.
-  // No computador, é uma faixa de lado a lado na barra de cima (e o quadro fica escondido: ver o painel abaixo).
-  // No telemóvel, está no quadro, e a barra de cima tem uma pílula que só aparece quando o quadro sai do ecrã.
   var barra = $("fear-pips"), faixa = $("hud-fear-barra"), barras = [barra, faixa], quadro = $("fear"), hudFear = $("hud-fear");
   var calmo = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   barras.forEach(function (b) { for (var i = 1; i <= 12; i++) b.appendChild(el("i")); });
 
-  function vibra(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (x) { /* sem vibração */ } }
+  function vibra(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (x) { } }
   function reanima(e, cls) { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); }
-  // a classe sai no fim, para a animação não voltar quando a pílula ou o separador reaparecem
   document.addEventListener("animationend", function (ev) {
     if (ev.animationName === "gm-pulso" || ev.animationName === "gm-nao") ev.target.classList.remove(ev.animationName);
   });
-  // Não se pode passar de 0 nem de 12: a barra abana e o aviso diz porquê (nada muda, nada para desfazer).
   function nao(msg) {
     if (!calmo) { reanima(barra, "gm-nao"); reanima(hudFear, "gm-nao"); }
     vibra([12, 40, 12]);
     avisa(msg);
   }
-  // O «+3» ou «−1» que sobe e se apaga junto ao número que está à vista.
   function flutua(d) {
     if (calmo || !d) return;
     $$(".gm-fear-num, .gm-hud-num").forEach(function (alvo) {
@@ -272,7 +245,6 @@
       setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 1000);
     });
   }
-  // antes: o valor anterior, para animar a mudança (sem ele, só redesenha)
   function desenhaFear(antes) {
     var f = E.fear, muda = antes != null && antes !== f && !calmo;
     $$("[data-fear-valor]").forEach(function (o) {
@@ -282,7 +254,6 @@
     barras.forEach(function (b) {
       $$("i", b).forEach(function (s, k) {
         var on = k < f;
-        // os segmentos que mudam acendem-se (ou apagam-se) em onda, a partir do valor anterior
         var atraso = muda && on !== (k < antes) ? (f > antes ? k - antes : antes - 1 - k) * 28 : 0;
         s.style.transitionDelay = s.style.animationDelay = atraso + "ms";
         s.classList.toggle("gm-on", on);
@@ -292,14 +263,13 @@
       b.setAttribute("aria-valuetext", T("{0} de 12", "{0} of 12", f));
     });
     [quadro, hudFear].forEach(function (x) {
-      x.style.setProperty("--f", String(f / 12));   // o brilho que aquece com a Fear
+      x.style.setProperty("--f", String(f / 12));
       x.classList.toggle("gm-zero", f === 0);
     });
     $("fear-log").textContent = E.fearLog;
     $$("[data-pcs]").forEach(function (x) { if (x !== document.activeElement) x.value = String(E.pcs); });
     $$("[data-pcs-txt]").forEach(function (x) { x.textContent = String(E.pcs); });
   }
-  // Põe a Fear em «novo» (entre 0 e 12). Só fica para desfazer se o valor mudar.
   function mudaFear(novo, msg, oQue, depois) {
     var antes = E.fear, f = Math.max(0, Math.min(12, novo));
     if (f !== antes) { marca(oQue); vibra(8); }
@@ -308,7 +278,6 @@
     guarda(); desenhaFear(antes); flutua(f - antes);
     avisa(E.fearLog);
   }
-  // Pede a Fear «n» com o − e o +, o teclado ou a barra: fora de 0 a 12, abana e diz porquê.
   function pedeFear(n, msg, oQue) {
     if (n > 12) return nao(T("Já tens 12 Fear, o máximo.", "You already have 12 Fear, the maximum."));
     if (n < 0) return nao(T("Não tens Fear para gastar.", "You have no Fear to spend."));
@@ -322,8 +291,6 @@
       d < 0 ? T("gastar {0} Fear", "spend {0} Fear", -d) : T("ganhar {0} Fear", "gain {0} Fear", d));
   });
 
-  // A barra: tocar num segmento põe a Fear nesse valor (tocar no último aceso apaga-o); arrastar segue o dedo.
-  // No telemóvel, deslizar na vertical continua a mexer a página (touch-action: pan-y) e não muda a Fear.
   function valorEm(x, caixas) {
     if (x < caixas[0].left) return 0;
     for (var k = 0; k < caixas.length; k++) if (x <= caixas[k].right + 2) return k + 1;
@@ -335,7 +302,6 @@
     var a = E.fear;
     E.fear = n; desenhaFear(a); vibra(6);
   }
-  // Fim de um toque ou de um arrasto: uma só entrada para desfazer, com o estado de antes do gesto.
   function fecha(a, copia) {
     if (E.fear === a) return;
     marca(T("Fear marcada à mão", "Fear set by hand"), copia);
@@ -344,7 +310,6 @@
     guarda(); flutua(E.fear - a);
     avisa(E.fearLog);
   }
-  // Com o rato por cima, os segmentos que um clique mudaria ficam marcados (.gm-mira) antes de se clicar.
   function mira(segs, n) {
     var alvo = n === E.fear ? n - 1 : n;
     segs.forEach(function (s, k) { s.classList.toggle("gm-mira", n != null && (k < E.fear) !== (k < alvo)); });
@@ -358,7 +323,7 @@
       gesto = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, a: E.fear, copia: JSON.stringify(E), arrasta: false, caixas: caixasDe(segs) };
       if (ev.pointerType === "mouse") {
         ev.preventDefault();
-        try { b.setPointerCapture(ev.pointerId); } catch (x) { /* sem captura */ }
+        try { b.setPointerCapture(ev.pointerId); } catch (x) { }
       }
     });
     b.addEventListener("pointermove", function (ev) {
@@ -381,7 +346,7 @@
     b.addEventListener("pointercancel", function () {
       if (!gesto) return;
       var g = gesto; gesto = null; b.classList.remove("gm-a-arrastar");
-      previa(g.a);   // o browser ficou com o gesto (para deslizar a página): volta ao valor de antes
+      previa(g.a);
     });
     b.addEventListener("keydown", function (ev) {
       var k = ev.key;
@@ -394,8 +359,6 @@
   }
   barras.forEach(ligaBarra);
 
-  // No computador, o «Fear N ⌄» da faixa abre um painel por baixo dela com o que, no telemóvel, está no quadro
-  // (último registo, descansos, PCs na mesa e início da campanha): as mesmas peças mudam de sítio com a largura.
   var mais = $("fear-mais"), numHud = hudFear.querySelector(".gm-hud-num");
   var larga = window.matchMedia ? window.matchMedia("(min-width: 48rem)") : { matches: true };
   var pecas = [$("fear-log"), quadro.querySelector(".gm-fear-rest"), quadro.querySelector(".gm-fear-pe")];
@@ -408,9 +371,8 @@
     var dentro = mais.contains(document.activeElement);
     mais.hidden = true; hudFear.classList.remove("gm-aberto");
     if (larga.matches) numHud.setAttribute("aria-expanded", "false");
-    if (dentro) numHud.focus();   // quem usa o teclado não perde o sítio
+    if (dentro) numHud.focus();
   }
-  // Os separadores também mudam: no telemóvel são uma barra presa em baixo, e têm de estar fora da barra de cima.
   var separadores = $("gm-tabs"), hudDentro = hud.querySelector(".gm-hud-in");
   function arruma() {
     fechaMais();
@@ -421,7 +383,7 @@
   arruma();
   if (larga.addEventListener) larga.addEventListener("change", arruma); else if (larga.addListener) larga.addListener(arruma);
   numHud.addEventListener("click", function (ev) {
-    if (!larga.matches) return;   // no telemóvel, leva ao quadro (data-ir)
+    if (!larga.matches) return;
     ev.stopPropagation();
     if (mais.hidden) abreMais(ev.detail === 0); else fechaMais();
   });
@@ -430,7 +392,6 @@
     if (!mais.hidden && !mais.contains(ev.target) && !numHud.contains(ev.target)) fechaMais();
   });
 
-  // Os descansos e o início fecham o painel, para se ver a faixa mudar; os PCs mudam-se com ele aberto.
   $("fear-short").addEventListener("click", function () {
     var d = rola(4);
     mudaFear(E.fear + d, "Short rest: 1d4 = " + d + ".", T("Fear do short rest", "short rest Fear"));
@@ -448,21 +409,18 @@
     fechaMais();
   });
 
-  // No telemóvel, a pílula da Fear na barra de cima só aparece quando o número e os botões do quadro não estão
-  // todos à vista. No computador, o quadro está escondido (altura 0), por isso a faixa fica sempre.
   var ctlFear = $("fear-ctl"), pedido = false;
   function verPilula() {
     pedido = false;
     var r = ctlFear.getBoundingClientRect(), t = $("gm-tabs").getBoundingClientRect();
-    var fundo = t.top > window.innerHeight / 2 ? t.top : window.innerHeight;   // no telemóvel, os separadores estão em baixo
+    var fundo = t.top > window.innerHeight / 2 ? t.top : window.innerHeight;
     var aVista = r.height > 0 && r.top >= hud.getBoundingClientRect().bottom - 2 && r.bottom <= fundo + 2;
     hud.classList.toggle("gm-fear-a-vista", aVista);
+    hud.classList.toggle("gm-presa", hud.getBoundingClientRect().top <= (parseFloat(getComputedStyle(hud).top) || 0) + .5);
   }
   function pedeVer() { if (!pedido) { pedido = true; requestAnimationFrame(verPilula); } }
   window.addEventListener("scroll", pedeVer, { passive: true });
   window.addEventListener("resize", pedeVer);
-  // Os PCs mudam a Fear do long rest e o orçamento da luta: a mudança fica para desfazer como as outras
-  // (senão, desfazer uma mudança anterior repunha também os PCs dessa altura, sem o dizer).
   function mudaPcs(n) {
     var novo = lim(n, 1, 8, 4);
     if (novo !== E.pcs) {
@@ -480,7 +438,6 @@
     x.addEventListener("change", function () { mudaPcs(x.value); x.value = String(E.pcs); });
   });
 
-  // ---------------------------------------------------------------- countdowns
   function avanca(c, n) {
     if (n <= 0 || c.disparou) return null;
     var antes = c.valor;
@@ -496,8 +453,6 @@
     c.disparou = true;
     return T("{0} DISPAROU!", "{0} TRIGGERED!", Q(c.nome));
   }
-  // Um resultado de action roll: nas rolagens com Fear o GM ganha 1 Fear; os countdowns avançam pela tabela.
-  // Só fica para desfazer se a Fear ou algum countdown mudar (um sucesso com Hope sem countdowns não muda nada).
   function avancaTodos(res) {
     var copia = JSON.stringify(E), antes = JSON.stringify([E.fear, E.cds]);
     var msgs = [], fear = "", f0 = E.fear;
@@ -548,7 +503,6 @@
       pes.appendChild(repor); pes.appendChild(tirar);
       meio.appendChild(pes);
       li.appendChild(meio);
-      // trilho: um traço por passo que falta (até 20 passos)
       var passos = Math.max(c.inicio, c.valor);
       if (passos <= 20) {
         var tr = el("div", "gm-cd-trilho");
@@ -617,7 +571,6 @@
     avisa(E.cdLog);
   });
 
-  // Barra de cima: os countdowns mais perto de disparar.
   function desenhaBarra() {
     var ativos = E.cds.filter(function (c) { return !c.disparou; }).sort(function (a, b) { return a.valor - b.valor; });
     var s = ativos.slice(0, 2).map(function (c) { return c.nome + " " + c.valor; }).join(" · ");
@@ -627,8 +580,7 @@
     $("hud-cd").hidden = !t;
   }
 
-  // ---------------------------------------------------------------- luta
-  var abertas = {};          // fichas abertas nas cartas dos adversários (só nesta visita)
+  var abertas = {};
   var sel = $("adv-escolha");
   TIPOS.forEach(function (t) {
     var g = el("optgroup"); g.label = t + (t === "Minion" ? T(" (1 BP por grupo)", " (1 BP per group)") : " (" + CUSTO[t] + " BP)");
@@ -659,7 +611,6 @@
       return T("{0} de dano: Minion derrotado.", "{0} damage: Minion defeated.", dano) +
         (extra ? T(" Derrota mais {0} Minion{1} ao alcance do ataque (Minion ({2})).", " Defeats {0} more Minion{1} within the attack's range (Minion ({2})).", extra, extra > 1 ? "s" : "", x) : "");
     }
-    // "None" num threshold (por exemplo o Octopus, 3/None) quer dizer que essa gravidade não existe
     var t = a.lim.split("/"), maj = Number(t[0]), sev = Number(t[1]);
     var m = isFinite(sev) && dano >= sev ? 3 : isFinite(maj) && dano >= maj ? 2 : 1;
     a.hpM = Math.min(a.hp, a.hpM + m);
@@ -722,7 +673,6 @@
     art.appendChild(el("p", "gm-ataque", s ? s.ataque + " · " + s.alcance + " · " + s.dano : a.ataque));
     art.appendChild(pipsLinha(a, "hp", a.hp, a.hpM, "HP"));
     if (a.stress) art.appendChild(pipsLinha(a, "st", a.stress, a.stM, "Stress"));
-    // SRD: o HP e o Stress dos adversários «function the same way they do for PCs» (último Stress e Stress que já não cabe).
     if (a.stress && a.stM >= a.stress && !morto)
       art.appendChild(el("p", "gm-mini gm-aviso", T("Stress todo marcado: fica Vulnerable até limpar 1 Stress. Se tiver de marcar mais Stress, marca 1 HP em vez disso.",
         "All Stress marked: Vulnerable until it clears 1 Stress. If it has to mark more Stress, it marks 1 HP instead.")));
@@ -769,7 +719,6 @@
     $("bp-medidor").classList.toggle("gm-passou", resto < 0);
     $("bp-solos").classList.toggle("gm-ativo", r.solos);
     $("bp-sem").classList.toggle("gm-ativo", r.sem);
-    // resumo à vista, com o quadro dos ajustes fechado
     var aj = [E.pcs + " PCs"];
     if (E.luta.facil) aj.push(T("−1 mais fácil", "−1 easier"));
     if (E.luta.dificil) aj.push(T("+2 mais difícil", "+2 harder"));
@@ -787,7 +736,6 @@
   ["facil", "dificil", "dano"].forEach(function (k) {
     $("bp-" + k).addEventListener("change", function () { marca(T("ajuste dos Battle Points", "Battle Points adjustment")); E.luta[k] = this.checked; guarda(); desenhaLuta(); });
   });
-  // O número de um adversário com o nome base: "Dire Wolf" é o 1, "Dire Wolf 3" é o 3; outro nome dá 0.
   function numero(nome, base) {
     if (nome === base) return 1;
     var m = /^(.*) (\d+)$/.exec(nome);
@@ -796,7 +744,7 @@
   function junta(dados, qtd) {
     marca(T("juntar ", "add ") + (qtd > 1 ? qtd + " × " : "") + dados.nomeBase);
     var iguais = E.luta.advs.filter(function (x) { return x.ref === dados.ref && numero(x.nome, dados.nomeBase) > 0; });
-    var k = Math.max.apply(null, [0].concat(iguais.map(function (x) { return numero(x.nome, dados.nomeBase); })));   // continua depois do maior
+    var k = Math.max.apply(null, [0].concat(iguais.map(function (x) { return numero(x.nome, dados.nomeBase); })));
     if (iguais.length === 1 && iguais[0].nome === dados.nomeBase) iguais[0].nome = dados.nomeBase + " 1";
     for (var n = 0; n < qtd; n++) {
       k += 1;
@@ -858,11 +806,11 @@
       delete abertas[a.id];
       guarda(); desenhaLuta();
       avisa(T("Tirado {0}.", "Removed {0}.", a.nome));
-      focaSeguinte(E.luta.advs, i, "adv", sel);   // luta vazia: volta à escolha de fichas
+      focaSeguinte(E.luta.advs, i, "adv", sel);
       return;
     } else if (b.dataset.hp) {
       marca(T("HP de {0}", "{0}'s HP", a.nome));
-      var n = Number(b.dataset.hp); a.hpM = a.hpM === n ? n - 1 : n;      // como a barra da Fear: tocar no último marcado tira-o
+      var n = Number(b.dataset.hp); a.hpM = a.hpM === n ? n - 1 : n;
     } else if (b.dataset.st) {
       marca(T("Stress de {0}", "{0}'s Stress", a.nome));
       var m = Number(b.dataset.st); a.stM = a.stM === m ? m - 1 : m;
@@ -887,18 +835,14 @@
     if (d.dataset && d.dataset.ficha) abertas[d.dataset.ficha] = d.open;
   }, true);
 
-  // ---------------------------------------------------------------- quadros, procura nas regras e abas
   var quadros = $$("details.painel"), padrao = {};
   var regras = $$("#regras-paineis details.painel"), procura = $("regras-procura");
   function abertoGuardado(d) { return Object.prototype.hasOwnProperty.call(E.paineis, d.id) ? E.paineis[d.id] : padrao[d.id]; }
   quadros.forEach(function (d) {
     padrao[d.id] = d.open;
     d.open = abertoGuardado(d);
-    // durante uma procura os quadros abrem sozinhos: isso não fica guardado
     d.addEventListener("toggle", function () { if (!procura.value.trim() || regras.indexOf(d) < 0) { E.paineis[d.id] = d.open; guarda(); } });
   });
-  // Procura sem ligar a acentos nem a maiúsculas: "agua" encontra "água". Cada letra dá uma letra,
-  // para as posições do texto normalizado servirem no texto original.
   function letra(ch) {
     var n = (ch.normalize ? ch.normalize("NFD").replace(/[̀-ͯ]/g, "") : ch).toLowerCase();
     return n.length === 1 ? n : ch;
@@ -955,7 +899,6 @@
     E.aba = b.dataset.aba; guarda(); mostraAba(E.aba);
   });
 
-  // ---------------------------------------------------------------- dados
   function saida(id, partes) {
     var o = $(id);
     esvazia(o);
@@ -1030,7 +973,6 @@
     mostraExpr("1d" + b.dataset.dado);
   });
 
-  // ---------------------------------------------------------------- nomes
   function concorda(alc, g) {
     var m = /^(o|a) (\S+)$/.exec(alc);
     if (!m) return alc;
@@ -1072,7 +1014,6 @@
     if (!n) return;
     E.nomes.unshift(n); E.nomes = E.nomes.slice(0, 10);
     guarda();
-    // só se junta a linha nova (a lista é aria-live: um leitor de ecrã lê só o nome novo, não os dez)
     var ol = $("nomes-lista"), li = linhaNome(n);
     $$("li", ol).forEach(function (x) { x.className = ""; });
     li.className = "gm-novo-nome";
@@ -1080,24 +1021,20 @@
     while (ol.children.length > 10) ol.removeChild(ol.lastChild);
   });
 
-  // ---------------------------------------------------------------- arranque e outros separadores
   function desenhaTudo() { desenhaFear(); desenhaCds(); desenhaLuta(); desenhaNomes(); mostraAba(E.aba); }
   window.addEventListener("storage", function (ev) {
     if (ev.key !== CHAVE) return;
     var sep = E.sep;
-    E = carrega(); E.sep = sep;       // o separador aberto é de cada janela
-    pilha = []; desenhaDesfazer();    // o estado mudou noutra janela: o que havia para desfazer já não serve
+    E = carrega(); E.sep = sep;
+    pilha = []; desenhaDesfazer();
     desenhaTudo();
   });
   desenhaTudo();
   desenhaDesfazer();
   if (!E.cds.length) $("cd-novo-caixa").open = true;
-  document.documentElement.classList.add("gm-js");
   var h0 = "";
   try { h0 = decodeURIComponent(location.hash.slice(1)); } catch (x) { h0 = ""; }
-  medeHud();                          // antes do salto: é a altura da barra que diz onde ele pára
-  if (!vaiPara(h0)) mostraSep(E.sep);
-  // depois de usada, a âncora sai do endereço: ao recarregar, o ecrã abre no separador onde se estava
-  else if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+  mostraSep(E.sep);
   medeHud();
+  if (vaiPara(h0) && window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
 })();

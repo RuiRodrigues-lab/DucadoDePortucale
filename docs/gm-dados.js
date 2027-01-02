@@ -1,5 +1,3 @@
-// Dados do ecrã do GM: as fichas dos adversários de tier 1 do SRD 2.0 e as tabelas de nomes do Ducado.
-// GERADO por _mapa/gm_dados.py (privado) a partir do SRD e do NOMES-DUCADO.md: não editar à mão.
 // This file includes materials from the Daggerheart System Reference Document 2.0, © Critical Role, LLC, under the DPCGL.
 window.GM_DADOS =
 {

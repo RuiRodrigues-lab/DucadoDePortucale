@@ -43,11 +43,23 @@
     </div>
   </div>
 </header>
-<main class="wrap">
-  <header class="page-head">
-    <p class="eyebrow">Ducado de Portucale</p>
-    <h1>Creating a character in the Ducado</h1>
-    <p class="lead">Character creation is the SRD 2.0's (p.4–6). Follow the nine steps below with the character sheet and your class guide at hand.</p>
+<main class="wrap com-cena">
+  <header class="page-head cena faixa titulo-longo">
+    <div class="cena-arte">
+      <picture>
+        <source media="(min-width: 120.5rem)" srcset="../img/cena-personagem-ultralargo.webp" width="1280" height="75">
+        <source media="(min-width: 72rem)" srcset="../img/cena-personagem-largo.webp" width="640" height="75">
+        <source media="(min-width: 40rem)" srcset="../img/cena-personagem-tablet.webp" width="512" height="88">
+        <img src="../img/cena-personagem-telemovel.webp" width="195" height="80" alt="Pixel art: at night, beside a dolmen, the company sits around a campfire: a halfling roasts a sausage on a stick, a warrior in a red cloak sharpens a sword and a red-haired giantess drinks from a mug, with a hound lying at her feet and her shield and axe leaning nearby." fetchpriority="high">
+      </picture>
+      <canvas id="cena" aria-hidden="true"></canvas>
+      <button type="button" class="cena-pausa" id="cena-pausa" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="p1" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="p2" d="M3 0h2v1h2v1h2v1h1v1h1v4h-1v1H9v1H7v1H5v1H3z"/></svg></button>
+    </div>
+    <div class="cena-texto">
+      <p class="eyebrow">Ducado de Portucale</p>
+      <h1>Creating a character in the Ducado</h1>
+      <p class="lead">Character creation is the SRD 2.0's (p.4–6). Follow the nine steps below with the character sheet and your class guide at hand.</p>
+    </div>
     <div class="box diffs">
       <p><strong>There are only two differences:</strong></p>
       <ol>
@@ -411,5 +423,7 @@
 </footer>
 <script src="../site.js" defer></script>
 <script src="../procura.js" defer></script>
+<script src="../cena-comum.js" defer></script>
+<script src="../cena-personagem.js" defer></script>
 </body>
 </html>

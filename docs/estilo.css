@@ -1,9 +1,3 @@
-/* Ducado de Portucale — site dos jogadores.
-   Tema escuro sempre: violeta profundo com acentos de lavanda e ouro velho; títulos em unicial.
-   (Os nomes das variáveis vêm do tema antigo: --indigo é o acento principal, agora lavanda.) */
-/* As letras vêm do próprio site (pasta fontes/, licença SIL OFL 1.1: ver os OFL-*.txt), e não do Google Fonts,
-   para as visitas não mandarem o endereço IP de ninguém a terceiros. São os ficheiros latin e latin-ext do
-   Google Fonts: o browser só descarrega o latin-ext se a página tiver uma letra dessas. */
 @font-face { font-family: "Uncial Antiqua"; font-style: normal; font-weight: 400; font-display: swap; src: url("fontes/uncial-antiqua-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Uncial Antiqua"; font-style: normal; font-weight: 400; font-display: swap; src: url("fontes/uncial-antiqua-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Alegreya Sans"; font-style: italic; font-weight: 400; font-display: swap; src: url("fontes/alegreya-sans-400-italic-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -18,6 +12,9 @@
 @font-face { font-family: "Alegreya Sans SC"; font-style: normal; font-weight: 500; font-display: swap; src: url("fontes/alegreya-sans-sc-500-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Alegreya Sans SC"; font-style: normal; font-weight: 700; font-display: swap; src: url("fontes/alegreya-sans-sc-700-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Alegreya Sans SC"; font-style: normal; font-weight: 700; font-display: swap; src: url("fontes/alegreya-sans-sc-700-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Provisoria"; src: local("Segoe UI"), local("Roboto"), local("Helvetica Neue"), local("Arial"); size-adjust: 86%; ascent-override: 93%; descent-override: 23.3%; line-gap-override: 0%; unicode-range: U+0020-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2026; }
+@font-face { font-family: "Provisoria Titulos"; src: local("Palatino Linotype"), local("Georgia"); size-adjust: 125%; ascent-override: 79.2%; descent-override: 26.4%; line-gap-override: 0%; unicode-range: U+0020-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2026; }
+@font-face { font-family: "Provisoria Titulos Android"; src: local("Noto Serif"); size-adjust: 117%; ascent-override: 84.6%; descent-override: 28.2%; line-gap-override: 0%; unicode-range: U+0020-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2026; }
 
 :root {
   --bg: #120c1f;
@@ -33,9 +30,9 @@
   --header: #0b0716;
   --header-fg: #efe9fb;
   --glow: rgba(124, 58, 237, .22);
-  --display: "Uncial Antiqua", "Palatino Linotype", Georgia, serif;
-  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
-  --caps: "Alegreya Sans SC", "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --display: "Uncial Antiqua", "Provisoria Titulos", "Provisoria Titulos Android", "Palatino Linotype", Georgia, serif;
+  --body: "Alegreya Sans", "Provisoria", "Segoe UI", system-ui, sans-serif;
+  --caps: "Alegreya Sans SC", "Alegreya Sans", "Provisoria", "Segoe UI", system-ui, sans-serif;
   color-scheme: dark;
 }
 
@@ -46,7 +43,7 @@ body {
   background: radial-gradient(60rem 30rem at 50% -8rem, var(--glow), transparent 70%) no-repeat, var(--bg);
   min-height: 100vh;
   font-family: var(--body); font-size: 1.075rem; line-height: 1.6;
-  overflow-wrap: break-word; /* com letra muito grande, uma palavra comprida parte-se em vez de sair do ecrã */
+  overflow-wrap: break-word;
 }
 ::selection { background: #6d3fd0; color: #fff; }
 img { max-width: 100%; height: auto; }
@@ -55,7 +52,6 @@ a { color: var(--indigo); }
 h1, h2, h3 { text-wrap: balance; margin: 0; }
 p { margin: 0; }
 
-/* Cabeçalho e menu (igual em todas as páginas) */
 .site-header {
   background: linear-gradient(90deg, #0b0716, #241145 55%, #0b0716);
   color: var(--header-fg);
@@ -64,7 +60,7 @@ p { margin: 0; }
 }
 .brand { text-shadow: 0 0 18px rgba(195, 164, 255, .45); }
 .site-header .inner {
-  max-width: 64rem; margin: 0 auto;
+  max-width: 68rem; margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: .7rem;
@@ -78,7 +74,6 @@ p { margin: 0; }
 }
 .site-nav a:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
 .site-nav a[aria-current="page"] { opacity: 1; background: rgba(255, 255, 255, .16); font-weight: 700; }
-/* O seletor de língua (PT · EN) */
 .lingua {
   display: flex; border: 1px solid rgba(232, 189, 98, .45); border-radius: 999px; overflow: hidden;
   font-family: var(--caps); font-size: .95rem; letter-spacing: .06em; line-height: 1;
@@ -86,7 +81,6 @@ p { margin: 0; }
 .lingua a { display: block; padding: .5rem .65rem; color: var(--header-fg); text-decoration: none; opacity: .8; }
 .lingua a:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
 .lingua a[aria-current="true"] { opacity: 1; background: rgba(232, 189, 98, .2); font-weight: 700; }
-/* A lupa (abre a procura) e as três barras (abrem o menu no telemóvel) */
 .cab-botao {
   flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; cursor: pointer;
   color: var(--header-fg); background: none; border: 0; border-radius: 50%; -webkit-tap-highlight-color: transparent;
@@ -94,9 +88,6 @@ p { margin: 0; }
 .cab-botao:hover { background: rgba(255, 255, 255, .1); }
 .cab-botao svg { width: 1.35rem; height: 1.35rem; stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none; }
 .menu-botao { display: none; }
-/* Em ecrãs médios: o nome, a lupa e a língua em cima, e o menu por baixo; nos largos, tudo numa linha.
-   O .menu é só a caixa que se abre no telemóvel: aqui, o que tem dentro arruma-se como se ela não existisse. */
-.site-header .inner { max-width: 68rem; }
 .brand { margin-right: auto; }
 .menu { display: contents; }
 .site-nav { order: 1; flex-basis: 100%; }
@@ -108,11 +99,9 @@ p { margin: 0; }
   .procura-botao { order: 1; margin-inline: -.35rem; }
   .lingua { order: 2; }
 }
-/* No telemóvel (estreito, ou deitado: largo mas baixo): uma linha só, com o nome, a lupa e as três barras, que viram um X e abrem o menu por cima da página.
-   Fica presa no topo: --cab é a altura dela, que os saltos para uma secção e as outras barras presas (fichas.css, gm.css) descontam. */
 :root { --cab: 0px; --cab-linha: 3.25rem; }
-@media (max-width: 64rem) and (max-height: 28rem) { :root { --cab-linha: 2.75rem; } }      /* deitado: mais baixa, para sobrar ecrã */
-@media (max-width: 19rem) { :root { --cab-linha: 52px; } .cab-botao { width: 44px; height: 44px; } }   /* letra muito aumentada: não cresce com ela */
+@media (max-width: 64rem) and (max-height: 28rem) { :root { --cab-linha: 2.75rem; } }
+@media (max-width: 19rem) { :root { --cab-linha: 52px; } .cab-botao { width: 44px; height: 44px; } }
 @media (max-width: 47.99rem), (max-width: 64rem) and (max-height: 28rem) {
   :root { --cab: calc(var(--cab-linha) + env(safe-area-inset-top, 0px) + 1px); }
   html { scroll-padding-top: var(--cab); }
@@ -133,13 +122,12 @@ p { margin: 0; }
   .menu {
     display: none; position: absolute; top: 100%; left: 0; right: 0;
     padding: .5rem max(16px, env(safe-area-inset-right, 0px)) 1.1rem max(16px, env(safe-area-inset-left, 0px));
-    max-height: calc(100vh - var(--cab)); max-height: calc(100dvh - var(--cab)); overflow-y: auto; overscroll-behavior: contain;   /* se não cabe no ecrã, desliza */
+    max-height: calc(100vh - var(--cab)); max-height: calc(100dvh - var(--cab)); overflow-y: auto; overscroll-behavior: contain;
     background: linear-gradient(180deg, #160d2b, #1c1236); border-bottom: 1px solid #5b3fa0;
     box-shadow: 0 1px 0 rgba(232, 189, 98, .25), 0 24px 48px rgba(0, 0, 0, .55);
   }
   .menu-aberto .menu { display: block; }
-  html:has(.menu-aberto) { overflow: hidden; }   /* com o menu aberto, a página de trás não desliza */
-  /* o resto da página escurece; tocar lá fecha o menu, sem carregar no que está por baixo */
+  html:has(.menu-aberto) { overflow: hidden; }
   .menu-aberto.site-header::before { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(6, 3, 14, .62); }
   .site-nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0 1.5rem; }
   .site-nav li { border-bottom: 1px solid rgba(195, 164, 255, .14); }
@@ -157,12 +145,10 @@ p { margin: 0; }
 }
 @keyframes menu-entra { from { opacity: 0; transform: translateY(-.5rem); } }
 @keyframes escurece { from { opacity: 0; } }
-/* nos modos de alto contraste o browser tira os fundos: as barras e o resultado escolhido têm de se ver na mesma */
 @media (forced-colors: active) {
   .barras i, .menu-aberto .barras i { forced-color-adjust: none; background: ButtonText; }
   .procura-op[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
-/* sem JavaScript não há nada que abra o menu nem a procura: os botões saem e o menu fica à vista */
 @media (scripting: none) {
   .cab-botao { display: none !important; }
   :root { --cab: 0px !important; }
@@ -171,7 +157,6 @@ p { margin: 0; }
   .site-header .inner { flex-wrap: wrap !important; height: auto !important; padding-block: .6rem !important; }
 }
 
-/* A procura: uma janela por cima da página (no telemóvel, o ecrã todo), feita pelo procura.js */
 .procura {
   width: min(42rem, calc(100vw - 2rem)); max-width: none; margin: min(12vh, 7rem) auto auto; padding: 0; overflow: hidden;
   max-height: min(40rem, calc(100vh - min(24vh, 14rem)));
@@ -231,12 +216,10 @@ button.procura-op { font: inherit; font-size: .98rem; text-align: left; color: v
   .procura[open]::backdrop { animation: escurece .18s; }
 }
 @keyframes procura-entra { from { opacity: 0; transform: translateY(-.6rem) scale(.985); } }
-/* o sítio onde se chega: fica com uma luz de ouro por uns instantes (as partes das páginas não: já se veem pelo título) */
 .card, .box, .table-scroll tr, h3 { scroll-margin-top: 1rem; }
 :is(.card:not(.place), .box:not(.pregen), .painel, tr, h3):target { animation: achado 2.6s ease-out; }
 @keyframes achado { 0%, 45% { background-color: rgba(232, 189, 98, .2); box-shadow: 0 0 0 2px var(--ochre); } }
 
-/* Corpo das páginas */
 .wrap {
   max-width: 48rem; margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -274,7 +257,6 @@ blockquote.pitch {
 .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .tags li { background: var(--indigo-soft); color: var(--indigo); border-radius: 999px; padding: .1rem .7rem; font-size: .98rem; }
 
-/* Índice dentro da página */
 nav.steps { display: flex; flex-wrap: wrap; gap: .5rem; }
 nav.steps a {
   display: inline-flex; align-items: center; gap: .45rem; text-decoration: none;
@@ -290,7 +272,6 @@ nav.steps.plain-links a { padding: .3rem .8rem; }
 .step-head { display: flex; align-items: baseline; gap: .9rem; border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
 .step-num { font-family: var(--display); color: var(--ochre); font-size: 2.4rem; line-height: 1; min-width: 2rem; }
 
-/* Tabelas */
 .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 table { border-collapse: collapse; width: 100%; min-width: 30rem; font-size: 1rem; }
 th, td { text-align: left; vertical-align: top; padding: .55rem .8rem; border-bottom: 1px solid var(--line); }
@@ -299,14 +280,12 @@ th { font-family: var(--caps); font-weight: 700; color: var(--muted); letter-spa
 td:first-child { font-weight: 700; white-space: nowrap; }
 table.compact { min-width: 0; }
 table.compact td:first-child { white-space: normal; }
-/* no telemóvel, as compactas cabem sem deslizar */
 @media (max-width: 34rem) { table.compact:not(.gm-dif) :is(th, td) { padding-inline: .45rem; } }
 td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .two-col { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
 .two-col > * { min-width: 0; }
 .no { color: var(--vermilion); }
 
-/* Cartões */
 .cards { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); }
 .card {
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
@@ -332,7 +311,6 @@ td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   min-width: 3.2rem; text-align: center; padding: .25rem .6rem; font-variant-numeric: tabular-nums;
 }
 
-/* Resultados das rolagens */
 .results { display: grid; gap: .6rem; }
 .result {
   display: grid; grid-template-columns: 11rem 1fr; gap: .2rem 1rem; align-items: baseline;
@@ -344,7 +322,6 @@ td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .result.crit strong { color: var(--ochre); }
 @media (max-width: 34rem) { .result { grid-template-columns: 1fr; } }
 
-/* Mapa */
 .map-figure { margin: 0; display: grid; gap: .6rem; }
 .map { position: relative; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #e9f3f8; }
 .map picture, .pregen-arte picture { display: block; }
@@ -390,7 +367,6 @@ footer.site-footer .inner {
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { .pin::after { transition: none; } }
-/* No papel, as cores do ecrã passam a tinta escura sobre branco */
 @media print {
   :root {
     --bg: #fff; --surface: #fff; --fg: #000; --muted: #444; --line: #999; --glow: transparent;
@@ -401,7 +377,6 @@ footer.site-footer .inner {
   body { background: #fff; color: #000; }
   h1 { text-shadow: none !important; }
   .card, .box, .table-scroll, .result { break-inside: avoid; }
-  /* as secções em bloco: em grelha, o Chrome imprimia uma linha por cima da outra ao mudar de página (a ficha tem a sua folha) */
   main.wrap > section:not(.ficha-area, .gm-painel), .results { display: block; }
   main.wrap:not(:has(> .ficha-area)) { display: block; padding-block: 0; }
   main.wrap:not(:has(> .ficha-area)) > * + * { margin-top: 1.8rem; }
@@ -410,7 +385,57 @@ footer.site-footer .inner {
   h2, h3, .section-head, .step-head { break-after: avoid; }
 }
 
-/* Filtros do mapa e distâncias nos cartões */
+.com-cena { max-width: none; padding-top: 0; padding-inline: 0; }
+.com-cena { --margens: calc(max(16px, env(safe-area-inset-left, 0px)) + max(16px, env(safe-area-inset-right, 0px))); }
+.com-cena > :not(.cena), .cena > :is(nav, p, .box), .cena-texto { width: calc(min(var(--coluna, 48rem), 100%) - var(--margens)); margin-inline: auto; }
+.com-cena.wide { --coluna: 64rem; max-width: none; }
+.cena { gap: 0; }
+.cena > :is(p, .box) { margin-bottom: 1rem; }
+.cena-arte { position: relative; overflow: hidden; height: min(78vw, 30rem, 78vh); background: #2a134f; }
+.cena-arte img, .cena-arte canvas { position: absolute; right: 0; bottom: 0; max-width: none; image-rendering: pixelated; }
+.cena-arte img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
+@media (min-width: 147.2rem) { .cena-arte { background: var(--bg); } .cena-arte img { object-fit: contain; } }
+.cena-arte canvas { opacity: 0; }
+.cena-arte.viva canvas { opacity: 1; }
+.cena-texto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-block: .4rem 1.4rem; }
+.cena-texto h1 { font-size: clamp(min(2.3rem, 13vw), 10.5vw, 3.6rem); }
+.cena-pausa {
+  position: absolute; right: max(10px, env(safe-area-inset-right, 0px)); bottom: 10px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
+  color: var(--header-fg); background: rgba(18, 12, 31, .72); border: 1px solid rgba(195, 164, 255, .4); border-radius: 6px; -webkit-tap-highlight-color: transparent;
+}
+.cena-pausa[hidden] { display: none; }
+.cena-pausa:hover { color: var(--ochre); border-color: var(--ochre); }
+.cena-pausa svg { width: 18px; height: 18px; fill: currentColor; shape-rendering: crispEdges; }
+.cena-pausa .p2, .cena-pausa.parada .p1 { display: none; }
+.cena-pausa.parada .p2 { display: inline; }
+@media (min-width: 72rem) {
+  .cena-arte, .cena-texto { grid-area: 1 / 1; }
+  .cena-arte { height: clamp(34rem, 31.25vw, 46rem); margin-bottom: 1.6rem; }
+  .cena-arte::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(18, 12, 31, .9), rgba(18, 12, 31, .78) max(16rem, 50vw - 14rem), rgba(18, 12, 31, 0) max(36rem, 50vw + 6rem));
+  }
+  .cena-texto { position: relative; align-self: center; width: calc(min(68rem, 100%) - var(--margens)); margin-block: 0 1.6rem; pointer-events: none; text-shadow: 0 1px 12px rgba(10, 6, 20, .8); }
+  .cena-texto > * { max-width: 29rem; pointer-events: auto; }
+  .cena-texto h1 { max-width: 34rem; font-size: clamp(3.4rem, 4.9vw, 5rem); line-height: 1.02; text-shadow: 0 2px 0 rgba(18, 12, 31, .55), 0 0 34px rgba(232, 189, 98, .3); }
+  .cena-texto .eyebrow { color: #cdbfe8; }
+}
+.faixa .cena-arte { height: clamp(9rem, 41vw, 11rem); background: none; }
+.faixa .cena-arte img { object-fit: cover; object-position: 46.5% 100%; }
+@media (min-width: 40rem) { .faixa .cena-arte img { object-position: 71% 100%; } }
+.faixa .cena-texto h1 { font-size: clamp(1.7rem, 8.4vw, 2.9rem); }
+@media (max-width: 71.99rem) { .faixa .cena-pausa { right: auto; left: max(10px, env(safe-area-inset-left, 0px)); } }
+@media (min-width: 72rem) {
+  .faixa .cena-arte { height: auto; min-height: 14rem; margin-bottom: 1rem; }
+  .faixa .cena-arte::after { background: linear-gradient(90deg, rgba(18, 12, 31, .9), rgba(18, 12, 31, .8) max(18rem, 50vw - 10rem), rgba(18, 12, 31, 0) max(38rem, 50vw + 11rem)); }
+  .faixa .cena-texto { margin-block: .8rem 1.8rem; gap: .6rem; }
+  .faixa .cena-texto h1 { max-width: 44rem; font-size: clamp(2.6rem, 3.1vw, 3.3rem); }
+  .titulo-longo .cena-texto h1 { max-width: 13.5em; font-size: clamp(2.1rem, 2.45vw, 2.6rem); }
+  .titulo-longo .cena-texto > .lead { max-width: 34rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .cena-arte canvas { transition: opacity .5s; } }
+@media print { .cena-arte { display: none; } .com-cena > :not(.cena), .cena > :is(nav, p, .box), .cena-texto { width: 100%; } .cena-texto { margin-top: 0; text-shadow: none; } }
+
 .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .2rem; }
 .filter {
   font: inherit; font-size: .95rem; cursor: pointer;
@@ -425,7 +450,6 @@ footer.site-footer .inner {
 .dist span { display: block; font-family: var(--caps); font-weight: 700; color: var(--ochre); font-size: .85rem; letter-spacing: .05em; }
 .two-col > .span-all { grid-column: 1 / -1; }
 
-/* Pré-geradas: a arte é uma iluminura em fundo branco; sobre o pergaminho, o branco fica da cor dele (multiply) */
 .pregen { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; scroll-margin-top: 1rem; }
 .pregen-arte { margin: 0; background: #efe3c4; border: 1px solid #5b3fa0; border-radius: 8px; padding: .6rem; }
 .pregen-arte img { display: block; width: 100%; mix-blend-mode: multiply; }
@@ -462,11 +486,10 @@ footer.site-footer .inner {
   .pregen-numeros li { min-width: 0; }
   .pregen-dados dd { margin-bottom: .3rem; }
 }
-/* em larguras médias, os traits em duas filas: "Knowledge" não cabia na caixa */
 @media (max-width: 58rem) { .pregen-tracos { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 20rem; } }
 @media (max-width: 40rem) { .pregen-tracos { max-width: none; } }
 .step-head h2 { min-width: 0; }
-@media (max-width: 19rem) {   /* só com a letra do browser muito aumentada */
+@media (max-width: 19rem) {
   .pregen li { overflow-wrap: anywhere; }
   .pregen-tracos, .pregen-numeros { grid-template-columns: repeat(auto-fit, minmax(min(4.2rem, 100%), 1fr)); }
 }

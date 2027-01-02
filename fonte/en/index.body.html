@@ -1,7 +1,18 @@
-  <header class="page-head">
-    <p class="eyebrow">Legendary Portugal · 950 AD</p>
-    <h1>Ducado de Portucale</h1>
-    <p class="lead">In the legendary Portugal of 950 AD, a company of adventurers deals with the trouble that legends leave in their wake, while the Ducado decides its future.</p>
+  <header class="page-head cena">
+    <div class="cena-arte">
+      <picture>
+        <source media="(min-width: 105rem)" srcset="../img/cena-largo.webp" width="640" height="200">
+        <source media="(min-width: 40rem)" srcset="../img/cena-portatil.webp" width="480" height="182">
+        <img src="../img/cena-telemovel.webp" width="234" height="182" alt="Pixel art: seen from behind, on a granite ledge with yellow broom, a hooded halfling with a lantern, a hound, a helmeted warrior in a red cloak and a giant with a shield on her back look out over Portucale and the River Douro at sunset." fetchpriority="high">
+      </picture>
+      <canvas id="cena" aria-hidden="true"></canvas>
+      <button type="button" class="cena-pausa" id="cena-pausa" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="p1" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="p2" d="M3 0h2v1h2v1h2v1h1v1h1v4h-1v1H9v1H7v1H5v1H3z"/></svg></button>
+    </div>
+    <div class="cena-texto">
+      <p class="eyebrow">Legendary Portugal · 950 AD</p>
+      <h1>Ducado de Portucale</h1>
+      <p class="lead">In the legendary Portugal of 950 AD, a company of adventurers deals with the trouble that legends leave in their wake, while the Ducado decides its future.</p>
+    </div>
     <nav class="steps plain-links" aria-label="On this page">
       <a href="#pitch">The pitch</a>
       <a href="#tom">Tone and themes</a>

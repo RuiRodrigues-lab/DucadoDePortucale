@@ -43,12 +43,24 @@
     </div>
   </div>
 </header>
-<main class="wrap">
+<main class="wrap com-cena">
 
-  <header class="page-head">
-    <p class="eyebrow">Ducado de Portucale</p>
-    <h1>Criar personagem no Ducado</h1>
-    <p class="lead">A criação de personagem é a do SRD 2.0 (p.4–6). Segue os nove passos abaixo com a ficha e o guia da tua classe à mão.</p>
+  <header class="page-head cena faixa titulo-longo">
+    <div class="cena-arte">
+      <picture>
+        <source media="(min-width: 120.5rem)" srcset="img/cena-personagem-ultralargo.webp" width="1280" height="75">
+        <source media="(min-width: 72rem)" srcset="img/cena-personagem-largo.webp" width="640" height="75">
+        <source media="(min-width: 40rem)" srcset="img/cena-personagem-tablet.webp" width="512" height="88">
+        <img src="img/cena-personagem-telemovel.webp" width="195" height="80" alt="Pixel art: à noite, ao pé de uma anta, a companhia à volta de uma fogueira: um halfling assa uma chouriça num pau, um guerreiro de capa vermelha afia a espada e uma gigante ruiva bebe de um púcaro, com um podengo deitado aos pés e o escudo e o machado encostados." fetchpriority="high">
+      </picture>
+      <canvas id="cena" aria-hidden="true"></canvas>
+      <button type="button" class="cena-pausa" id="cena-pausa" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="p1" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="p2" d="M3 0h2v1h2v1h2v1h1v1h1v4h-1v1H9v1H7v1H5v1H3z"/></svg></button>
+    </div>
+    <div class="cena-texto">
+      <p class="eyebrow">Ducado de Portucale</p>
+      <h1>Criar personagem no Ducado</h1>
+      <p class="lead">A criação de personagem é a do SRD 2.0 (p.4–6). Segue os nove passos abaixo com a ficha e o guia da tua classe à mão.</p>
+    </div>
     <div class="box diffs">
       <p><strong>Só há duas diferenças:</strong></p>
       <ol>
@@ -411,5 +423,7 @@
 </footer>
 <script src="site.js" defer></script>
 <script src="procura.js" defer></script>
+<script src="cena-comum.js" defer></script>
+<script src="cena-personagem.js" defer></script>
 </body>
 </html>

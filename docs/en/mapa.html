@@ -43,11 +43,23 @@
     </div>
   </div>
 </header>
-<main class="wrap wide">
-  <header class="page-head">
-    <p class="eyebrow">The Ducado in 950 · from the Lima to the Mondego</p>
-    <h1>Map of the Ducado</h1>
-    <p class="lead">Tap a place on the map to read what people know about it. Locations are approximate.</p>
+<main class="wrap wide com-cena">
+  <header class="page-head cena faixa">
+    <div class="cena-arte">
+      <picture>
+        <source media="(min-width: 120.5rem)" srcset="../img/cena-mapa-ultralargo.webp" width="1280" height="75">
+        <source media="(min-width: 72rem)" srcset="../img/cena-mapa-largo.webp" width="640" height="75">
+        <source media="(min-width: 40rem)" srcset="../img/cena-mapa-tablet.webp" width="512" height="88">
+        <img src="../img/cena-mapa-telemovel.webp" width="195" height="80" alt="Pixel art: before dawn, muleteers with loaded mules cross the crest of a hill, between a crag and some holm oaks, with misty mountains in the distance and a tower with a lit window." fetchpriority="high">
+      </picture>
+      <canvas id="cena" aria-hidden="true"></canvas>
+      <button type="button" class="cena-pausa" id="cena-pausa" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="p1" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="p2" d="M3 0h2v1h2v1h2v1h1v1h1v4h-1v1H9v1H7v1H5v1H3z"/></svg></button>
+    </div>
+    <div class="cena-texto">
+      <p class="eyebrow">The Ducado in 950 · from the Lima to the Mondego</p>
+      <h1>Map of the Ducado</h1>
+      <p class="lead">Tap a place on the map to read what people know about it. Locations are approximate.</p>
+    </div>
     <nav class="steps plain-links" aria-label="On this page">
       <a href="#mapa">Map</a><a href="#lugares">Places</a><a href="#distancias">Distances</a><a href="#fora">Beyond the Ducado</a>
     </nav>
@@ -357,5 +369,7 @@
 </footer>
 <script src="../site.js" defer></script>
 <script src="../procura.js" defer></script>
+<script src="../cena-comum.js" defer></script>
+<script src="../cena-mapa.js" defer></script>
 </body>
 </html>

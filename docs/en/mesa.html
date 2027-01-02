@@ -43,11 +43,23 @@
     </div>
   </div>
 </header>
-<main class="wrap">
-  <header class="page-head">
-    <p class="eyebrow">Before and during play</p>
-    <h1>At the table</h1>
-    <p class="lead">How we play, what to agree on in session zero and what to take home from each session.</p>
+<main class="wrap com-cena">
+  <header class="page-head cena faixa">
+    <div class="cena-arte">
+      <picture>
+        <source media="(min-width: 120.5rem)" srcset="../img/cena-mesa-ultralargo.webp" width="1280" height="75">
+        <source media="(min-width: 72rem)" srcset="../img/cena-mesa-largo.webp" width="640" height="75">
+        <source media="(min-width: 40rem)" srcset="../img/cena-mesa-tablet.webp" width="512" height="88">
+        <img src="../img/cena-mesa-telemovel.webp" width="195" height="80" alt="Pixel art: inside a tavern on a rainy night. At the table, a white-bearded old man tells a story with one hand in the air, and a woman in green listens; there is bread, cheese, mugs and a candle, a black cat, and a lit fireplace with a cauldron." fetchpriority="high">
+      </picture>
+      <canvas id="cena" aria-hidden="true"></canvas>
+      <button type="button" class="cena-pausa" id="cena-pausa" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="p1" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="p2" d="M3 0h2v1h2v1h2v1h1v1h1v4h-1v1H9v1H7v1H5v1H3z"/></svg></button>
+    </div>
+    <div class="cena-texto">
+      <p class="eyebrow">Before and during play</p>
+      <h1>At the table</h1>
+      <p class="lead">How we play, what to agree on in session zero and what to take home from each session.</p>
+    </div>
     <nav class="steps plain-links" aria-label="On this page">
       <a href="#principios">Principles</a>
       <a href="#notas">Table notes</a>
@@ -110,5 +122,7 @@
 </footer>
 <script src="../site.js" defer></script>
 <script src="../procura.js" defer></script>
+<script src="../cena-comum.js" defer></script>
+<script src="../cena-mesa.js" defer></script>
 </body>
 </html>

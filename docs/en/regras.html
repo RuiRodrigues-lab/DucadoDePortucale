@@ -43,11 +43,24 @@
     </div>
   </div>
 </header>
-<main class="wrap">
-  <header class="page-head">
-    <p class="eyebrow">SRD 2.0 · p.46–53</p>
-    <h1>Game rules</h1>
-    <p class="lead">A summary to keep at hand during play. The rules are those of the SRD 2.0, with two house rules, one about Fear (see <a href="#hope-fear">Hope and Fear</a>) and one about Avoid Death (see <a href="#morte">Death</a>), and a house reading of movement in combat (see <a href="#movimento">Movement in combat</a>).</p>
+<main class="wrap com-cena">
+  <header class="page-head cena faixa">
+    <div class="cena-arte">
+      <picture>
+        <source media="(min-width: 120.5rem)" srcset="../img/cena-regras-ultralargo.webp" width="1280" height="75">
+        <source media="(min-width: 72rem)" srcset="../img/cena-regras-largo.webp" width="640" height="75">
+        <source media="(min-width: 40rem)" srcset="../img/cena-regras-tablet.webp" width="512" height="88">
+        <img src="../img/cena-regras-telemovel.webp" width="195" height="80" alt="Pixel art: by candlelight, two twelve-sided dice on top of an open book, a golden one for Hope and a violet one for Fear; around them, gold coins, an inkwell with a quill and rolled-up maps." fetchpriority="high">
+      </picture>
+      <canvas id="cena" aria-hidden="true"></canvas>
+      <button type="button" class="cena-pausa" id="cena-pausa" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="p1" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="p2" d="M3 0h2v1h2v1h2v1h1v1h1v4h-1v1H9v1H7v1H5v1H3z"/></svg></button>
+    </div>
+    <div class="cena-texto">
+      <p class="eyebrow">SRD 2.0 · p.46–53</p>
+      <h1>Game rules</h1>
+      <p class="lead">A summary to keep at hand during play.</p>
+    </div>
+    <p>The rules are those of the SRD 2.0, with two house rules, one about Fear (see <a href="#hope-fear">Hope and Fear</a>) and one about Avoid Death (see <a href="#morte">Death</a>), and a house reading of movement in combat (see <a href="#movimento">Movement in combat</a>).</p>
     <nav class="steps plain-links" aria-label="On this page">
       <a href="#rolar">Rolling the dice</a>
       <a href="#hope-fear">Hope and Fear</a>
@@ -278,5 +291,7 @@
 </footer>
 <script src="../site.js" defer></script>
 <script src="../procura.js" defer></script>
+<script src="../cena-comum.js" defer></script>
+<script src="../cena-regras.js" defer></script>
 </body>
 </html>
