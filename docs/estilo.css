@@ -341,7 +341,7 @@ blockquote.pitch {
 .tags li { background: var(--indigo-soft); color: var(--indigo); border-radius: 999px; padding: .1rem .7rem; font-size: .98rem; }
 
 nav.steps { display: flex; flex-wrap: wrap; gap: .5rem; }
-nav.steps a {
+nav.steps a, nav.steps button:not([hidden]) {
   display: inline-flex; align-items: center; gap: .45rem; text-decoration: none;
   border: 1px solid var(--line); background: var(--surface); color: var(--fg);
   border-radius: 999px; padding: .3rem .8rem .3rem .35rem; font-size: .95rem;
@@ -350,8 +350,9 @@ nav.steps a b {
   font-family: var(--display); font-weight: 400; color: var(--surface); background: var(--indigo);
   min-width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-size: .9rem; padding: 0 .3rem;
 }
-nav.steps a:hover { border-color: var(--indigo); }
-nav.steps.plain-links a { padding: .3rem .8rem; }
+nav.steps button { font-family: inherit; line-height: inherit; cursor: pointer; }
+nav.steps :is(a, button):hover { border-color: var(--indigo); }
+nav.steps.plain-links :is(a, button) { padding: .3rem .8rem; }
 .step-head { display: flex; align-items: baseline; gap: .9rem; border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
 .step-num { font-family: var(--display); color: var(--ochre); font-size: 2.4rem; line-height: 1; min-width: 2rem; }
 

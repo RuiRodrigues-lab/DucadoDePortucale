@@ -26,7 +26,7 @@ EXTRA = {
                 '<script src="{R}gm-dados.js" defer></script>\n<script src="{R}gm.js" defer></script>\n'),
 }
 
-FAIXAS = {"mapa.html": "mapa", "regras.html": "regras", "personagem.html": "personagem", "lendas.html": "lendas", "mesa.html": "mesa"}
+FAIXAS = {"mapa.html": "mapa", "regras.html": "regras", "personagem.html": "personagem", "lendas.html": "lendas", "mesa.html": "mesa", "404.html": "perdido"}
 EXTRA.update({p: ("", f'<script src="{{R}}cena-comum.js" defer></script>\n<script src="{{R}}cena-{n}.js" defer></script>\n') for p, n in FAIXAS.items()})
 def faixa(m, R):
     nome, alt = m.groups(); img = f"{R}img/cena-{nome}"
@@ -62,13 +62,13 @@ def page(fname, title, desc, body, wide=False, lingua="pt"):
     nav = "".join('<li><a href="%s"%s>%s</a></li>' % (h, cur if h == fname else "", t) for h, t in MENU[lingua])
     head_extra, body_extra = (x.replace("{R}", R) for x in EXTRA.get(fname, ("", "")))
     t, d = html.escape(title), html.escape(desc)
-    w, h = tamanho_jpg(os.path.join(OUT, PARTILHA[lingua]))
+    w, h = tamanho_jpg(os.path.join(OUT, PARTILHA[lingua])); perdida = fname == "404.html"; casa = "index.html" if perdida else fname
     alt = "".join(f'<link rel="alternate" hreflang="{LINGUAS[l][0]}" href="{url(fname, l)}">\n' for l in LINGUAS)
     alt += f'<link rel="alternate" hreflang="x-default" href="{url(fname)}">\n'
     outra = "pt" if en else "en"
     ATUAL = ' aria-current="true"'
     seletor = "".join(
-        f'<a href="{fname if l == lingua else ("../" + fname if en else "en/" + fname)}" hreflang="{LINGUAS[l][0]}" lang="{LINGUAS[l][0]}" '
+        f'<a href="{casa if l == lingua else ("../" + casa if en else "en/" + casa)}" hreflang="{LINGUAS[l][0]}" lang="{LINGUAS[l][0]}" '
         f'title="{nome}"{ATUAL if l == lingua else ""}>{l.upper()}</a>'
         for l, nome in (("pt", "Português"), ("en", "English")))
     ld = ""
@@ -78,14 +78,7 @@ def page(fname, title, desc, body, wide=False, lingua="pt"):
         ld = '<script type="application/ld+json">' + json.dumps(dados, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
         ld += f'<meta name="google-site-verification" content="{GOOGLE}">\n'
     body, n = re.subn(r'<faixa nome="([a-z]+)" alt="([^"]+)">', lambda m: faixa(m, R), body); assert n == (fname in FAIXAS), f"{fname}: {n} faixas"
-    return f"""<!doctype html>
-<html lang="{lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{t}</title>
-<meta name="description" content="{d}">
-<link rel="canonical" href="{url(fname, lingua)}">
+    endereco = f"""<link rel="canonical" href="{url(fname, lingua)}">
 {alt}<meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{NOME}">
@@ -99,7 +92,16 @@ def page(fname, title, desc, body, wide=False, lingua="pt"):
 <meta property="og:image:height" content="{h}">
 <meta property="og:image:alt" content="{html.escape(PARTILHA_ALT[lingua])}">
 <meta name="twitter:card" content="summary_large_image">
-{ld}<meta name="theme-color" content="#0b0716">
+"""
+    if perdida: endereco = '<meta name="robots" content="noindex">\n'
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+{f'<base href="/{LINGUAS[lingua][2]}">' + chr(10) if perdida else ""}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{t}</title>
+<meta name="description" content="{d}">
+{endereco}{ld}<meta name="theme-color" content="#0b0716">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="{R}img/icone-192.png">
 <link rel="apple-touch-icon" href="{R}img/icone-180.png">
@@ -580,6 +582,8 @@ PAGES = {"pt": [
 ]}
 assert [p[0] for p in PAGES["pt"]] == [p[0] for p in PAGES["en"]] == [h for h, _ in MENU["pt"]] == [h for h, _ in MENU["en"]]
 
+PERDIDA = {"pt": (f"Página não encontrada · {NOME}", "Não há nada nesta morada.", read("404.body.html")),
+           "en": (f"Page not found · {NOME}", "There's nothing at this address.", read_en("404.body.html"))}
 SO_A_PAGINA = {"fichas.html"}
 LINHAS = {("personagem.html", "passo-1"): None, ("personagem.html", "passo-7"): (1, 2), ("regras.html", "especiais"): None,
           ("regras.html", "alcances"): None, ("mapa.html", "fora"): None}
@@ -723,6 +727,9 @@ for lingua, pages in PAGES.items():
     for fname, title, desc, b, wide in pages:
         open(os.path.join(pasta, fname), "w", encoding="utf-8", newline="\n").write(page(fname, title, desc, b, wide, lingua))
         print("escrito", LINGUAS[lingua][2] + fname)
+    title, desc, b = PERDIDA[lingua]
+    open(os.path.join(pasta, "404.html"), "w", encoding="utf-8", newline="\n").write(page("404.html", title, desc, b, False, lingua))
+    print("escrito", LINGUAS[lingua][2] + "404.html")
     nomes = dict(MENU[lingua])
     linhas = [[i, *x] for i, (_, _, ent) in enumerate(PROCURA[lingua]) for x in ent]
     open(os.path.join(pasta, "procura-dados.js"), "w", encoding="utf-8", newline="\n").write(
@@ -745,7 +752,7 @@ EM_DIA = os.path.join(SRC_EN, "origem.json")
 
 def fontes_pt():
     fs = {n: os.path.join(SRC, n) for n in ("index.body.html", "regras.body.html", "guia-personagem.html", "lendas.body.html",
-                                            "mesa.body.html", "fichas.body.html", "gm.body.html")}
+                                            "mesa.body.html", "fichas.body.html", "gm.body.html", "404.body.html")}
     d = os.path.join(OUT, "pregeradas")
     fs.update({"pregeradas/" + f: os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith(".json")})
     return {n: hashlib.sha256(open(f, encoding="utf-8").read().replace("\r\n", "\n").encode()).hexdigest()[:16] for n, f in fs.items()}
@@ -896,7 +903,7 @@ NAO_GUARDAR = ("sw.js", "_headers", "_redirects")
 
 
 def fora_da_copia(f):
-    return bool(f.endswith(".pdf") or f.startswith("img/partilha")
+    return bool(f.endswith((".pdf", "404.html")) or f.startswith(("img/partilha", "img/cena-perdido")) or f == "cena-perdido.js"
                 or (f.endswith("-latin-ext.woff2") and f != "fontes/alegreya-sans-400-latin-ext.woff2")
                 or (f.endswith((".png", ".jpg")) and os.path.exists(os.path.join(OUT, f.rsplit(".", 1)[0] + ".webp")))
                 or re.fullmatch(r"google[0-9a-f]+\.html|robots\.txt|sitemap\.xml|llms\.txt", f))

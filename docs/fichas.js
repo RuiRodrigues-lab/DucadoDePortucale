@@ -617,16 +617,120 @@
     return { chave: "dom:" + d.nome, tipo: d.tipo, nome: d.nome, dominio: d.dominio, nivel: d.nivel, recall: d.recall, texto: d.texto,
              limite: d.limite, parte: d.parte || null, recarga: d.recarga || null, tokens: d.tokens };
   }
-  function paragrafo(t) {
+  var TERMOS = [
+    ["Spellcast Rolls?", "Spellcast Roll", T("Uma action roll com o teu Spellcast trait. Se houver um número entre parênteses, é a Difficulty. Se puder fazer dano, também é um ataque.", "An action roll with your Spellcast trait. A number in parentheses is the Difficulty. If it can deal damage, it's also an attack."), "spellcast-roll"],
+    ["Spellcast trait", "Spellcast trait", T("O trait que usas para magias. Vem da tua subclasse.", "The trait you use for spells. It comes from your subclass."), "spellcast-roll"],
+    ["(?:Agility|Strength|Finesse|Instinct|Presence|Knowledge) Rolls?", "Trait Roll", T("Uma action roll com esse trait. Se houver um número entre parênteses, é a Difficulty.", "An action roll with that trait. A number in parentheses is the Difficulty."), "rolar"],
+    ["action rolls?", "Action roll", T("Rolas os Duality Dice, somas o trait e comparas com a Difficulty. Só se rola quando o que tentas é difícil ou arriscado.", "You roll the Duality Dice, add the trait and compare the total to the Difficulty. You only roll when what you're attempting is difficult or risky."), "rolar"],
+    ["reaction rolls?", "Reaction roll", T("Uma rolagem que só se faz quando um efeito a pede. Não dá Hope nem Fear.", "A roll you only make when an effect calls for it. It generates no Hope or Fear."), "reaction-roll"],
+    ["attack rolls?", "Attack roll", T("A rolagem para acertar. A tua é contra a Difficulty do alvo; a de um adversário é contra a tua Evasion.", "The roll to hit. Yours is against the target's Difficulty; an adversary's is against your Evasion."), "combate"],
+    ["damage rolls?", "Damage roll", T("Os dados que se rolam depois de um ataque acertar, para ver quanto dano faz.", "The dice you roll after an attack hits, to see how much damage it deals."), "combate"],
+    ["Duality D(?:ice|ie)", "Duality Dice", T("Os teus dois d12 de cores diferentes: um é o da Hope e o outro o da Fear.", "Your two d12s of different colors: one is the Hope die and the other the Fear die."), "rolar"],
+    ["Hope Die", "Hope Die", T("O d12 da Hope: um dos teus dois Duality Dice.", "The Hope d12: one of your two Duality Dice."), "rolar"],
+    ["critically succeed", "Critical", T("Os dois Duality Dice saem iguais: tens sucesso de certeza, ganhas 1 Hope e limpas 1 Stress.", "Both Duality Dice show the same number: you succeed no matter what, gain 1 Hope and clear 1 Stress."), "rolar"],
+    ["with Hope", "With Hope", T("O dado da Hope saiu mais alto do que o da Fear. Um crítico também conta.", "The Hope die came up higher than the Fear die. A critical also counts."), "rolar"],
+    ["with Fear", "With Fear", T("O dado da Fear saiu mais alto do que o da Hope.", "The Fear die came up higher than the Hope die."), "rolar"],
+    ["Hope", "Hope", T("Ganhas 1 sempre que rolas com Hope. Podes ter até 6, e gasta-se para usar features, Experiences ou ajudar um aliado.", "You gain 1 whenever you roll with Hope. You can have up to 6, and you spend it on features, Experiences or helping an ally."), "hope"],
+    ["Fear", "Fear", T("É do GM: ganha 1 sempre que alguém rola com Fear, até 12, e gasta-a em jogadas mais fortes.", "It's the GM's: they gain 1 whenever someone rolls with Fear, up to 12, and spend it on stronger moves."), "fear"],
+    ["Stress", "Stress", T("Marcar é encher um slot; limpar (clear) é esvaziá-lo. Com todos marcados, ficas Vulnerable e não podes usar o que custe Stress; se um efeito te obrigar a marcar 1 ou mais, marcas só 1 HP.", "To mark is to fill in a slot; to clear is to empty it. With all marked, you're Vulnerable and can't use what costs Stress; if an effect makes you mark 1 or more, you mark just 1 HP."), "dano"],
+    ["Hit Points?", "Hit Points (HP)", T("Marcar é encher um slot; limpar (clear) é esvaziá-lo. Quando marcas o último, cais e fazes um death move.", "To mark is to fill in a slot; to clear is to empty it. When you mark your last one, you fall and make a death move."), "dano"],
+    ["Armor Slots?", "Armor Slots", T("Quando levas dano, podes marcar 1 para baixar a gravidade um degrau. Tens tantos como o teu Armor Score.", "When you take damage, you can mark 1 to reduce its severity by one step. You have as many as your Armor Score."), "dano"],
+    ["Armor Score", "Armor Score", T("Quantos Armor Slots tens. Vem da armadura; sem ela, é 0.", "How many Armor Slots you have. It comes from your armor; without any, it's 0."), "dano"],
+    ["(?:(?:Major|Severe) )?damage thresholds?", "Damage thresholds", T("Os dois números, Major e Severe, que dizem a gravidade do dano. São os da armadura mais o teu nível.", "The two numbers, Major and Severe, that tell how serious the damage is. They're your armor's plus your level."), "dano"],
+    ["Minor|Major|Severe|severity", "Minor, Major, Severe", T("A gravidade do dano, conforme os damage thresholds de quem o leva. Minor marca 1 HP, Major marca 2 e Severe marca 3.", "How serious the damage is, based on the damage thresholds of whoever takes it. Minor marks 1 HP, Major marks 2 and Severe marks 3."), "dano"],
+    ["Evasion", "Evasion", T("O número a que um ataque contra ti tem de chegar para te acertar.", "The number an attack against you has to reach to hit you."), "combate"],
+    ["Difficulty", "Difficulty", T("O número a que uma rolagem tem de chegar para ter sucesso. A de um adversário é a que usas para lhe acertar.", "The number a roll has to reach to succeed. An adversary's is the one you use to hit them."), "rolar"],
+    ["Proficiency", "Proficiency", T("Quantos dados de dano rolas. No nível 1, é 1: um ataque de d8+2 faz 1d8+2.", "How many damage dice you roll. At level 1, it's 1: a d8+2 attack deals 1d8+2."), "combate"],
+    ["disadvantage", "Disadvantage", T("Rolas um d6 e subtrais. Se for o GM a rolar, rola dois d20 e fica com o mais baixo.", "You roll a d6 and subtract it. If the GM is rolling, they roll two d20s and keep the lower."), "vantagem"],
+    ["advantage", "Advantage", T("Rolas um d6 e somas. Se for o GM a rolar, rola dois d20 e fica com o mais alto.", "You roll a d6 and add it. If the GM is rolling, they roll two d20s and keep the higher."), "vantagem"],
+    ["Experiences?", "Experience", T("Algo em que alguém tem prática. Gastas 1 Hope e somas o modificador à rolagem: +2, nas tuas.", "Something a character is practiced at. You spend 1 Hope and add its modifier to the roll: +2 for yours."), "hope"],
+    ["Melee", "Melee", T("Ao alcance da mão. Na mesa, encostado: até 2,5 cm (1 quadrado).", "Within arm's reach. On the table, touching: up to 1 inch (1 square)."), "melee"],
+    ["Very Close", "Very Close", T("Até 3 m. Na mesa, 7,5 cm (3 quadrados).", "Up to 10 feet. On the table, 3 inches (3 squares)."), "very-close"],
+    ["Close", "Close", T("Até 9 m. Na mesa, 15 cm (6 quadrados).", "Up to 30 feet. On the table, 6 inches (6 squares)."), "close"],
+    ["Far", "Far", T("Até 30 m. Na mesa, 30 cm (12 quadrados).", "Up to 100 feet. On the table, 12 inches (12 squares)."), "far"],
+    ["Vulnerable", "Vulnerable", T("Todas as rolagens contra quem está Vulnerable têm vantagem.", "All rolls against someone who is Vulnerable have advantage."), "vulnerable"],
+    ["Restrain(?:ed|ing|s)?", "Restrained", T("Quem está Restrained não se pode mover, mas pode agir de onde está.", "Someone who is Restrained can't move, but can act from where they are."), "restrained"],
+    ["Hidden", "Hidden", T("Quem está Hidden não é visto, e ninguém sabe onde está: as rolagens contra ele têm desvantagem. Acaba se for visto, se aparecer ou se atacar.", "No one can see someone who is Hidden, or knows where they are: rolls against them have disadvantage. It ends if they're seen, reveal themselves or attack."), "hidden"],
+    ["temporarily", "Temporary", T("Quem é afetado pode livrar-se disto com uma ação. Um PC precisa, em geral, de uma rolagem com sucesso; um adversário gasta o spotlight dele.", "Whoever is affected can shake this off with an action. A PC usually needs a successful roll; an adversary uses up their spotlight."), "temporarias"],
+    ["long rests?", "Long rest", T("Um descanso de várias horas num lugar seguro: um santuário ou uma povoação. Fazes dois downtime moves.", "A rest of several hours in a safe place: a sanctuary or a settlement. You make two downtime moves."), "long-rest"],
+    ["short rests?", "Short rest", T("Um descanso de cerca de 1 hora; em viagem, é um dia inteiro parado. Fazes dois downtime moves.", "A rest of about 1 hour; while traveling, it's a whole day stopped in one spot. You make two downtime moves."), "short-rest"],
+    ["rest", "Rest", T("Um descanso: conta um short rest ou um long rest.", "Either a short rest or a long rest."), "descanso"],
+    ["downtime moves?", "Downtime move", T("O que fazes num descanso: tratar HP, limpar Stress, reparar a armadura ou preparar-te. São dois por descanso.", "What you do during a rest: tend to HP, clear Stress, repair armor or prepare. You get two per rest."), "descanso"],
+    ["loadout|vault", "Loadout, vault", T("O loadout são as cartas de domínio que podes usar, até 5. As que estão no vault não contam até voltarem ao loadout.", "Your loadout is the domain cards you can use, up to 5. Cards in your vault don't count until they return to your loadout."), ""],
+    ["burden", "Burden", T("Quantas mãos ocupam as tuas armas. O normal é não passar de duas.", "How many hands your weapons take up. Normally, no more than two."), ""],
+    ["tier", "Tier", T("O escalão do teu nível. No Ducado, joga-se tudo no tier 1.", "The bracket your level falls in. In the Ducado, everything is played at tier 1."), ""]
+  ];
+  var TERMO = new RegExp("\\b(?:(" + TERMOS.map(function (t) { return t[0]; }).join(")|(") + "))\\b", "g"), caixaTermo = null, termoAberto = null, alturaTermo = 0;
+  function escreveTexto(onde, texto, vistos) {
+    var i = 0, x;
+    TERMO.lastIndex = 0;
+    while (vistos && (x = TERMO.exec(texto))) {
+      var n = x.slice(1).findIndex(Boolean);
+      if (vistos[n]) continue;
+      vistos[n] = true;
+      onde.appendChild(document.createTextNode(texto.slice(i, x.index)));
+      var t = el("span", "termo", x[0]);
+      t.tabIndex = 0; t.setAttribute("role", "button"); t.setAttribute("aria-haspopup", "dialog"); t.setAttribute("aria-expanded", "false"); t.setAttribute("data-termo", n);
+      onde.appendChild(t);
+      i = x.index + x[0].length;
+    }
+    onde.appendChild(document.createTextNode(texto.slice(i)));
+  }
+  function fechaTermo(volta) {
+    if (!caixaTermo) return;
+    var t = termoAberto;
+    caixaTermo.remove(); caixaTermo = termoAberto = null;
+    t.setAttribute("aria-expanded", "false");
+    if (volta && t.isConnected) t.focus({ preventScroll: true });
+  }
+  function abreTermo(t) {
+    var outro = t !== termoAberto;
+    fechaTermo();
+    if (!outro) return;
+    var d = TERMOS[Number(t.getAttribute("data-termo"))], c = el("div", "termo-caixa no-print"), x = el("button", "termo-fechar", "×");
+    c.tabIndex = -1; c.setAttribute("role", "dialog"); c.setAttribute("aria-labelledby", "termo-nome"); c.setAttribute("aria-describedby", "termo-texto");
+    x.type = "button"; x.setAttribute("aria-label", T("Fechar", "Close")); x.addEventListener("click", function () { fechaTermo(true); });
+    var nome = el("strong", "termo-nome", d[1]), texto = el("p", "", d[2]);
+    nome.id = "termo-nome"; texto.id = "termo-texto";
+    c.appendChild(nome); c.appendChild(texto);
+    if (d[3]) { var a = el("a", "", T("Ver nas regras", "See the rules")); a.href = "regras.html#" + d[3]; c.appendChild(a); }
+    c.appendChild(x);
+    (t.closest("dialog[open]") || document.body).appendChild(c);
+    caixaTermo = c; termoAberto = t;
+    t.setAttribute("aria-expanded", "true");
+    var r = t.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, w = c.offsetWidth, h = c.offsetHeight, baixo = r.bottom + 10;
+    if (vw < 640 && r.bottom + 10 < vh - h - 12) baixo = vh - h - 12;
+    c.style.left = (vw < 640 ? (vw - w) / 2 : Math.max(12, Math.min(vw - w - 12, r.left + r.width / 2 - w / 2))) + "px";
+    c.style.top = Math.max(12, baixo + h + 12 <= vh ? baixo : r.top - h - 10) + "px";
+    alturaTermo = r.top;
+    c.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest(".termo");
+    if (t) { e.preventDefault(); e.stopPropagation(); abreTermo(t); return; }
+    if (!caixaTermo || caixaTermo.contains(e.target)) return;
+    fechaTermo();
+    if (e.target.closest && e.target.closest(".c-virar")) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    var t = e.target.closest && e.target.closest(".termo");
+    if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abreTermo(t); }
+    else if (e.key === "Escape" && caixaTermo) { e.preventDefault(); e.stopPropagation(); fechaTermo(true); }
+  }, true);
+  document.addEventListener("keyup", function (e) { if (e.key === "Tab" && caixaTermo && document.activeElement !== termoAberto && !caixaTermo.contains(document.activeElement)) fechaTermo(); });
+  document.addEventListener("scroll", function () { if (caixaTermo && Math.abs(termoAberto.getBoundingClientRect().top - alturaTermo) > 40) fechaTermo(); }, true);
+  window.addEventListener("resize", function () { fechaTermo(); });
+
+  function paragrafo(t, vistos) {
     var p = el("p", ""), m = /^([A-Z][^:]{1,40}): (.*)$/.exec(t);
-    if (m && !/^[•◦]/.test(t)) { p.appendChild(el("b", "", m[1] + ":")); p.appendChild(document.createTextNode(" " + m[2])); }
-    else p.textContent = t;
+    if (m && !/^[•◦]/.test(t)) { p.appendChild(el("b", "", m[1] + ":")); escreveTexto(p, " " + m[2], vistos); }
+    else escreveTexto(p, t, vistos);
     if (/^[•◦]/.test(t)) p.className = "c-item";
     return p;
   }
   var USO = { descanso: "once per rest", longo: "once per long rest", sessao: "once per session" };
   var RECARGA = { descanso: "recharges on your next rest", longo: "recharges on your next long rest", cena: "once per scene" };
-  function cartaEl(k, nivel) {
+  function cartaEl(k, nivel, vistos) {
     var art = el("article", "carta" + (k.dominio ? " c-dominio" : ""));
     art.setAttribute("data-dominio", k.dominio ? k.dominio.toLowerCase() : k.chave.split(":")[0]);
     var topo = el("div", "c-topo");
@@ -645,9 +749,9 @@
     if (k.sub) art.appendChild(el("p", "c-sub", k.sub));
     var corpo = el("div", "c-texto");
     if (k.features) k.features.forEach(function (f) {
-      f.texto.split("\n").forEach(function (t, i) { corpo.appendChild(paragrafo(i ? t : f.nome + ": " + t)); });
+      f.texto.split("\n").forEach(function (t, i) { corpo.appendChild(paragrafo(i ? t : f.nome + ": " + t, vistos)); });
     });
-    else k.texto.split("\n").forEach(function (t) { corpo.appendChild(paragrafo(t)); });
+    else k.texto.split("\n").forEach(function (t) { corpo.appendChild(paragrafo(t, vistos)); });
     if (k.ditos) corpo.appendChild(el("p", "c-ditos", T("Os meus ditos: ", "My sayings: ") + k.ditos.map(Q).join(" · ")));
     art.appendChild(corpo);
     art.appendChild(el("p", "c-rodape", (k.dominio ? k.dominio + " · Level " + k.nivel : "SRD 2.0") + (k.limite ? " · " + (k.parte ? k.parte + ": " : "") + USO[k.limite]
@@ -685,7 +789,7 @@
     if (!cl) poss.appendChild(el("p", "note", T("Escolhe primeiro a classe.", "Choose the class first.")));
     else (D.cartas || []).filter(function (c) { return cl.dominios.indexOf(c.dominio) >= 0; }).forEach(function (c) {
       var slot = el("div", "c-slot"), sim = escolhidas.indexOf(c.nome) >= 0, face = el("div", "c-face");
-      face.appendChild(cartaEl(deDominio(c), nivel));
+      face.appendChild(cartaEl(deDominio(c), nivel, {}));
       slot.appendChild(face);
       var lab = el("label", "c-escolher" + (sim ? " escolhida" : "")), cb = el("input", "");
       cb.type = "checkbox"; cb.checked = sim; cb.setAttribute("data-escolhe", c.nome);
@@ -697,12 +801,13 @@
   }
   function desenhaMesa(p) {
     var mesa = $("#mesa"), ks = cartasDe(p);
+    fechaTermo();
     mesa.textContent = "";
     $("#mesa-vazia").hidden = ks.length > 0;
     ks.forEach(function (k) {
       var cu = chavesUsos(k), virada = cu.length ? cu.every(function (c) { return p.mesa.viradas[c]; }) : !!p.mesa.viradas[k.chave];
       var slot = el("div", "c-slot" + (virada ? " virada" : "")), face = el("div", "c-face");
-      face.appendChild(cartaEl(k, "h3"));
+      face.appendChild(cartaEl(k, "h3", virada ? null : {}));
       if (cu.length) {
         if (virada) face.appendChild(el("span", "c-usada", T("Usadas", "Used")));
         slot.appendChild(face);
@@ -813,10 +918,13 @@
     if (!k || !dialogo) return;
     var corpo = $("#carta-grande-corpo");
     corpo.textContent = "";
-    corpo.appendChild(cartaEl(k));
+    corpo.appendChild(cartaEl(k, "", {}));
     if (dialogo.showModal) dialogo.showModal(); else dialogo.setAttribute("open", "");
   }
-  if (dialogo) dialogo.addEventListener("click", function (e) { if (e.target === dialogo) dialogo.close(); });
+  if (dialogo) {
+    dialogo.addEventListener("click", function (e) { if (e.target === dialogo) dialogo.close(); });
+    dialogo.addEventListener("close", function () { fechaTermo(); });
+  }
   $("#cartas").addEventListener("click", function (e) {
     var p = atual();
     if (!p) return;
@@ -1093,7 +1201,8 @@
         c.appendChild(el("p", "f-ajuda", b0.exemplos));
         c.appendChild(el("p", "f-beast-numeros", b0.traco + " +" + b0.bonus + " · Evasion +" + b0.evasion + " · " + alcR(b0.alcance) + " " + b0.tracoAtaque + " " + b0.dano));
         c.appendChild(el("p", "", "Advantage on: " + b0.vantagem));
-        b0.features.forEach(function (f) { c.appendChild(paragrafo(f.nome + ": " + f.texto)); });
+        var vistos = {};
+        b0.features.forEach(function (f) { c.appendChild(paragrafo(f.nome + ": " + f.texto, vistos)); });
         var b = el("button", "botao pequeno no-print", ativa ? T("Sair da forma", "Leave the form") : T("Transformar-me", "Transform"));
         b.type = "button"; b.setAttribute("data-forma", b0.nome); b.setAttribute("aria-pressed", ativa ? "true" : "false");
         c.appendChild(b);
@@ -1387,10 +1496,10 @@
     b.addEventListener("click", fn);
     return b;
   }
-  function blocoTexto(titulo, texto) {
-    var d = el("div", "a-texto");
+  function blocoTexto(titulo, texto, simples) {
+    var d = el("div", "a-texto"), vistos = simples ? null : {};
     if (titulo) d.appendChild(el("h4", "", titulo));
-    String(texto || "").split("\n").forEach(function (t) { if (t) d.appendChild(paragrafo(t)); });
+    String(texto || "").split("\n").forEach(function (t) { if (t) d.appendChild(paragrafo(t, vistos)); });
     return d;
   }
   function campoTexto(rotulo, valorAtual, fn, opcoes) {
@@ -1490,7 +1599,7 @@
     c.subclasses.forEach(function (s) {
       var linhas = [s.descricao, s.trait ? "Spellcast trait: " + s.trait : T("Sem spellcast trait (não pode usar armas mágicas)", "No Spellcast trait (can't use magic weapons)")];
       var b = opcao(s.nome, linhas, p.cartas.subclasse === s.nome, "sub:" + s.nome, function () { escolheCarta(p, "subclasse", s.nome, "sub:" + s.nome); });
-      b.appendChild(blocoTexto("Foundation", textoFeatures(s.foundation)));
+      b.appendChild(blocoTexto("Foundation", textoFeatures(s.foundation), true));
       g.appendChild(b);
     });
     aCorpo.appendChild(g);

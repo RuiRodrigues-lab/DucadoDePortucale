@@ -34,7 +34,7 @@ document.querySelectorAll(".lingua a:not([aria-current])").forEach(function (a) 
 })();
 
 (function () {
-  var abrir = document.getElementById("partilha-abrir"), pagina = document.querySelector('link[rel="canonical"]'), script = document.currentScript;
+  var abrir = document.getElementById("partilha-abrir"), pagina = document.querySelector('link[rel="canonical"], base'), script = document.currentScript;
   if (!abrir) return;
   if (!pagina || !script || !window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) { abrir.style.display = "none"; return; }
   var COPIAR = "M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM16 9V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3", CERTO = "M5 12.5l4.5 4.5L19 7.5";

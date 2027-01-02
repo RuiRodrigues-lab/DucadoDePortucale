@@ -314,6 +314,7 @@
     mostra();
   }
   abrir.addEventListener("click", abre);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-procura]"), function (b) { b.hidden = false; b.addEventListener("click", abre); });
   ["pointerenter", "focus"].forEach(function (x) { abrir.addEventListener(x, function () { carrega().catch(function () {}); }); });
   document.addEventListener("keydown", function (ev) {
     var t = ev.target, escreve = t && t.closest && t.closest("input, textarea, select, [contenteditable]");

@@ -271,6 +271,25 @@ main.wrap { word-break: break-word; overflow-wrap: anywhere; }
 .c-texto { flex: 1; display: grid; gap: .3rem; align-content: start; }
 .c-texto .c-item { padding-left: .7rem; }
 .c-texto b { color: #1c1526; }
+.termo { cursor: help; text-decoration: underline dotted #a06a00; text-decoration-thickness: 1.5px; text-underline-offset: .18em; border-radius: 3px; }
+.c-face .termo { position: relative; z-index: 1; }
+.a-texto .termo, .f-beast .termo { text-decoration-color: var(--ochre); }
+.termo[aria-expanded="true"] { background: rgba(232, 189, 98, .38); text-decoration-style: solid; }
+.termo:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.termo-caixa {
+  position: fixed; z-index: 40; box-sizing: border-box; width: min(22rem, calc(100vw - 24px)); padding: .8rem 2.9rem .9rem 1rem;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--ochre); border-radius: 12px; box-shadow: 0 12px 34px rgba(0, 0, 0, .55);
+  font-size: 1rem; line-height: 1.45; text-align: left;
+}
+.termo-caixa:focus { outline: none; }
+.termo-nome { display: block; font-family: var(--display); font-weight: 400; font-size: 1.2rem; line-height: 1.25; color: var(--ochre); }
+.termo-caixa p { margin: .25rem 0 0; }
+.termo-caixa a { display: inline-block; margin-top: .45rem; }
+.termo-fechar {
+  position: absolute; top: .25rem; right: .25rem; width: 2.4rem; height: 2.4rem; display: grid; place-items: center;
+  background: none; border: 0; border-radius: 8px; color: var(--muted); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer;
+}
+.termo-fechar:hover { color: var(--ochre); }
 .c-rodape { font-size: .7rem; color: #6d6080; text-align: center; border-top: 1px solid rgba(28, 21, 38, .14); padding-top: .25rem; }
 .carta[data-dominio="arcana"] { --cor: #6f55d8; }
 .carta[data-dominio="blade"] { --cor: #c23b48; }

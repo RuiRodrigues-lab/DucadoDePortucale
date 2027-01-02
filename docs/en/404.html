@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/en/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found · Ducado de Portucale</title>
+<meta name="description" content="There&#x27;s nothing at this address.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0716">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="../img/icone-192.png">
+<link rel="apple-touch-icon" href="../img/icone-180.png">
+<link rel="stylesheet" href="../estilo.css">
+<link rel="preload" href="../fontes/uncial-antiqua-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fontes/alegreya-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fontes/alegreya-sans-sc-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">Ducado de Portucale</a>
+    <button type="button" class="cab-botao procura-botao" id="procura-abrir" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5"/></svg></button>
+    <button type="button" class="cab-botao menu-botao" id="menu-botao" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span class="barras" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <div class="menu" id="menu">
+      <nav class="site-nav" aria-label="Main menu"><ul><li><a href="index.html">Home</a></li><li><a href="mapa.html">Map</a></li><li><a href="regras.html">Rules</a></li><li><a href="personagem.html">Character</a></li><li><a href="pregeradas.html">Pre-gens</a></li><li><a href="fichas.html">Sheets</a></li><li><a href="lendas.html">Legends</a></li><li><a href="mesa.html">At the table</a></li><li><a href="gm.html">GM</a></li></ul></nav>
+      <button type="button" class="cab-botao partilha-botao" id="partilha-abrir" aria-haspopup="dialog" aria-label="Share the site" title="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>Share the site</span></button>
+      <button type="button" class="cab-botao partilha-botao instalar-botao" id="instalar-abrir" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5zM12 7v7.5M9 11.8l3 3 3-3M10.8 18.4h2.4"/></svg><span>Install the app</span></button>
+      <nav class="lingua" aria-label="Language"><a href="../index.html" hreflang="pt-PT" lang="pt-PT" title="Português">PT</a><a href="index.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav>
+    </div>
+  </div>
+</header>
+<main class="wrap com-cena">
+  <header class="page-head cena faixa">
+    <div class="cena-arte">
+      <picture>
+        <source media="(min-width: 120.5rem)" srcset="../img/cena-perdido-ultralargo.webp" width="1280" height="75">
+        <source media="(min-width: 72rem)" srcset="../img/cena-perdido-largo.webp" width="640" height="75">
+        <source media="(min-width: 40rem)" srcset="../img/cena-perdido-tablet.webp" width="512" height="88">
+        <img src="../img/cena-perdido-telemovel.webp" width="195" height="80" alt="Pixel art: on a foggy night, at a crossroads with a signpost full of arrows pointing every which way and an owl on top, a halfling looks for the way behind a map bigger than he is, held back to front. Beside him, a loaded donkey has already eaten half the map and has the piece with the X in its mouth." fetchpriority="high">
+      </picture>
+      <canvas id="cena" aria-hidden="true"></canvas>
+      <button type="button" class="cena-pausa" id="cena-pausa" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="p1" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="p2" d="M3 0h2v1h2v1h2v1h1v1h1v4h-1v1H9v1H7v1H5v1H3z"/></svg></button>
+    </div>
+    <div class="cena-texto">
+      <p class="eyebrow">Page not found</p>
+      <h1>You've lost your way</h1>
+      <p class="lead">There's nothing at this address. Either the page has moved, or the donkey ate part of the link.</p>
+      <nav class="steps plain-links" aria-label="Where to go">
+        <a href="index.html">Back to the home page</a>
+        <a href="mapa.html">Open the map</a>
+        <button type="button" data-procura hidden>Search the site</button>
+      </nav>
+    </div>
+  </header>
+
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Ducado de Portucale: a Daggerheart™ Compatible campaign for our table. It is not an official product of Darrington Press or Critical Role.</p>
+    <p><strong>Copyright/Attribution:</strong> This product includes materials from the Daggerheart System Reference Document 2.0, © Critical Role, LLC. under the terms of the Darrington Press Community Gaming (DPCGL) License. More information can be found at <a href="https://www.daggerheart.com">https://www.daggerheart.com</a>. There are no previous modifications by others.</p>
+    <p>The SRD 2.0 is at <a href="https://www.daggerheart.com/srd">daggerheart.com/srd</a> and is licensed under the <a href="https://darringtonpress.com/license">Darrington Press Community Gaming License</a>. The rules on this site are our own summary.</p>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+<script src="../procura.js" defer></script>
+<script src="../cena-comum.js" defer></script>
+<script src="../cena-perdido.js" defer></script>
+</body>
+</html>

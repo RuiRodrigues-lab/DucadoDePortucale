@@ -1,5 +1,5 @@
 "use strict";
-const VERSAO = "ducado-088a642d30cc";
+const VERSAO = "ducado-a8bc7c2731f3";
 const FICHEIROS = [
   "cena-comum.js",
   "cena-lendas.js",

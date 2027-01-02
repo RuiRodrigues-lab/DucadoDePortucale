@@ -3,6 +3,7 @@
 html, body { background: #fff !important; }
 body { color: #000; min-height: 0; }
 .site-header, .site-footer, .no-print, .barra-ficha { display: none !important; }
+.termo { text-decoration: none; }
 main.wrap { display: block; max-width: none; padding: 0; margin: 0; }
 .ficha-area { display: block; }
 
